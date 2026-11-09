@@ -211,15 +211,25 @@ async fn write_requests(
     let mut writer = FdWriter::new(fd);
 
     while let Some(command) = send_rx.recv().await {
-        let CommandSend::Request { command } = command;
-        if let Err(error) = write_request(command, &mut writer, &state).await {
-            return DisconnectReason::Error(ClientError::Write(error));
-        }
+        match command {
+            CommandSend::Request(command) => {
+                if let Err(error) = write_request(command, &mut writer, &state).await {
+                    return DisconnectReason::Error(ClientError::Write(error));
+                }
 
-        if send_rx.is_empty()
-            && let Err(error) = writer.flush().await
-        {
-            return DisconnectReason::Error(ClientError::Write(error));
+                if send_rx.is_empty()
+                    && let Err(error) = writer.flush().await
+                {
+                    return DisconnectReason::Error(ClientError::Write(error));
+                }
+            }
+            CommandSend::Close { force } => {
+                return if !force && let Err(error) = writer.flush().await {
+                    DisconnectReason::Error(ClientError::Write(error))
+                } else {
+                    DisconnectReason::Client
+                };
+            }
         }
     }
 

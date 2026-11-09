@@ -13,10 +13,15 @@ pub enum CommandSend {
         /// Core-protocol message to encode.
         command: CommandEvent,
     },
-    /// Requests disconnection, reported through [`super::CommandRecv::Disconnect`].
+    /// Requests client disconnection. Events queued after a queued disconnect
+    /// are discarded. A full or closed client queue causes forced disconnection.
     Disconnect {
         /// Client to disconnect.
         client_id: ClientId,
+        /// If true, bypasses the client queue and cancels I/O without flushing.
+        /// If false, queues disconnection after preceding events and flushes
+        /// buffered output before closing unless I/O is interrupted.
+        force: bool,
     },
 }
 

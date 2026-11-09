@@ -127,7 +127,7 @@ impl Drop for Socket {
 
 #[derive(Debug)]
 struct ClientsRegistryEntry {
-    send_tx: mpsc::Sender<protocol::CommandEvent>,
+    send_tx: mpsc::Sender<CommandSend>,
     disconnect_tx: Option<oneshot::Sender<protocol::DisconnectReason>>,
 }
 
@@ -240,7 +240,7 @@ async fn handle_client(
     fd_read: AsyncFd<UnixStream>,
     fd_write: AsyncFd<UnixStream>,
     recv_tx: mpsc::Sender<CommandRecv>,
-    send_rx: mpsc::Receiver<protocol::CommandEvent>,
+    send_rx: mpsc::Receiver<CommandSend>,
     disconnect_rx: oneshot::Receiver<protocol::DisconnectReason>,
 ) -> protocol::DisconnectReason {
     let state = Arc::new(Mutex::new(ClientState::default()));
@@ -270,36 +270,27 @@ async fn send_command(
     registry: &mut ClientsRegistry,
     recv_tx: &mut mpsc::Sender<CommandRecv>,
 ) -> Result<(), SendCommandError> {
-    let client_id = match command {
-        CommandSend::Event { client_id, .. } => client_id,
-        CommandSend::Disconnect { client_id } => client_id,
+    let (client_id, force_disconnect) = match command {
+        CommandSend::Event { client_id, .. } => (client_id, false),
+        CommandSend::Disconnect { client_id, force } => (client_id, force),
     };
 
     if let Some(client_rx) = registry.clients_rx.get_mut(&client_id) {
-        match command {
-            CommandSend::Event { command, .. } => {
-                if let Err(error) = client_rx.send_tx.try_send(command) {
-                    let disconnect_error = match error {
-                        mpsc::error::TrySendError::Full(_) => {
-                            protocol::ClientError::SendQueueOverflow
-                        }
-                        mpsc::error::TrySendError::Closed(_) => {
-                            protocol::ClientError::SendQueueClosed
-                        }
-                    };
-
-                    let disconnect_reason = protocol::DisconnectReason::Error(disconnect_error);
-                    if let Some(disconnect_tx) = client_rx.disconnect_tx.take() {
-                        // Ignore when receiver already closed (already disconnected from inside)
-                        _ = disconnect_tx.send(disconnect_reason);
-                    }
-                }
+        if force_disconnect {
+            if let Some(disconnect_tx) = client_rx.disconnect_tx.take() {
+                // Ignore when receiver already closed (already disconnected from inside)
+                _ = disconnect_tx.send(protocol::DisconnectReason::Server);
             }
-            CommandSend::Disconnect { .. } => {
-                if let Some(disconnect_tx) = client_rx.disconnect_tx.take() {
-                    // Ignore when receiver already closed (already disconnected from inside)
-                    _ = disconnect_tx.send(protocol::DisconnectReason::Server);
-                }
+        } else if let Err(error) = client_rx.send_tx.try_send(command) {
+            let disconnect_error = match error {
+                mpsc::error::TrySendError::Full(_) => protocol::ClientError::SendQueueOverflow,
+                mpsc::error::TrySendError::Closed(_) => protocol::ClientError::SendQueueClosed,
+            };
+
+            let disconnect_reason = protocol::DisconnectReason::Error(disconnect_error);
+            if let Some(disconnect_tx) = client_rx.disconnect_tx.take() {
+                // Ignore when receiver already closed (already disconnected from inside)
+                _ = disconnect_tx.send(disconnect_reason);
             }
         }
     } else {
@@ -315,18 +306,29 @@ async fn send_command(
 async fn write_events(
     fd: AsyncFd<UnixStream>,
     state: Arc<Mutex<ClientState>>,
-    mut send_rx: mpsc::Receiver<protocol::CommandEvent>,
+    mut send_rx: mpsc::Receiver<CommandSend>,
 ) -> protocol::DisconnectReason {
     let mut writer = FdWriter::new(fd);
     while let Some(command) = send_rx.recv().await {
-        if let Err(error) = write_event(command, &mut writer, &state).await {
-            return protocol::DisconnectReason::Error(protocol::ClientError::Write(error));
-        }
+        match command {
+            CommandSend::Event { command, .. } => {
+                if let Err(error) = write_event(command, &mut writer, &state).await {
+                    return protocol::DisconnectReason::Error(protocol::ClientError::Write(error));
+                }
 
-        if send_rx.is_empty()
-            && let Err(error) = writer.flush().await
-        {
-            return protocol::DisconnectReason::Error(protocol::ClientError::Write(error));
+                if send_rx.is_empty()
+                    && let Err(error) = writer.flush().await
+                {
+                    return protocol::DisconnectReason::Error(protocol::ClientError::Write(error));
+                }
+            }
+            CommandSend::Disconnect { .. } => {
+                return if let Err(error) = writer.flush().await {
+                    protocol::DisconnectReason::Error(protocol::ClientError::Write(error))
+                } else {
+                    protocol::DisconnectReason::Server
+                };
+            }
         }
     }
 
@@ -461,8 +463,7 @@ async fn accept_client(
         }
     };
 
-    let (client_send_tx, client_send_rx) =
-        mpsc::channel::<protocol::CommandEvent>(options.send_queue_limit);
+    let (client_send_tx, client_send_rx) = mpsc::channel::<CommandSend>(options.send_queue_limit);
 
     let (client_disconnect_tx, client_disconnect_rx) =
         oneshot::channel::<protocol::DisconnectReason>();

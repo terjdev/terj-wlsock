@@ -6,10 +6,15 @@ use crate::protocol;
 /// it does not acknowledge delivery or processing by the compositor.
 #[derive(Debug)]
 pub enum CommandSend {
-    /// Sends a core-protocol request on this connection.
-    Request {
-        /// Request containing its receiving object ID and wire arguments.
-        command: protocol::CommandRequest,
+    /// Request containing its receiving object ID and wire arguments.
+    Request(protocol::CommandRequest),
+    /// Closes the connection when the writer reaches this local command.
+    /// Commands queued after it are discarded. Neither mode interrupts a blocked
+    /// write; use [`super::Socket::close`] to cancel client I/O instead.
+    Close {
+        /// If true, skips the final flush and discards buffered output.
+        /// If false, flushes preceding requests before closing unless I/O is interrupted.
+        force: bool,
     },
 }
 
