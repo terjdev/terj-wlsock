@@ -1,3 +1,5 @@
+use super::constants::ZWP_CONFINED_POINTER_V1_NAME;
+
 use super::ObjectInteface as PointerConstraintsObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -86,7 +88,7 @@ impl CommandWriter for ZwpConfinedPointerV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_confined_pointer_v1",
+            ZWP_CONFINED_POINTER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

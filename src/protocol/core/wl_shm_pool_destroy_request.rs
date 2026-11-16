@@ -1,3 +1,5 @@
+use super::constants::WL_SHM_POOL_NAME;
+
 use crate::protocol::ClientState;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::core::ObjectInteface as CoreObjectInteface;
@@ -95,7 +97,7 @@ impl CommandWriter for WlShmPoolDestroyRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_request_interface(state, self.object_id, "wl_shm_pool", Self::SINCE)?;
+        Self::writer_request_interface(state, self.object_id, WL_SHM_POOL_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

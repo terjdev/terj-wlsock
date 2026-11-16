@@ -1,3 +1,5 @@
+use super::constants::WP_FRACTIONAL_SCALE_MANAGER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::fractional_scale::ObjectInteface as FractionalScaleObjectInteface;
 use crate::protocol::{
@@ -88,7 +90,7 @@ impl CommandWriter for WpFractionalScaleManagerV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_fractional_scale_manager_v1",
+            WP_FRACTIONAL_SCALE_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

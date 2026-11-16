@@ -1,3 +1,5 @@
+use super::constants::WP_CONTENT_TYPE_MANAGER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::content_type::ObjectInteface as ContentTypeObjectInteface;
 use crate::protocol::{
@@ -85,7 +87,7 @@ impl CommandWriter for WpContentTypeManagerV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_content_type_manager_v1",
+            WP_CONTENT_TYPE_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

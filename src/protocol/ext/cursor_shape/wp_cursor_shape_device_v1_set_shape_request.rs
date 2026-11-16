@@ -1,3 +1,5 @@
+use super::constants::WP_CURSOR_SHAPE_DEVICE_V1_NAME;
+
 use super::WpCursorShapeDeviceV1Shape;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::cursor_shape::ObjectInteface as CursorShapeObjectInteface;
@@ -113,7 +115,7 @@ impl CommandWriter for WpCursorShapeDeviceV1SetShapeRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_cursor_shape_device_v1",
+            WP_CURSOR_SHAPE_DEVICE_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

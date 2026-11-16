@@ -1,3 +1,5 @@
+use super::constants::{XX_ZONE_MANAGER_V1_NAME, XX_ZONE_V1_MAX_VERSION};
+
 use super::ObjectInteface as XxZonesObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -89,9 +91,10 @@ impl InterfaceReader for XxZoneManagerV1GetZoneFromHandleRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = XxZonesObjectInteface::XxZoneV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxZones(XxZonesObjectInteface::XxZoneV1),
-                interface.version().min(1),
+                ObjectInteface::XxZones(interface_type),
+                interface.version().min(XX_ZONE_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -123,7 +126,7 @@ impl CommandWriter for XxZoneManagerV1GetZoneFromHandleRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_zone_manager_v1",
+            XX_ZONE_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -137,9 +140,10 @@ impl CommandWriter for XxZoneManagerV1GetZoneFromHandleRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = XxZonesObjectInteface::XxZoneV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxZones(XxZonesObjectInteface::XxZoneV1),
-                interface.version().min(1),
+                ObjectInteface::XxZones(interface_type),
+                interface.version().min(XX_ZONE_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

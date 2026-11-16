@@ -1,3 +1,5 @@
+use super::constants::{ZWP_TEXT_INPUT_MANAGER_V1_NAME, ZWP_TEXT_INPUT_V1_MAX_VERSION};
+
 use super::ObjectInteface as TextInputObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -67,9 +69,10 @@ impl InterfaceReader for ZwpTextInputManagerV1CreateTextInputRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = TextInputObjectInteface::ZwpTextInputV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::TextInput(TextInputObjectInteface::ZwpTextInputV1),
-                interface.version().min(1),
+                ObjectInteface::TextInput(interface_type),
+                interface.version().min(ZWP_TEXT_INPUT_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -97,7 +100,7 @@ impl CommandWriter for ZwpTextInputManagerV1CreateTextInputRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_text_input_manager_v1",
+            ZWP_TEXT_INPUT_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -108,9 +111,10 @@ impl CommandWriter for ZwpTextInputManagerV1CreateTextInputRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = TextInputObjectInteface::ZwpTextInputV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::TextInput(TextInputObjectInteface::ZwpTextInputV1),
-                interface.version().min(1),
+                ObjectInteface::TextInput(interface_type),
+                interface.version().min(ZWP_TEXT_INPUT_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

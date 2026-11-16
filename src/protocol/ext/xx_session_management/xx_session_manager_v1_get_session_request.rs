@@ -1,3 +1,5 @@
+use super::constants::{XX_SESSION_MANAGER_V1_NAME, XX_SESSION_V1_MAX_VERSION};
+
 use super::ObjectInteface as XxSessionManagementObjectInteface;
 use super::XxSessionManagerV1Reason;
 use crate::protocol::ObjectIntefaceData;
@@ -94,9 +96,10 @@ impl InterfaceReader for XxSessionManagerV1GetSessionRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = XxSessionManagementObjectInteface::XxSessionV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxSessionManagement(XxSessionManagementObjectInteface::XxSessionV1),
-                interface.version().min(1),
+                ObjectInteface::XxSessionManagement(interface_type),
+                interface.version().min(XX_SESSION_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -133,7 +136,7 @@ impl CommandWriter for XxSessionManagerV1GetSessionRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_session_manager_v1",
+            XX_SESSION_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -153,9 +156,10 @@ impl CommandWriter for XxSessionManagerV1GetSessionRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = XxSessionManagementObjectInteface::XxSessionV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxSessionManagement(XxSessionManagementObjectInteface::XxSessionV1),
-                interface.version().min(1),
+                ObjectInteface::XxSessionManagement(interface_type),
+                interface.version().min(XX_SESSION_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

@@ -1,3 +1,5 @@
+use super::constants::{EXT_WORKSPACE_GROUP_HANDLE_V1_MAX_VERSION, EXT_WORKSPACE_MANAGER_V1_NAME};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::workspace::ObjectInteface as WorkspaceObjectInteface;
 use crate::protocol::{
@@ -72,9 +74,12 @@ impl InterfaceReader for ExtWorkspaceManagerV1WorkspaceGroupEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "ext_workspace_group_handle_v1",
-                interface.version().min(1),
+            let interface_type = WorkspaceObjectInteface::ExtWorkspaceGroupHandleV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Workspace(interface_type),
+                interface
+                    .version()
+                    .min(EXT_WORKSPACE_GROUP_HANDLE_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -105,16 +110,19 @@ impl CommandWriter for ExtWorkspaceManagerV1WorkspaceGroupEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "ext_workspace_manager_v1",
+            EXT_WORKSPACE_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "ext_workspace_group_handle_v1",
-                interface.version().min(1),
+            let interface_type = WorkspaceObjectInteface::ExtWorkspaceGroupHandleV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Workspace(interface_type),
+                interface
+                    .version()
+                    .min(EXT_WORKSPACE_GROUP_HANDLE_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

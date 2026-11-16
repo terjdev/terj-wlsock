@@ -1,3 +1,5 @@
+use super::constants::WP_COLOR_REPRESENTATION_SURFACE_V1_NAME;
+
 use super::WpColorRepresentationSurfaceV1AlphaMode;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::color_representation::ObjectInteface as ColorRepresentationObjectInteface;
@@ -103,7 +105,7 @@ impl CommandWriter for WpColorRepresentationSurfaceV1SetAlphaModeRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_color_representation_surface_v1",
+            WP_COLOR_REPRESENTATION_SURFACE_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

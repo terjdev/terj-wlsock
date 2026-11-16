@@ -1,3 +1,5 @@
+use super::constants::{ZWLR_INPUT_INHIBIT_MANAGER_V1_NAME, ZWLR_INPUT_INHIBITOR_V1_MAX_VERSION};
+
 use super::ObjectInteface as WlrInputInhibitorObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -70,11 +72,10 @@ impl InterfaceReader for ZwlrInputInhibitManagerV1GetInhibitorRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = WlrInputInhibitorObjectInteface::ZwlrInputInhibitorV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::WlrInputInhibitor(
-                    WlrInputInhibitorObjectInteface::ZwlrInputInhibitorV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::WlrInputInhibitor(interface_type),
+                interface.version().min(ZWLR_INPUT_INHIBITOR_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -102,7 +103,7 @@ impl CommandWriter for ZwlrInputInhibitManagerV1GetInhibitorRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwlr_input_inhibit_manager_v1",
+            ZWLR_INPUT_INHIBIT_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -115,11 +116,10 @@ impl CommandWriter for ZwlrInputInhibitManagerV1GetInhibitorRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = WlrInputInhibitorObjectInteface::ZwlrInputInhibitorV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::WlrInputInhibitor(
-                    WlrInputInhibitorObjectInteface::ZwlrInputInhibitorV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::WlrInputInhibitor(interface_type),
+                interface.version().min(ZWLR_INPUT_INHIBITOR_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

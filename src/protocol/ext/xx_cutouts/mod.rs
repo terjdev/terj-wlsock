@@ -16,6 +16,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [xx-cutouts-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/experimental/xx-cutouts/xx-cutouts-v1.xml).
 
+pub mod constants;
+
 mod xx_cutouts_manager_v1_error;
 #[doc(inline)]
 pub use xx_cutouts_manager_v1_error::XxCutoutsManagerV1Error;

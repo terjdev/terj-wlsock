@@ -1,3 +1,5 @@
+use super::constants::{ZWLR_SCREENCOPY_FRAME_V1_MAX_VERSION, ZWLR_SCREENCOPY_MANAGER_V1_NAME};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::screencopy::ObjectInteface as WlrScreencopyObjectInteface;
 use crate::protocol::{
@@ -96,9 +98,12 @@ impl InterfaceReader for ZwlrScreencopyManagerV1CaptureOutputRegionRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "zwlr_screencopy_frame_v1",
-                interface.version().min(3),
+            let interface_type = WlrScreencopyObjectInteface::ZwlrScreencopyFrameV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::WlrScreencopy(interface_type),
+                interface
+                    .version()
+                    .min(ZWLR_SCREENCOPY_FRAME_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -143,16 +148,19 @@ impl CommandWriter for ZwlrScreencopyManagerV1CaptureOutputRegionRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwlr_screencopy_manager_v1",
+            ZWLR_SCREENCOPY_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "zwlr_screencopy_frame_v1",
-                interface.version().min(3),
+            let interface_type = WlrScreencopyObjectInteface::ZwlrScreencopyFrameV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::WlrScreencopy(interface_type),
+                interface
+                    .version()
+                    .min(ZWLR_SCREENCOPY_FRAME_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

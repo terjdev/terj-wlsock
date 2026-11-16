@@ -1,3 +1,5 @@
+use super::constants::{WP_SECURITY_CONTEXT_MANAGER_V1_NAME, WP_SECURITY_CONTEXT_V1_MAX_VERSION};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::security_context::ObjectInteface as SecurityContextObjectInteface;
 use crate::protocol::{
@@ -92,9 +94,12 @@ impl InterfaceReader for WpSecurityContextManagerV1CreateListenerRequest {
         let listen_fd = reader.next_fd().ok_or(FdReaderError::InvalidProtocol)?;
         let close_fd = reader.next_fd().ok_or(FdReaderError::InvalidProtocol)?;
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("wp_security_context_v1", interface.version().min(1))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = SecurityContextObjectInteface::WpSecurityContextV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::SecurityContext(interface_type),
+                interface.version().min(WP_SECURITY_CONTEXT_V1_MAX_VERSION),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -125,16 +130,19 @@ impl CommandWriter for WpSecurityContextManagerV1CreateListenerRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_security_context_manager_v1",
+            WP_SECURITY_CONTEXT_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("wp_security_context_v1", interface.version().min(1))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = SecurityContextObjectInteface::WpSecurityContextV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::SecurityContext(interface_type),
+                interface.version().min(WP_SECURITY_CONTEXT_V1_MAX_VERSION),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

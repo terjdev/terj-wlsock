@@ -18,6 +18,8 @@
 //! Defined by upstream [ext-session-lock-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/ext-session-lock/ext-session-lock-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod ext_session_lock_manager_v1_destroy_request;
 #[doc(inline)]
 pub use ext_session_lock_manager_v1_destroy_request::ExtSessionLockManagerV1DestroyRequest;

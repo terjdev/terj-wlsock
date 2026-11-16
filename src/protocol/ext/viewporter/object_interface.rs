@@ -1,5 +1,7 @@
 //! Defines Viewporter object interface types.
 
+use super::constants::*;
+
 /// Identifies a client object interface independently of its version.
 ///
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -13,22 +15,22 @@ impl ObjectInteface {
     /// Returns the interface name defined in XML.
     pub fn name(self) -> &'static str {
         match self {
-            Self::WpViewport => "wp_viewport",
-            Self::WpViewporter => "wp_viewporter",
+            Self::WpViewport => WP_VIEWPORT_NAME,
+            Self::WpViewporter => WP_VIEWPORTER_NAME,
         }
     }
     /// Returns the highest supported version of this interface.
     pub fn max_version(self) -> u32 {
         match self {
-            Self::WpViewport => 1,
-            Self::WpViewporter => 1,
+            Self::WpViewport => WP_VIEWPORT_MAX_VERSION,
+            Self::WpViewporter => WP_VIEWPORTER_MAX_VERSION,
         }
     }
     /// Resolves a known interface by its wire name.
     pub fn from_name(name: &str) -> Option<Self> {
         let interface = match name {
-            "wp_viewport" => Self::WpViewport,
-            "wp_viewporter" => Self::WpViewporter,
+            WP_VIEWPORT_NAME => Self::WpViewport,
+            WP_VIEWPORTER_NAME => Self::WpViewporter,
             _ => return None,
         };
         Some(interface)

@@ -1,5 +1,7 @@
 //! Identifies Xdg dialog interface types.
 
+use super::constants::*;
+
 /// Identifies an interface independently of its version.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ObjectInteface {
@@ -10,22 +12,22 @@ impl ObjectInteface {
     /// Returns the wire interface name.
     pub fn name(self) -> &'static str {
         match self {
-            Self::XdgWmDialogV1 => "xdg_wm_dialog_v1",
-            Self::XdgDialogV1 => "xdg_dialog_v1",
+            Self::XdgWmDialogV1 => XDG_WM_DIALOG_V1_NAME,
+            Self::XdgDialogV1 => XDG_DIALOG_V1_NAME,
         }
     }
     /// Returns the highest interface version supported by this library.
     pub fn max_version(self) -> u32 {
         match self {
-            Self::XdgWmDialogV1 => 1,
-            Self::XdgDialogV1 => 1,
+            Self::XdgWmDialogV1 => XDG_WM_DIALOG_V1_MAX_VERSION,
+            Self::XdgDialogV1 => XDG_DIALOG_V1_MAX_VERSION,
         }
     }
     /// Resolves a known interface by its wire name.
     pub fn from_name(name: &str) -> Option<Self> {
         let interface = match name {
-            "xdg_wm_dialog_v1" => Self::XdgWmDialogV1,
-            "xdg_dialog_v1" => Self::XdgDialogV1,
+            XDG_WM_DIALOG_V1_NAME => Self::XdgWmDialogV1,
+            XDG_DIALOG_V1_NAME => Self::XdgDialogV1,
             _ => return None,
         };
         Some(interface)

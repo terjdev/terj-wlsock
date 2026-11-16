@@ -1,3 +1,5 @@
+use super::constants::WP_COLOR_MANAGER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::color_management::ObjectInteface as ColorManagementObjectInteface;
 use crate::protocol::{
@@ -81,7 +83,7 @@ impl CommandWriter for WpColorManagerV1DoneEvent {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_event_interface(state, self.object_id, "wp_color_manager_v1", Self::SINCE)?;
+        Self::writer_event_interface(state, self.object_id, WP_COLOR_MANAGER_V1_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

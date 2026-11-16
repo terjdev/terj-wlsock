@@ -18,6 +18,8 @@
 //! Defined by upstream [ext-background-effect-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/ext-background-effect/ext-background-effect-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod ext_background_effect_manager_v1_error;
 #[doc(inline)]
 pub use ext_background_effect_manager_v1_error::ExtBackgroundEffectManagerV1Error;

@@ -1,3 +1,5 @@
+use super::constants::{WP_COLOR_MANAGEMENT_SURFACE_V1_MAX_VERSION, WP_COLOR_MANAGER_V1_NAME};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::color_management::ObjectInteface as ColorManagementObjectInteface;
 use crate::protocol::{
@@ -79,9 +81,12 @@ impl InterfaceReader for WpColorManagerV1GetSurfaceRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "wp_color_management_surface_v1",
-                interface.version().min(3),
+            let interface_type = ColorManagementObjectInteface::WpColorManagementSurfaceV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::ColorManagement(interface_type),
+                interface
+                    .version()
+                    .min(WP_COLOR_MANAGEMENT_SURFACE_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -113,16 +118,19 @@ impl CommandWriter for WpColorManagerV1GetSurfaceRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_color_manager_v1",
+            WP_COLOR_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "wp_color_management_surface_v1",
-                interface.version().min(3),
+            let interface_type = ColorManagementObjectInteface::WpColorManagementSurfaceV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::ColorManagement(interface_type),
+                interface
+                    .version()
+                    .min(WP_COLOR_MANAGEMENT_SURFACE_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

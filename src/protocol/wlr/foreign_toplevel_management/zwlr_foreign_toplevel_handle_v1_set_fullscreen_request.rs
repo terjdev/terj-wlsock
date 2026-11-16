@@ -1,3 +1,5 @@
+use super::constants::ZWLR_FOREIGN_TOPLEVEL_HANDLE_V1_NAME;
+
 use super::ObjectInteface as WlrForeignToplevelManagementObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -98,7 +100,7 @@ impl CommandWriter for ZwlrForeignToplevelHandleV1SetFullscreenRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwlr_foreign_toplevel_handle_v1",
+            ZWLR_FOREIGN_TOPLEVEL_HANDLE_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

@@ -1,3 +1,5 @@
+use super::constants::WP_PRESENTATION_FEEDBACK_NAME;
+
 use super::WpPresentationFeedbackKind;
 use crate::protocol::ClientState;
 use crate::protocol::ObjectIntefaceData;
@@ -184,7 +186,7 @@ impl CommandWriter for WpPresentationFeedbackPresentedEvent {
         Self::writer_event_interface(
             state,
             self.object_id,
-            "wp_presentation_feedback",
+            WP_PRESENTATION_FEEDBACK_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

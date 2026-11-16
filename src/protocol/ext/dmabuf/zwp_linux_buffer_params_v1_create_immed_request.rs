@@ -1,3 +1,5 @@
+use super::constants::ZWP_LINUX_BUFFER_PARAMS_V1_NAME;
+
 use super::ZwpLinuxBufferParamsV1Flags;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::dmabuf::ObjectInteface as DmabufObjectInteface;
@@ -107,7 +109,8 @@ impl InterfaceReader for ZwpLinuxBufferParamsV1CreateImmedRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name("wl_buffer", 1)
+            let interface_type = crate::protocol::core::ObjectInteface::WlBuffer;
+            let new_interface = ObjectIntefaceData::new(ObjectInteface::Core(interface_type), 1)
                 .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(buffer_id, new_interface, false)
@@ -141,14 +144,15 @@ impl CommandWriter for ZwpLinuxBufferParamsV1CreateImmedRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_linux_buffer_params_v1",
+            ZWP_LINUX_BUFFER_PARAMS_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name("wl_buffer", 1)
+            let interface_type = crate::protocol::core::ObjectInteface::WlBuffer;
+            let new_interface = ObjectIntefaceData::new(ObjectInteface::Core(interface_type), 1)
                 .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.buffer_id, new_interface, false)

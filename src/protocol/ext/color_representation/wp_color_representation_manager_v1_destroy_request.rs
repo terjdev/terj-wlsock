@@ -1,3 +1,5 @@
+use super::constants::WP_COLOR_REPRESENTATION_MANAGER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::color_representation::ObjectInteface as ColorRepresentationObjectInteface;
 use crate::protocol::{
@@ -88,7 +90,7 @@ impl CommandWriter for WpColorRepresentationManagerV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_color_representation_manager_v1",
+            WP_COLOR_REPRESENTATION_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

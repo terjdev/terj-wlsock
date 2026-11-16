@@ -1,3 +1,5 @@
+use super::constants::ZWP_INPUT_TIMESTAMPS_V1_NAME;
+
 use super::ObjectInteface as InputTimestampsObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -112,7 +114,7 @@ impl CommandWriter for ZwpInputTimestampsV1TimestampEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "zwp_input_timestamps_v1",
+            ZWP_INPUT_TIMESTAMPS_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

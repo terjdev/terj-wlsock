@@ -1,3 +1,5 @@
+use super::constants::{EXT_DATA_CONTROL_DEVICE_V1_MAX_VERSION, EXT_DATA_CONTROL_MANAGER_V1_NAME};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::data_control::ObjectInteface as DataControlObjectInteface;
 use crate::protocol::{
@@ -72,9 +74,12 @@ impl InterfaceReader for ExtDataControlManagerV1GetDataDeviceRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "ext_data_control_device_v1",
-                interface.version().min(1),
+            let interface_type = DataControlObjectInteface::ExtDataControlDeviceV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::DataControl(interface_type),
+                interface
+                    .version()
+                    .min(EXT_DATA_CONTROL_DEVICE_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -106,16 +111,19 @@ impl CommandWriter for ExtDataControlManagerV1GetDataDeviceRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "ext_data_control_manager_v1",
+            EXT_DATA_CONTROL_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "ext_data_control_device_v1",
-                interface.version().min(1),
+            let interface_type = DataControlObjectInteface::ExtDataControlDeviceV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::DataControl(interface_type),
+                interface
+                    .version()
+                    .min(EXT_DATA_CONTROL_DEVICE_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

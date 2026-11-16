@@ -1,3 +1,5 @@
+use super::constants::WP_ALPHA_MODIFIER_SURFACE_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::alpha_modifier::ObjectInteface as AlphaModifierObjectInteface;
 use crate::protocol::{
@@ -86,7 +88,7 @@ impl CommandWriter for WpAlphaModifierSurfaceV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_alpha_modifier_surface_v1",
+            WP_ALPHA_MODIFIER_SURFACE_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

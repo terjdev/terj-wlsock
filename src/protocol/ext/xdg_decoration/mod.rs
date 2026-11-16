@@ -15,6 +15,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [xdg-decoration-unstable-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/xdg-decoration/xdg-decoration-unstable-v1.xml).
 
+pub mod constants;
+
 mod zxdg_decoration_manager_v1_destroy_request;
 #[doc(inline)]
 pub use zxdg_decoration_manager_v1_destroy_request::ZxdgDecorationManagerV1DestroyRequest;

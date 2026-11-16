@@ -17,6 +17,8 @@
 //! Defined by upstream [xwayland-shell-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/xwayland-shell/xwayland-shell-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod xwayland_shell_v1_error;
 #[doc(inline)]
 pub use xwayland_shell_v1_error::XwaylandShellV1Error;

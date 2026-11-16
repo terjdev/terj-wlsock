@@ -15,6 +15,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [primary-selection-unstable-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/primary-selection/primary-selection-unstable-v1.xml).
 
+pub mod constants;
+
 mod zwp_primary_selection_device_manager_v1_create_source_request;
 #[doc(inline)]
 pub use zwp_primary_selection_device_manager_v1_create_source_request::ZwpPrimarySelectionDeviceManagerV1CreateSourceRequest;

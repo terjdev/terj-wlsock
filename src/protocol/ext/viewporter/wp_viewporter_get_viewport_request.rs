@@ -1,3 +1,5 @@
+use super::constants::WP_VIEWPORTER_NAME;
+
 use crate::protocol::ClientState;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::viewporter::ObjectInteface as ViewporterObjectInteface;
@@ -79,8 +81,12 @@ impl InterfaceReader for WpViewporterGetViewportRequest {
         }
         {
             let mut state = Self::reader_state(state)?;
-            let new_interface = ObjectIntefaceData::from_name("wp_viewport", interface.version())
-                .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = ViewporterObjectInteface::WpViewport;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Viewporter(interface_type),
+                interface.version(),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             state
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -109,15 +115,18 @@ impl CommandWriter for WpViewporterGetViewportRequest {
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
         let receiver_interface =
-            Self::writer_request_interface(state, self.object_id, "wp_viewporter", Self::SINCE)?;
+            Self::writer_request_interface(state, self.object_id, WP_VIEWPORTER_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
             let mut state = Self::writer_state(state)?;
-            let new_interface =
-                ObjectIntefaceData::from_name("wp_viewport", receiver_interface.version())
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = ViewporterObjectInteface::WpViewport;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Viewporter(interface_type),
+                receiver_interface.version(),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             state
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

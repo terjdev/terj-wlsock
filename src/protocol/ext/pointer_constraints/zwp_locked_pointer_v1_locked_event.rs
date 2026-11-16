@@ -1,3 +1,5 @@
+use super::constants::ZWP_LOCKED_POINTER_V1_NAME;
+
 use super::ObjectInteface as PointerConstraintsObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -84,7 +86,7 @@ impl CommandWriter for ZwpLockedPointerV1LockedEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "zwp_locked_pointer_v1",
+            ZWP_LOCKED_POINTER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

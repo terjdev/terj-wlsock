@@ -1,3 +1,7 @@
+use super::constants::{
+    ZWP_LINUX_EXPLICIT_SYNCHRONIZATION_V1_NAME, ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_MAX_VERSION,
+};
+
 use super::ObjectInteface as LinuxExplicitSynchronizationObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -84,11 +88,13 @@ impl InterfaceReader for ZwpLinuxExplicitSynchronizationV1GetSynchronizationRequ
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type =
+                LinuxExplicitSynchronizationObjectInteface::ZwpLinuxSurfaceSynchronizationV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::LinuxExplicitSynchronization(
-                    LinuxExplicitSynchronizationObjectInteface::ZwpLinuxSurfaceSynchronizationV1,
-                ),
-                interface.version().min(2),
+                ObjectInteface::LinuxExplicitSynchronization(interface_type),
+                interface
+                    .version()
+                    .min(ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -120,7 +126,7 @@ impl CommandWriter for ZwpLinuxExplicitSynchronizationV1GetSynchronizationReques
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_linux_explicit_synchronization_v1",
+            ZWP_LINUX_EXPLICIT_SYNCHRONIZATION_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -133,11 +139,13 @@ impl CommandWriter for ZwpLinuxExplicitSynchronizationV1GetSynchronizationReques
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type =
+                LinuxExplicitSynchronizationObjectInteface::ZwpLinuxSurfaceSynchronizationV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::LinuxExplicitSynchronization(
-                    LinuxExplicitSynchronizationObjectInteface::ZwpLinuxSurfaceSynchronizationV1,
-                ),
-                interface.version().min(2),
+                ObjectInteface::LinuxExplicitSynchronization(interface_type),
+                interface
+                    .version()
+                    .min(ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

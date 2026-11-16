@@ -1,3 +1,5 @@
+use super::constants::{XDG_ACTIVATION_TOKEN_V1_MAX_VERSION, XDG_ACTIVATION_V1_NAME};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_activation::ObjectInteface as XdgActivationObjectInteface;
 use crate::protocol::{
@@ -71,9 +73,10 @@ impl InterfaceReader for XdgActivationV1GetActivationTokenRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "xdg_activation_token_v1",
-                interface.version().min(1),
+            let interface_type = XdgActivationObjectInteface::XdgActivationTokenV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::XdgActivation(interface_type),
+                interface.version().min(XDG_ACTIVATION_TOKEN_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -101,16 +104,17 @@ impl CommandWriter for XdgActivationV1GetActivationTokenRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xdg_activation_v1",
+            XDG_ACTIVATION_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "xdg_activation_token_v1",
-                interface.version().min(1),
+            let interface_type = XdgActivationObjectInteface::XdgActivationTokenV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::XdgActivation(interface_type),
+                interface.version().min(XDG_ACTIVATION_TOKEN_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

@@ -1,3 +1,5 @@
+use super::constants::EXT_IDLE_NOTIFICATION_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::idle_notify::ObjectInteface as IdleNotifyObjectInteface;
 use crate::protocol::{
@@ -87,7 +89,7 @@ impl CommandWriter for ExtIdleNotificationV1ResumedEvent {
         Self::writer_event_interface(
             state,
             self.object_id,
-            "ext_idle_notification_v1",
+            EXT_IDLE_NOTIFICATION_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

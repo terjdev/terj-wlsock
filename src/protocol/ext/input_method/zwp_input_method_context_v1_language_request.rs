@@ -1,3 +1,5 @@
+use super::constants::ZWP_INPUT_METHOD_CONTEXT_V1_NAME;
+
 use super::ObjectInteface as InputMethodObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -92,7 +94,7 @@ impl CommandWriter for ZwpInputMethodContextV1LanguageRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_input_method_context_v1",
+            ZWP_INPUT_METHOD_CONTEXT_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

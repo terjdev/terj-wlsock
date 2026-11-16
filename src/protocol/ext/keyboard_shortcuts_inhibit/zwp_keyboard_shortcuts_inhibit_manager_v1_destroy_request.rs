@@ -1,3 +1,5 @@
+use super::constants::ZWP_KEYBOARD_SHORTCUTS_INHIBIT_MANAGER_V1_NAME;
+
 use super::ObjectInteface as KeyboardShortcutsInhibitObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -85,7 +87,7 @@ impl CommandWriter for ZwpKeyboardShortcutsInhibitManagerV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_keyboard_shortcuts_inhibit_manager_v1",
+            ZWP_KEYBOARD_SHORTCUTS_INHIBIT_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

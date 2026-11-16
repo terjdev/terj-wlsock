@@ -1,3 +1,5 @@
+use super::constants::ZWLR_OUTPUT_HEAD_V1_NAME;
+
 use super::ObjectInteface as WlrOutputManagementObjectInteface;
 use super::ZwlrOutputHeadV1AdaptiveSyncState;
 use crate::protocol::ObjectIntefaceData;
@@ -91,7 +93,7 @@ impl CommandWriter for ZwlrOutputHeadV1AdaptiveSyncEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "zwlr_output_head_v1",
+            ZWLR_OUTPUT_HEAD_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

@@ -15,6 +15,8 @@
 //! This protocol family defines no events.
 //! Source: [xwayland-keyboard-grab-unstable-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/xwayland-keyboard-grab/xwayland-keyboard-grab-unstable-v1.xml).
 
+pub mod constants;
+
 mod zwp_xwayland_keyboard_grab_manager_v1_destroy_request;
 #[doc(inline)]
 pub use zwp_xwayland_keyboard_grab_manager_v1_destroy_request::ZwpXwaylandKeyboardGrabManagerV1DestroyRequest;

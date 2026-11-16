@@ -1,3 +1,5 @@
+use super::constants::ZWP_POINTER_GESTURE_SWIPE_V1_NAME;
+
 use super::ObjectInteface as PointerGesturesObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -83,7 +85,7 @@ impl CommandWriter for ZwpPointerGestureSwipeV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_pointer_gesture_swipe_v1",
+            ZWP_POINTER_GESTURE_SWIPE_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

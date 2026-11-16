@@ -26,6 +26,8 @@
 //! Defined by upstream [wlr-layer-shell-unstable-v1.xml](https://gitlab.freedesktop.org/wlroots/wlr-protocols/-/blob/master/unstable/wlr-layer-shell-unstable-v1.xml).
 //! Original copyright and permissive license terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod zwlr_layer_shell_v1_error;
 #[doc(inline)]
 pub use zwlr_layer_shell_v1_error::ZwlrLayerShellV1Error;

@@ -16,6 +16,8 @@
 //! Defined by upstream [ext-foreign-toplevel-list-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/ext-foreign-toplevel-list/ext-foreign-toplevel-list-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod ext_foreign_toplevel_list_v1_stop_request;
 #[doc(inline)]
 pub use ext_foreign_toplevel_list_v1_stop_request::ExtForeignToplevelListV1StopRequest;

@@ -1,3 +1,5 @@
+use super::constants::XX_TOPLEVEL_SESSION_V1_NAME;
+
 use super::ObjectInteface as XxSessionManagementObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -88,7 +90,7 @@ impl CommandWriter for XxToplevelSessionV1RemoveRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_toplevel_session_v1",
+            XX_TOPLEVEL_SESSION_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

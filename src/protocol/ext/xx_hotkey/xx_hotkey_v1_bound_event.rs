@@ -1,3 +1,5 @@
+use super::constants::XX_HOTKEY_V1_NAME;
+
 use super::ObjectInteface as XxHotkeyObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -81,7 +83,7 @@ impl CommandWriter for XxHotkeyV1BoundEvent {
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
         let interface =
-            Self::writer_event_interface(state, self.object_id, "xx_hotkey_v1", Self::SINCE)?;
+            Self::writer_event_interface(state, self.object_id, XX_HOTKEY_V1_NAME, Self::SINCE)?;
         if !matches!(
             interface.interface_type(),
             ObjectInteface::XxHotkey(XxHotkeyObjectInteface::XxHotkeyV1)

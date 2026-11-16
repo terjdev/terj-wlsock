@@ -1,3 +1,5 @@
+use super::constants::WP_CONTENT_TYPE_V1_NAME;
+
 use super::WpContentTypeV1Type;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::content_type::ObjectInteface as ContentTypeObjectInteface;
@@ -95,7 +97,12 @@ impl CommandWriter for WpContentTypeV1SetContentTypeRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_request_interface(state, self.object_id, "wp_content_type_v1", Self::SINCE)?;
+        Self::writer_request_interface(
+            state,
+            self.object_id,
+            WP_CONTENT_TYPE_V1_NAME,
+            Self::SINCE,
+        )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

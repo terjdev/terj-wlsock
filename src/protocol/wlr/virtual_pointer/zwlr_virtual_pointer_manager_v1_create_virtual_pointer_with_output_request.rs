@@ -1,3 +1,5 @@
+use super::constants::{ZWLR_VIRTUAL_POINTER_MANAGER_V1_NAME, ZWLR_VIRTUAL_POINTER_V1_MAX_VERSION};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::virtual_pointer::ObjectInteface as WlrVirtualPointerObjectInteface;
 use crate::protocol::{
@@ -87,9 +89,10 @@ impl InterfaceReader for ZwlrVirtualPointerManagerV1CreateVirtualPointerWithOutp
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "zwlr_virtual_pointer_v1",
-                interface.version().min(2),
+            let interface_type = WlrVirtualPointerObjectInteface::ZwlrVirtualPointerV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::WlrVirtualPointer(interface_type),
+                interface.version().min(ZWLR_VIRTUAL_POINTER_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -122,16 +125,17 @@ impl CommandWriter for ZwlrVirtualPointerManagerV1CreateVirtualPointerWithOutput
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwlr_virtual_pointer_manager_v1",
+            ZWLR_VIRTUAL_POINTER_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "zwlr_virtual_pointer_v1",
-                interface.version().min(2),
+            let interface_type = WlrVirtualPointerObjectInteface::ZwlrVirtualPointerV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::WlrVirtualPointer(interface_type),
+                interface.version().min(ZWLR_VIRTUAL_POINTER_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

@@ -19,6 +19,8 @@
 //! Defined by upstream [cursor-shape-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/cursor-shape/cursor-shape-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod wp_cursor_shape_manager_v1_destroy_request;
 #[doc(inline)]
 pub use wp_cursor_shape_manager_v1_destroy_request::WpCursorShapeManagerV1DestroyRequest;

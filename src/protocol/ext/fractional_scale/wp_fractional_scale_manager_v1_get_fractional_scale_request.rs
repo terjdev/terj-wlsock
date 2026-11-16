@@ -1,3 +1,5 @@
+use super::constants::{WP_FRACTIONAL_SCALE_MANAGER_V1_NAME, WP_FRACTIONAL_SCALE_V1_MAX_VERSION};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::fractional_scale::ObjectInteface as FractionalScaleObjectInteface;
 use crate::protocol::{
@@ -77,9 +79,12 @@ impl InterfaceReader for WpFractionalScaleManagerV1GetFractionalScaleRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("wp_fractional_scale_v1", interface.version().min(1))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = FractionalScaleObjectInteface::WpFractionalScaleV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::FractionalScale(interface_type),
+                interface.version().min(WP_FRACTIONAL_SCALE_V1_MAX_VERSION),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -109,16 +114,19 @@ impl CommandWriter for WpFractionalScaleManagerV1GetFractionalScaleRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_fractional_scale_manager_v1",
+            WP_FRACTIONAL_SCALE_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("wp_fractional_scale_v1", interface.version().min(1))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = FractionalScaleObjectInteface::WpFractionalScaleV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::FractionalScale(interface_type),
+                interface.version().min(WP_FRACTIONAL_SCALE_V1_MAX_VERSION),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

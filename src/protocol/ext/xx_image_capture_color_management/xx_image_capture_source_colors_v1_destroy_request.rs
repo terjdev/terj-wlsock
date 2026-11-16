@@ -1,3 +1,5 @@
+use super::constants::XX_IMAGE_CAPTURE_SOURCE_COLORS_V1_NAME;
+
 use super::ObjectInteface as XxImageCaptureColorManagementObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -85,7 +87,7 @@ impl CommandWriter for XxImageCaptureSourceColorsV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_image_capture_source_colors_v1",
+            XX_IMAGE_CAPTURE_SOURCE_COLORS_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

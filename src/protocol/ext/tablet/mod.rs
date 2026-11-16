@@ -25,6 +25,8 @@
 //! Derived from upstream [tablet-v2.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/stable/tablet/tablet-v2.xml).
 //! Original copyright notices and MIT permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod zwp_tablet_manager_v2_get_tablet_seat_request;
 #[doc(inline)]
 pub use zwp_tablet_manager_v2_get_tablet_seat_request::ZwpTabletManagerV2GetTabletSeatRequest;

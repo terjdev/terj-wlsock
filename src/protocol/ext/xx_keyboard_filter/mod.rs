@@ -17,6 +17,8 @@
 //! This protocol family defines no events.
 //! Source: [xx-keyboard-filter-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/experimental/xx-keyboard-filter/xx-keyboard-filter-v1.xml).
 
+pub mod constants;
+
 mod xx_keyboard_filter_v1_error;
 #[doc(inline)]
 pub use xx_keyboard_filter_v1_error::XxKeyboardFilterV1Error;

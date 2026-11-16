@@ -1,3 +1,5 @@
+use super::constants::XX_IMAGE_CAPTURE_SOURCE_COLORS_V1_NAME;
+
 use super::ObjectInteface as XxImageCaptureColorManagementObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -89,8 +91,9 @@ impl InterfaceReader for XxImageCaptureSourceColorsV1GetPreferredRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = crate::protocol::ext::color_management::ObjectInteface::WpImageDescriptionReferenceV1;
             let new_interface =
-                ObjectIntefaceData::from_name("wp_image_description_reference_v1", 1)
+                ObjectIntefaceData::new(ObjectInteface::ColorManagement(interface_type), 1)
                     .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
@@ -117,7 +120,7 @@ impl CommandWriter for XxImageCaptureSourceColorsV1GetPreferredRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_image_capture_source_colors_v1",
+            XX_IMAGE_CAPTURE_SOURCE_COLORS_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -130,8 +133,9 @@ impl CommandWriter for XxImageCaptureSourceColorsV1GetPreferredRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = crate::protocol::ext::color_management::ObjectInteface::WpImageDescriptionReferenceV1;
             let new_interface =
-                ObjectIntefaceData::from_name("wp_image_description_reference_v1", 1)
+                ObjectIntefaceData::new(ObjectInteface::ColorManagement(interface_type), 1)
                     .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)

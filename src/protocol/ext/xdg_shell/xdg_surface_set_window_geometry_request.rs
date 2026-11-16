@@ -1,3 +1,5 @@
+use super::constants::XDG_SURFACE_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_shell::ObjectInteface as XdgShellObjectInteface;
 use crate::protocol::{
@@ -141,7 +143,7 @@ impl CommandWriter for XdgSurfaceSetWindowGeometryRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_request_interface(state, self.object_id, "xdg_surface", Self::SINCE)?;
+        Self::writer_request_interface(state, self.object_id, XDG_SURFACE_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

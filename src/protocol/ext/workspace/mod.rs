@@ -17,6 +17,8 @@
 //! Defined by upstream [ext-workspace-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/ext-workspace/ext-workspace-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod ext_workspace_manager_v1_commit_request;
 #[doc(inline)]
 pub use ext_workspace_manager_v1_commit_request::ExtWorkspaceManagerV1CommitRequest;

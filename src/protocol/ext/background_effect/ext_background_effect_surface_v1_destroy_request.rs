@@ -1,3 +1,5 @@
+use super::constants::EXT_BACKGROUND_EFFECT_SURFACE_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::background_effect::ObjectInteface as BackgroundEffectObjectInteface;
 use crate::protocol::{
@@ -87,7 +89,7 @@ impl CommandWriter for ExtBackgroundEffectSurfaceV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "ext_background_effect_surface_v1",
+            EXT_BACKGROUND_EFFECT_SURFACE_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

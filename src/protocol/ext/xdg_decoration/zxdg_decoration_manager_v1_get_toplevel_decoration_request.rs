@@ -1,3 +1,5 @@
+use super::constants::{ZXDG_DECORATION_MANAGER_V1_NAME, ZXDG_TOPLEVEL_DECORATION_V1_MAX_VERSION};
+
 use super::ObjectInteface as XdgDecorationObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -92,11 +94,12 @@ impl InterfaceReader for ZxdgDecorationManagerV1GetToplevelDecorationRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = XdgDecorationObjectInteface::ZxdgToplevelDecorationV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XdgDecoration(
-                    XdgDecorationObjectInteface::ZxdgToplevelDecorationV1,
-                ),
-                interface.version().min(2),
+                ObjectInteface::XdgDecoration(interface_type),
+                interface
+                    .version()
+                    .min(ZXDG_TOPLEVEL_DECORATION_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -128,7 +131,7 @@ impl CommandWriter for ZxdgDecorationManagerV1GetToplevelDecorationRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zxdg_decoration_manager_v1",
+            ZXDG_DECORATION_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -139,11 +142,12 @@ impl CommandWriter for ZxdgDecorationManagerV1GetToplevelDecorationRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = XdgDecorationObjectInteface::ZxdgToplevelDecorationV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XdgDecoration(
-                    XdgDecorationObjectInteface::ZxdgToplevelDecorationV1,
-                ),
-                interface.version().min(2),
+                ObjectInteface::XdgDecoration(interface_type),
+                interface
+                    .version()
+                    .min(ZXDG_TOPLEVEL_DECORATION_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

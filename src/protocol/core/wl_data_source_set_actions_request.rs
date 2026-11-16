@@ -1,3 +1,5 @@
+use super::constants::WL_DATA_SOURCE_NAME;
+
 use super::WlDataDeviceManagerDndAction;
 use crate::protocol::ClientState;
 use crate::protocol::ObjectIntefaceData;
@@ -106,7 +108,7 @@ impl CommandWriter for WlDataSourceSetActionsRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_request_interface(state, self.object_id, "wl_data_source", Self::SINCE)?;
+        Self::writer_request_interface(state, self.object_id, WL_DATA_SOURCE_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

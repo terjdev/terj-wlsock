@@ -1,3 +1,5 @@
+use super::constants::EXT_DATA_CONTROL_SOURCE_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::data_control::ObjectInteface as DataControlObjectInteface;
 use crate::protocol::{
@@ -86,7 +88,7 @@ impl CommandWriter for ExtDataControlSourceV1CancelledEvent {
         Self::writer_event_interface(
             state,
             self.object_id,
-            "ext_data_control_source_v1",
+            EXT_DATA_CONTROL_SOURCE_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

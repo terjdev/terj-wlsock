@@ -15,6 +15,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [input-method-unstable-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/input-method/input-method-unstable-v1.xml).
 
+pub mod constants;
+
 mod zwp_input_method_context_v1_destroy_request;
 #[doc(inline)]
 pub use zwp_input_method_context_v1_destroy_request::ZwpInputMethodContextV1DestroyRequest;

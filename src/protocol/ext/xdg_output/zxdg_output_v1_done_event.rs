@@ -1,3 +1,5 @@
+use super::constants::ZXDG_OUTPUT_V1_NAME;
+
 use super::ObjectInteface as XdgOutputObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -88,7 +90,7 @@ impl CommandWriter for ZxdgOutputV1DoneEvent {
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
         let interface =
-            Self::writer_event_interface(state, self.object_id, "zxdg_output_v1", Self::SINCE)?;
+            Self::writer_event_interface(state, self.object_id, ZXDG_OUTPUT_V1_NAME, Self::SINCE)?;
         if !matches!(
             interface.interface_type(),
             ObjectInteface::XdgOutput(XdgOutputObjectInteface::ZxdgOutputV1)

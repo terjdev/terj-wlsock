@@ -1,3 +1,5 @@
+use super::constants::XX_HOTKEY_V1_NAME;
+
 use super::ObjectInteface as XxHotkeyObjectInteface;
 use super::XxHotkeyManagerV1Modifiers;
 use crate::protocol::ObjectIntefaceData;
@@ -100,7 +102,7 @@ impl CommandWriter for XxHotkeyV1SetButtonTriggerRequest {
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
         let interface =
-            Self::writer_request_interface(state, self.object_id, "xx_hotkey_v1", Self::SINCE)?;
+            Self::writer_request_interface(state, self.object_id, XX_HOTKEY_V1_NAME, Self::SINCE)?;
         if !matches!(
             interface.interface_type(),
             ObjectInteface::XxHotkey(XxHotkeyObjectInteface::XxHotkeyV1)

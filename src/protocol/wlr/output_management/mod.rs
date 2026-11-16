@@ -20,6 +20,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [wlr-output-management-unstable-v1.xml](https://gitlab.freedesktop.org/wlroots/wlr-protocols/-/blob/master/unstable/wlr-output-management-unstable-v1.xml).
 
+pub mod constants;
+
 mod zwlr_output_manager_v1_create_configuration_request;
 #[doc(inline)]
 pub use zwlr_output_manager_v1_create_configuration_request::ZwlrOutputManagerV1CreateConfigurationRequest;

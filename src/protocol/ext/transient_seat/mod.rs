@@ -16,6 +16,8 @@
 //! Defined by upstream [ext-transient-seat-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/ext-transient-seat/ext-transient-seat-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod ext_transient_seat_manager_v1_create_request;
 #[doc(inline)]
 pub use ext_transient_seat_manager_v1_create_request::ExtTransientSeatManagerV1CreateRequest;

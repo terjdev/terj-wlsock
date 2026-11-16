@@ -17,6 +17,8 @@
 //! Defined by upstream [content-type-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/content-type/content-type-v1.xml).
 //! Original copyright and MIT permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod wp_content_type_manager_v1_error;
 #[doc(inline)]
 pub use wp_content_type_manager_v1_error::WpContentTypeManagerV1Error;

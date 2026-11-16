@@ -17,6 +17,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [xx-zones-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/experimental/xx-zones/xx-zones-v1.xml).
 
+pub mod constants;
+
 mod xx_zone_manager_v1_destroy_request;
 #[doc(inline)]
 pub use xx_zone_manager_v1_destroy_request::XxZoneManagerV1DestroyRequest;

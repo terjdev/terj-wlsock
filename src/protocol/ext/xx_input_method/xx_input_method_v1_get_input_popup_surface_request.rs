@@ -1,3 +1,5 @@
+use super::constants::{XX_INPUT_METHOD_V1_NAME, XX_INPUT_POPUP_SURFACE_V2_MAX_VERSION};
+
 use super::ObjectInteface as XxInputMethodObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -82,9 +84,12 @@ impl InterfaceReader for XxInputMethodV1GetInputPopupSurfaceRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = XxInputMethodObjectInteface::XxInputPopupSurfaceV2;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxInputMethod(XxInputMethodObjectInteface::XxInputPopupSurfaceV2),
-                interface.version().min(1),
+                ObjectInteface::XxInputMethod(interface_type),
+                interface
+                    .version()
+                    .min(XX_INPUT_POPUP_SURFACE_V2_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -117,7 +122,7 @@ impl CommandWriter for XxInputMethodV1GetInputPopupSurfaceRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_input_method_v1",
+            XX_INPUT_METHOD_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -128,9 +133,12 @@ impl CommandWriter for XxInputMethodV1GetInputPopupSurfaceRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = XxInputMethodObjectInteface::XxInputPopupSurfaceV2;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxInputMethod(XxInputMethodObjectInteface::XxInputPopupSurfaceV2),
-                interface.version().min(1),
+                ObjectInteface::XxInputMethod(interface_type),
+                interface
+                    .version()
+                    .min(XX_INPUT_POPUP_SURFACE_V2_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

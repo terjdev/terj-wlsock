@@ -17,6 +17,8 @@
 //! Defined by upstream [pointer-warp-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/pointer-warp/pointer-warp-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod wp_pointer_warp_v1_destroy_request;
 #[doc(inline)]
 pub use wp_pointer_warp_v1_destroy_request::WpPointerWarpV1DestroyRequest;

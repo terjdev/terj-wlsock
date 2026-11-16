@@ -1,3 +1,5 @@
+use super::constants::{ZWP_POINTER_GESTURE_SWIPE_V1_MAX_VERSION, ZWP_POINTER_GESTURES_V1_NAME};
+
 use super::ObjectInteface as PointerGesturesObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -72,11 +74,12 @@ impl InterfaceReader for ZwpPointerGesturesV1GetSwipeGestureRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = PointerGesturesObjectInteface::ZwpPointerGestureSwipeV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::PointerGestures(
-                    PointerGesturesObjectInteface::ZwpPointerGestureSwipeV1,
-                ),
-                interface.version().min(3),
+                ObjectInteface::PointerGestures(interface_type),
+                interface
+                    .version()
+                    .min(ZWP_POINTER_GESTURE_SWIPE_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -108,7 +111,7 @@ impl CommandWriter for ZwpPointerGesturesV1GetSwipeGestureRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_pointer_gestures_v1",
+            ZWP_POINTER_GESTURES_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -119,11 +122,12 @@ impl CommandWriter for ZwpPointerGesturesV1GetSwipeGestureRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = PointerGesturesObjectInteface::ZwpPointerGestureSwipeV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::PointerGestures(
-                    PointerGesturesObjectInteface::ZwpPointerGestureSwipeV1,
-                ),
-                interface.version().min(3),
+                ObjectInteface::PointerGestures(interface_type),
+                interface
+                    .version()
+                    .min(ZWP_POINTER_GESTURE_SWIPE_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

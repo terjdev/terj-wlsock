@@ -1,0 +1,57 @@
+//! Defines wire names and maximum supported versions for this protocol.
+
+/// Wire name of the `wp_color_manager_v1` interface.
+pub const WP_COLOR_MANAGER_V1_NAME: &str = "wp_color_manager_v1";
+
+/// Maximum supported version of the `wp_color_manager_v1` interface.
+pub const WP_COLOR_MANAGER_V1_MAX_VERSION: u32 = 3;
+
+/// Wire name of the `wp_color_management_output_v1` interface.
+pub const WP_COLOR_MANAGEMENT_OUTPUT_V1_NAME: &str = "wp_color_management_output_v1";
+
+/// Maximum supported version of the `wp_color_management_output_v1` interface.
+pub const WP_COLOR_MANAGEMENT_OUTPUT_V1_MAX_VERSION: u32 = 3;
+
+/// Wire name of the `wp_color_management_surface_v1` interface.
+pub const WP_COLOR_MANAGEMENT_SURFACE_V1_NAME: &str = "wp_color_management_surface_v1";
+
+/// Maximum supported version of the `wp_color_management_surface_v1` interface.
+pub const WP_COLOR_MANAGEMENT_SURFACE_V1_MAX_VERSION: u32 = 3;
+
+/// Wire name of the `wp_color_management_surface_feedback_v1` interface.
+pub const WP_COLOR_MANAGEMENT_SURFACE_FEEDBACK_V1_NAME: &str =
+    "wp_color_management_surface_feedback_v1";
+
+/// Maximum supported version of the `wp_color_management_surface_feedback_v1` interface.
+pub const WP_COLOR_MANAGEMENT_SURFACE_FEEDBACK_V1_MAX_VERSION: u32 = 3;
+
+/// Wire name of the `wp_image_description_creator_icc_v1` interface.
+pub const WP_IMAGE_DESCRIPTION_CREATOR_ICC_V1_NAME: &str = "wp_image_description_creator_icc_v1";
+
+/// Maximum supported version of the `wp_image_description_creator_icc_v1` interface.
+pub const WP_IMAGE_DESCRIPTION_CREATOR_ICC_V1_MAX_VERSION: u32 = 3;
+
+/// Wire name of the `wp_image_description_creator_params_v1` interface.
+pub const WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_NAME: &str =
+    "wp_image_description_creator_params_v1";
+
+/// Maximum supported version of the `wp_image_description_creator_params_v1` interface.
+pub const WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_MAX_VERSION: u32 = 3;
+
+/// Wire name of the `wp_image_description_v1` interface.
+pub const WP_IMAGE_DESCRIPTION_V1_NAME: &str = "wp_image_description_v1";
+
+/// Maximum supported version of the `wp_image_description_v1` interface.
+pub const WP_IMAGE_DESCRIPTION_V1_MAX_VERSION: u32 = 3;
+
+/// Wire name of the `wp_image_description_info_v1` interface.
+pub const WP_IMAGE_DESCRIPTION_INFO_V1_NAME: &str = "wp_image_description_info_v1";
+
+/// Maximum supported version of the `wp_image_description_info_v1` interface.
+pub const WP_IMAGE_DESCRIPTION_INFO_V1_MAX_VERSION: u32 = 3;
+
+/// Wire name of the `wp_image_description_reference_v1` interface.
+pub const WP_IMAGE_DESCRIPTION_REFERENCE_V1_NAME: &str = "wp_image_description_reference_v1";
+
+/// Maximum supported version of the `wp_image_description_reference_v1` interface.
+pub const WP_IMAGE_DESCRIPTION_REFERENCE_V1_MAX_VERSION: u32 = 1;

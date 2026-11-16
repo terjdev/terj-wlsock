@@ -1,3 +1,5 @@
+use super::constants::ZWLR_GAMMA_CONTROL_V1_NAME;
+
 use super::ObjectInteface as WlrGammaControlObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -84,7 +86,7 @@ impl CommandWriter for ZwlrGammaControlV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwlr_gamma_control_v1",
+            ZWLR_GAMMA_CONTROL_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

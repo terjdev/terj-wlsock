@@ -1,3 +1,5 @@
+use super::constants::XX_HOTKEY_MANAGER_V1_NAME;
+
 use super::ObjectInteface as XxHotkeyObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -84,7 +86,7 @@ impl CommandWriter for XxHotkeyManagerV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_hotkey_manager_v1",
+            XX_HOTKEY_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

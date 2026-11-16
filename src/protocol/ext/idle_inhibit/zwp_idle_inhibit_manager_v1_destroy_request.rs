@@ -1,3 +1,5 @@
+use super::constants::ZWP_IDLE_INHIBIT_MANAGER_V1_NAME;
+
 use super::ObjectInteface as IdleInhibitObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -83,7 +85,7 @@ impl CommandWriter for ZwpIdleInhibitManagerV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_idle_inhibit_manager_v1",
+            ZWP_IDLE_INHIBIT_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

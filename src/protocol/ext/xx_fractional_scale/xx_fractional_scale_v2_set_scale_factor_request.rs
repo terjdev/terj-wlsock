@@ -1,3 +1,5 @@
+use super::constants::XX_FRACTIONAL_SCALE_V2_NAME;
+
 use super::ObjectInteface as XxFractionalScaleObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -100,7 +102,7 @@ impl CommandWriter for XxFractionalScaleV2SetScaleFactorRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_fractional_scale_v2",
+            XX_FRACTIONAL_SCALE_V2_NAME,
             Self::SINCE,
         )?;
         if !matches!(

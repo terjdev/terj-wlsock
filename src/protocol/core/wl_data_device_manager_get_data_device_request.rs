@@ -1,3 +1,5 @@
+use super::constants::{WL_DATA_DEVICE_MANAGER_NAME, WL_DATA_DEVICE_MAX_VERSION};
+
 use crate::protocol::ClientState;
 use crate::protocol::InterfaceReader;
 use crate::protocol::ObjectIntefaceData;
@@ -80,9 +82,10 @@ impl InterfaceReader for WlDataDeviceManagerGetDataDeviceRequest {
         }
         {
             let mut state = Self::reader_state(state)?;
-            let new_interface = ObjectIntefaceData::from_name(
-                "wl_data_device",
-                receiver_interface.version().min(4),
+            let interface_type = CoreObjectInteface::WlDataDevice;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Core(interface_type),
+                receiver_interface.version().min(WL_DATA_DEVICE_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             state
@@ -115,7 +118,7 @@ impl CommandWriter for WlDataDeviceManagerGetDataDeviceRequest {
         let receiver_interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "wl_data_device_manager",
+            WL_DATA_DEVICE_MANAGER_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
@@ -123,9 +126,10 @@ impl CommandWriter for WlDataDeviceManagerGetDataDeviceRequest {
         }
         {
             let mut state = Self::writer_state(state)?;
-            let new_interface = ObjectIntefaceData::from_name(
-                "wl_data_device",
-                receiver_interface.version().min(4),
+            let interface_type = CoreObjectInteface::WlDataDevice;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Core(interface_type),
+                receiver_interface.version().min(WL_DATA_DEVICE_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             state

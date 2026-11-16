@@ -16,6 +16,8 @@
 //! Defined by upstream [xdg-toplevel-tag-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/xdg-toplevel-tag/xdg-toplevel-tag-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod xdg_toplevel_tag_manager_v1_destroy_request;
 #[doc(inline)]
 pub use xdg_toplevel_tag_manager_v1_destroy_request::XdgToplevelTagManagerV1DestroyRequest;

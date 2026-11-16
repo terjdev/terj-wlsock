@@ -1,3 +1,5 @@
+use super::constants::{XDG_SESSION_MANAGER_V1_NAME, XDG_SESSION_V1_MAX_VERSION};
+
 use super::XdgSessionManagerV1Reason;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_session_management::ObjectInteface as XdgXxSessionManagementObjectInteface;
@@ -102,9 +104,12 @@ impl InterfaceReader for XdgSessionManagerV1GetSessionRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("xdg_session_v1", interface.version().min(1))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = XdgXxSessionManagementObjectInteface::XdgSessionV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::XdgSessionManagement(interface_type),
+                interface.version().min(XDG_SESSION_V1_MAX_VERSION),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -139,7 +144,7 @@ impl CommandWriter for XdgSessionManagerV1GetSessionRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xdg_session_manager_v1",
+            XDG_SESSION_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
@@ -153,9 +158,12 @@ impl CommandWriter for XdgSessionManagerV1GetSessionRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("xdg_session_v1", interface.version().min(1))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = XdgXxSessionManagementObjectInteface::XdgSessionV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::XdgSessionManagement(interface_type),
+                interface.version().min(XDG_SESSION_V1_MAX_VERSION),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

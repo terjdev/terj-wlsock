@@ -1,3 +1,5 @@
+use super::constants::XX_SESSION_MANAGER_V1_NAME;
+
 use super::ObjectInteface as XxSessionManagementObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -85,7 +87,7 @@ impl CommandWriter for XxSessionManagerV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_session_manager_v1",
+            XX_SESSION_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

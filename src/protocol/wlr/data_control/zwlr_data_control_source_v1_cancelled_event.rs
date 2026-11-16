@@ -1,3 +1,5 @@
+use super::constants::ZWLR_DATA_CONTROL_SOURCE_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::data_control::ObjectInteface as WlrDataControlObjectInteface;
 use crate::protocol::{
@@ -86,7 +88,7 @@ impl CommandWriter for ZwlrDataControlSourceV1CancelledEvent {
         Self::writer_event_interface(
             state,
             self.object_id,
-            "zwlr_data_control_source_v1",
+            ZWLR_DATA_CONTROL_SOURCE_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

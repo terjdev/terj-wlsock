@@ -1,3 +1,5 @@
+use super::constants::WP_IMAGE_DESCRIPTION_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::color_management::ObjectInteface as ColorManagementObjectInteface;
 use crate::protocol::{
@@ -104,7 +106,7 @@ impl CommandWriter for WpImageDescriptionV1ReadyEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "wp_image_description_v1",
+            WP_IMAGE_DESCRIPTION_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota()

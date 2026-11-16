@@ -1,3 +1,7 @@
+use super::constants::{
+    EXT_IMAGE_CAPTURE_SOURCE_V1_MAX_VERSION, EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_NAME,
+};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::image_capture_source::ObjectInteface as ImageCaptureSourceObjectInteface;
 use crate::protocol::{
@@ -77,9 +81,12 @@ impl InterfaceReader for ExtOutputImageCaptureSourceManagerV1CreateSourceRequest
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "ext_image_capture_source_v1",
-                interface.version().min(1),
+            let interface_type = ImageCaptureSourceObjectInteface::ExtImageCaptureSourceV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::ImageCaptureSource(interface_type),
+                interface
+                    .version()
+                    .min(EXT_IMAGE_CAPTURE_SOURCE_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -111,16 +118,19 @@ impl CommandWriter for ExtOutputImageCaptureSourceManagerV1CreateSourceRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "ext_output_image_capture_source_manager_v1",
+            EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "ext_image_capture_source_v1",
-                interface.version().min(1),
+            let interface_type = ImageCaptureSourceObjectInteface::ExtImageCaptureSourceV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::ImageCaptureSource(interface_type),
+                interface
+                    .version()
+                    .min(EXT_IMAGE_CAPTURE_SOURCE_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

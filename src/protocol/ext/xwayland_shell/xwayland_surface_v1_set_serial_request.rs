@@ -1,3 +1,5 @@
+use super::constants::XWAYLAND_SURFACE_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xwayland_shell::ObjectInteface as XwaylandShellObjectInteface;
 use crate::protocol::{
@@ -112,7 +114,12 @@ impl CommandWriter for XwaylandSurfaceV1SetSerialRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_request_interface(state, self.object_id, "xwayland_surface_v1", Self::SINCE)?;
+        Self::writer_request_interface(
+            state,
+            self.object_id,
+            XWAYLAND_SURFACE_V1_NAME,
+            Self::SINCE,
+        )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

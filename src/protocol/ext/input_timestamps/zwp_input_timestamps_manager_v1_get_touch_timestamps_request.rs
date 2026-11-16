@@ -1,3 +1,5 @@
+use super::constants::{ZWP_INPUT_TIMESTAMPS_MANAGER_V1_NAME, ZWP_INPUT_TIMESTAMPS_V1_MAX_VERSION};
+
 use super::ObjectInteface as InputTimestampsObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -80,11 +82,10 @@ impl InterfaceReader for ZwpInputTimestampsManagerV1GetTouchTimestampsRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = InputTimestampsObjectInteface::ZwpInputTimestampsV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::InputTimestamps(
-                    InputTimestampsObjectInteface::ZwpInputTimestampsV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::InputTimestamps(interface_type),
+                interface.version().min(ZWP_INPUT_TIMESTAMPS_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -116,7 +117,7 @@ impl CommandWriter for ZwpInputTimestampsManagerV1GetTouchTimestampsRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_input_timestamps_manager_v1",
+            ZWP_INPUT_TIMESTAMPS_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -129,11 +130,10 @@ impl CommandWriter for ZwpInputTimestampsManagerV1GetTouchTimestampsRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = InputTimestampsObjectInteface::ZwpInputTimestampsV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::InputTimestamps(
-                    InputTimestampsObjectInteface::ZwpInputTimestampsV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::InputTimestamps(interface_type),
+                interface.version().min(ZWP_INPUT_TIMESTAMPS_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

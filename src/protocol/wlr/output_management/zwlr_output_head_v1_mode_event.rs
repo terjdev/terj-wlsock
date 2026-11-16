@@ -1,3 +1,5 @@
+use super::constants::{ZWLR_OUTPUT_HEAD_V1_NAME, ZWLR_OUTPUT_MODE_V1_MAX_VERSION};
+
 use super::ObjectInteface as WlrOutputManagementObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -70,11 +72,10 @@ impl InterfaceReader for ZwlrOutputHeadV1ModeEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = WlrOutputManagementObjectInteface::ZwlrOutputModeV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::WlrOutputManagement(
-                    WlrOutputManagementObjectInteface::ZwlrOutputModeV1,
-                ),
-                interface.version().min(3),
+                ObjectInteface::WlrOutputManagement(interface_type),
+                interface.version().min(ZWLR_OUTPUT_MODE_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -102,7 +103,7 @@ impl CommandWriter for ZwlrOutputHeadV1ModeEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "zwlr_output_head_v1",
+            ZWLR_OUTPUT_HEAD_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -115,11 +116,10 @@ impl CommandWriter for ZwlrOutputHeadV1ModeEvent {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = WlrOutputManagementObjectInteface::ZwlrOutputModeV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::WlrOutputManagement(
-                    WlrOutputManagementObjectInteface::ZwlrOutputModeV1,
-                ),
-                interface.version().min(3),
+                ObjectInteface::WlrOutputManagement(interface_type),
+                interface.version().min(ZWLR_OUTPUT_MODE_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

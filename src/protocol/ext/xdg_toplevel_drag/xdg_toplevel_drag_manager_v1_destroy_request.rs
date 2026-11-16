@@ -1,3 +1,5 @@
+use super::constants::XDG_TOPLEVEL_DRAG_MANAGER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_toplevel_drag::ObjectInteface as XdgToplevelDragObjectInteface;
 use crate::protocol::{
@@ -88,7 +90,7 @@ impl CommandWriter for XdgToplevelDragManagerV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "xdg_toplevel_drag_manager_v1",
+            XDG_TOPLEVEL_DRAG_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

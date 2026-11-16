@@ -1,3 +1,5 @@
+use super::constants::{WP_FIFO_MANAGER_V1_NAME, WP_FIFO_V1_MAX_VERSION};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::fifo::ObjectInteface as FifoObjectInteface;
 use crate::protocol::{
@@ -79,9 +81,12 @@ impl InterfaceReader for WpFifoManagerV1GetFifoRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("wp_fifo_v1", interface.version().min(1))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = FifoObjectInteface::WpFifoV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Fifo(interface_type),
+                interface.version().min(WP_FIFO_V1_MAX_VERSION),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -111,16 +116,19 @@ impl CommandWriter for WpFifoManagerV1GetFifoRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_fifo_manager_v1",
+            WP_FIFO_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("wp_fifo_v1", interface.version().min(1))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = FifoObjectInteface::WpFifoV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Fifo(interface_type),
+                interface.version().min(WP_FIFO_V1_MAX_VERSION),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

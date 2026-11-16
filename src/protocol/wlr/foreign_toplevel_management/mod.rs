@@ -17,6 +17,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [wlr-foreign-toplevel-management-unstable-v1.xml](https://gitlab.freedesktop.org/wlroots/wlr-protocols/-/blob/master/unstable/wlr-foreign-toplevel-management-unstable-v1.xml).
 
+pub mod constants;
+
 mod zwlr_foreign_toplevel_manager_v1_stop_request;
 #[doc(inline)]
 pub use zwlr_foreign_toplevel_manager_v1_stop_request::ZwlrForeignToplevelManagerV1StopRequest;

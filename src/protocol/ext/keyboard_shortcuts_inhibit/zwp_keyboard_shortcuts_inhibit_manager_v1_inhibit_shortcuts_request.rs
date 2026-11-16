@@ -1,3 +1,7 @@
+use super::constants::{
+    ZWP_KEYBOARD_SHORTCUTS_INHIBIT_MANAGER_V1_NAME, ZWP_KEYBOARD_SHORTCUTS_INHIBITOR_V1_MAX_VERSION,
+};
+
 use super::ObjectInteface as KeyboardShortcutsInhibitObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -81,11 +85,13 @@ impl InterfaceReader for ZwpKeyboardShortcutsInhibitManagerV1InhibitShortcutsReq
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type =
+                KeyboardShortcutsInhibitObjectInteface::ZwpKeyboardShortcutsInhibitorV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::KeyboardShortcutsInhibit(
-                    KeyboardShortcutsInhibitObjectInteface::ZwpKeyboardShortcutsInhibitorV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::KeyboardShortcutsInhibit(interface_type),
+                interface
+                    .version()
+                    .min(ZWP_KEYBOARD_SHORTCUTS_INHIBITOR_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -118,7 +124,7 @@ impl CommandWriter for ZwpKeyboardShortcutsInhibitManagerV1InhibitShortcutsReque
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_keyboard_shortcuts_inhibit_manager_v1",
+            ZWP_KEYBOARD_SHORTCUTS_INHIBIT_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -131,11 +137,13 @@ impl CommandWriter for ZwpKeyboardShortcutsInhibitManagerV1InhibitShortcutsReque
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type =
+                KeyboardShortcutsInhibitObjectInteface::ZwpKeyboardShortcutsInhibitorV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::KeyboardShortcutsInhibit(
-                    KeyboardShortcutsInhibitObjectInteface::ZwpKeyboardShortcutsInhibitorV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::KeyboardShortcutsInhibit(interface_type),
+                interface
+                    .version()
+                    .min(ZWP_KEYBOARD_SHORTCUTS_INHIBITOR_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

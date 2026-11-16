@@ -1,3 +1,5 @@
+use super::constants::{XX_HOTKEY_MANAGER_V1_NAME, XX_HOTKEY_V1_MAX_VERSION};
+
 use super::ObjectInteface as XxHotkeyObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -68,9 +70,10 @@ impl InterfaceReader for XxHotkeyManagerV1CreateHotkeyRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = XxHotkeyObjectInteface::XxHotkeyV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxHotkey(XxHotkeyObjectInteface::XxHotkeyV1),
-                interface.version().min(1),
+                ObjectInteface::XxHotkey(interface_type),
+                interface.version().min(XX_HOTKEY_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -98,7 +101,7 @@ impl CommandWriter for XxHotkeyManagerV1CreateHotkeyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_hotkey_manager_v1",
+            XX_HOTKEY_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -109,9 +112,10 @@ impl CommandWriter for XxHotkeyManagerV1CreateHotkeyRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = XxHotkeyObjectInteface::XxHotkeyV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxHotkey(XxHotkeyObjectInteface::XxHotkeyV1),
-                interface.version().min(1),
+                ObjectInteface::XxHotkey(interface_type),
+                interface.version().min(XX_HOTKEY_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

@@ -1,3 +1,5 @@
+use super::constants::XDG_TOPLEVEL_TAG_MANAGER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_toplevel_tag::ObjectInteface as XdgToplevelTagObjectInteface;
 use crate::protocol::{
@@ -85,7 +87,7 @@ impl CommandWriter for XdgToplevelTagManagerV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "xdg_toplevel_tag_manager_v1",
+            XDG_TOPLEVEL_TAG_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

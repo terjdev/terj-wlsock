@@ -1,3 +1,5 @@
+use super::constants::ZWP_INPUT_METHOD_V1_NAME;
+
 use super::ObjectInteface as InputMethodObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -88,7 +90,7 @@ impl CommandWriter for ZwpInputMethodV1DeactivateEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "zwp_input_method_v1",
+            ZWP_INPUT_METHOD_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

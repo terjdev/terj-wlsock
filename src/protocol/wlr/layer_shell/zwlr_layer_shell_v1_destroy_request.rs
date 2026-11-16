@@ -1,3 +1,5 @@
+use super::constants::ZWLR_LAYER_SHELL_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::layer_shell::ObjectInteface as WlrLayerShellObjectInteface;
 use crate::protocol::{
@@ -83,7 +85,12 @@ impl CommandWriter for ZwlrLayerShellV1DestroyRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_request_interface(state, self.object_id, "zwlr_layer_shell_v1", Self::SINCE)?;
+        Self::writer_request_interface(
+            state,
+            self.object_id,
+            ZWLR_LAYER_SHELL_V1_NAME,
+            Self::SINCE,
+        )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

@@ -1,3 +1,5 @@
+use super::constants::{XWAYLAND_SHELL_V1_NAME, XWAYLAND_SURFACE_V1_MAX_VERSION};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xwayland_shell::ObjectInteface as XwaylandShellObjectInteface;
 use crate::protocol::{
@@ -81,9 +83,12 @@ impl InterfaceReader for XwaylandShellV1GetXwaylandSurfaceRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("xwayland_surface_v1", interface.version().min(1))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = XwaylandShellObjectInteface::XwaylandSurfaceV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::XwaylandShell(interface_type),
+                interface.version().min(XWAYLAND_SURFACE_V1_MAX_VERSION),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -113,16 +118,19 @@ impl CommandWriter for XwaylandShellV1GetXwaylandSurfaceRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xwayland_shell_v1",
+            XWAYLAND_SHELL_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("xwayland_surface_v1", interface.version().min(1))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = XwaylandShellObjectInteface::XwaylandSurfaceV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::XwaylandShell(interface_type),
+                interface.version().min(XWAYLAND_SURFACE_V1_MAX_VERSION),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

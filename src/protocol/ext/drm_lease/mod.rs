@@ -20,6 +20,8 @@
 //! Defined by upstream [drm-lease-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/drm-lease/drm-lease-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod wp_drm_lease_device_v1_create_lease_request_request;
 #[doc(inline)]
 pub use wp_drm_lease_device_v1_create_lease_request_request::WpDrmLeaseDeviceV1CreateLeaseRequestRequest;

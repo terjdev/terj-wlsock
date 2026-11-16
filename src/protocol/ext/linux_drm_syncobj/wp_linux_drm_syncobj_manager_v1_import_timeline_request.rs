@@ -1,3 +1,7 @@
+use super::constants::{
+    WP_LINUX_DRM_SYNCOBJ_MANAGER_V1_NAME, WP_LINUX_DRM_SYNCOBJ_TIMELINE_V1_MAX_VERSION,
+};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::linux_drm_syncobj::ObjectInteface as LinuxDrmSyncobjObjectInteface;
 use crate::protocol::{
@@ -76,9 +80,12 @@ impl InterfaceReader for WpLinuxDrmSyncobjManagerV1ImportTimelineRequest {
         }
         let fd = reader.next_fd().ok_or(FdReaderError::InvalidProtocol)?;
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "wp_linux_drm_syncobj_timeline_v1",
-                interface.version().min(1),
+            let interface_type = LinuxDrmSyncobjObjectInteface::WpLinuxDrmSyncobjTimelineV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::LinuxDrmSyncobj(interface_type),
+                interface
+                    .version()
+                    .min(WP_LINUX_DRM_SYNCOBJ_TIMELINE_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -106,16 +113,19 @@ impl CommandWriter for WpLinuxDrmSyncobjManagerV1ImportTimelineRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_linux_drm_syncobj_manager_v1",
+            WP_LINUX_DRM_SYNCOBJ_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "wp_linux_drm_syncobj_timeline_v1",
-                interface.version().min(1),
+            let interface_type = LinuxDrmSyncobjObjectInteface::WpLinuxDrmSyncobjTimelineV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::LinuxDrmSyncobj(interface_type),
+                interface
+                    .version()
+                    .min(WP_LINUX_DRM_SYNCOBJ_TIMELINE_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

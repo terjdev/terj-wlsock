@@ -17,6 +17,8 @@
 //! Defined by upstream [single-pixel-buffer-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/single-pixel-buffer/single-pixel-buffer-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod wp_single_pixel_buffer_manager_v1_destroy_request;
 #[doc(inline)]
 pub use wp_single_pixel_buffer_manager_v1_destroy_request::WpSinglePixelBufferManagerV1DestroyRequest;

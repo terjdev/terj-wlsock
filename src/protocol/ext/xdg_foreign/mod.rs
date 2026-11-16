@@ -16,6 +16,8 @@
 //! Source: [xdg-foreign-unstable-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/xdg-foreign/xdg-foreign-unstable-v1.xml).
 //! Source: [xdg-foreign-unstable-v2.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/xdg-foreign/xdg-foreign-unstable-v2.xml).
 
+pub mod constants;
+
 mod zxdg_exporter_v1_destroy_request;
 #[doc(inline)]
 pub use zxdg_exporter_v1_destroy_request::ZxdgExporterV1DestroyRequest;

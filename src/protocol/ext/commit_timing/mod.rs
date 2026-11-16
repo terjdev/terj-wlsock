@@ -18,6 +18,8 @@
 //! Defined by upstream [commit-timing-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/commit-timing/commit-timing-v1.xml).
 //! Original copyright and MIT permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod wp_commit_timing_manager_v1_error;
 #[doc(inline)]
 pub use wp_commit_timing_manager_v1_error::WpCommitTimingManagerV1Error;

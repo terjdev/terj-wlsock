@@ -1,3 +1,5 @@
+use super::constants::ZXDG_DECORATION_MANAGER_V1_NAME;
+
 use super::ObjectInteface as XdgDecorationObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -84,7 +86,7 @@ impl CommandWriter for ZxdgDecorationManagerV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zxdg_decoration_manager_v1",
+            ZXDG_DECORATION_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

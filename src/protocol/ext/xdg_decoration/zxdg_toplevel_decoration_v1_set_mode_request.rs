@@ -1,3 +1,5 @@
+use super::constants::ZXDG_TOPLEVEL_DECORATION_V1_NAME;
+
 use super::ObjectInteface as XdgDecorationObjectInteface;
 use super::ZxdgToplevelDecorationV1Mode;
 use crate::protocol::ObjectIntefaceData;
@@ -107,7 +109,7 @@ impl CommandWriter for ZxdgToplevelDecorationV1SetModeRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zxdg_toplevel_decoration_v1",
+            ZXDG_TOPLEVEL_DECORATION_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

@@ -1,3 +1,5 @@
+use super::constants::ZWP_LINUX_DMABUF_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::dmabuf::ObjectInteface as DmabufObjectInteface;
 use crate::protocol::{
@@ -71,9 +73,12 @@ impl InterfaceReader for ZwpLinuxDmabufV1CreateParamsRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("zwp_linux_buffer_params_v1", interface.version())
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = DmabufObjectInteface::ZwpLinuxBufferParamsV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Dmabuf(interface_type),
+                interface.version(),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(params_id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -102,16 +107,19 @@ impl CommandWriter for ZwpLinuxDmabufV1CreateParamsRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_linux_dmabuf_v1",
+            ZWP_LINUX_DMABUF_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("zwp_linux_buffer_params_v1", interface.version())
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = DmabufObjectInteface::ZwpLinuxBufferParamsV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Dmabuf(interface_type),
+                interface.version(),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.params_id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

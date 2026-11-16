@@ -1,3 +1,5 @@
+use super::constants::ZWLR_INPUT_INHIBITOR_V1_NAME;
+
 use super::ObjectInteface as WlrInputInhibitorObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -85,7 +87,7 @@ impl CommandWriter for ZwlrInputInhibitorV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwlr_input_inhibitor_v1",
+            ZWLR_INPUT_INHIBITOR_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

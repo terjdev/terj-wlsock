@@ -15,6 +15,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [xdg-output-unstable-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/xdg-output/xdg-output-unstable-v1.xml).
 
+pub mod constants;
+
 mod zxdg_output_manager_v1_destroy_request;
 #[doc(inline)]
 pub use zxdg_output_manager_v1_destroy_request::ZxdgOutputManagerV1DestroyRequest;

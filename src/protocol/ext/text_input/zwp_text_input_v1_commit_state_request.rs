@@ -1,3 +1,5 @@
+use super::constants::ZWP_TEXT_INPUT_V1_NAME;
+
 use super::ObjectInteface as TextInputObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -83,7 +85,7 @@ impl CommandWriter for ZwpTextInputV1CommitStateRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_text_input_v1",
+            ZWP_TEXT_INPUT_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

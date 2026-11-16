@@ -1,3 +1,5 @@
+use super::constants::XX_INPUT_POPUP_POSITIONER_V1_NAME;
+
 use super::ObjectInteface as XxInputMethodObjectInteface;
 use super::XxInputPopupPositionerV1ConstraintAdjustment;
 use crate::protocol::ObjectIntefaceData;
@@ -103,7 +105,7 @@ impl CommandWriter for XxInputPopupPositionerV1SetConstraintAdjustmentRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_input_popup_positioner_v1",
+            XX_INPUT_POPUP_POSITIONER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

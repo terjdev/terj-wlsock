@@ -1,3 +1,5 @@
+use super::constants::XDG_WM_BASE_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_shell::ObjectInteface as XdgShellObjectInteface;
 use crate::protocol::{
@@ -85,7 +87,7 @@ impl CommandWriter for XdgWmBaseDestroyRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_request_interface(state, self.object_id, "xdg_wm_base", Self::SINCE)?;
+        Self::writer_request_interface(state, self.object_id, XDG_WM_BASE_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

@@ -1,5 +1,7 @@
 //! Identifies WLR screencopy interface types.
 
+use super::constants::*;
+
 /// Identifies an interface independently of its version.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ObjectInteface {
@@ -10,22 +12,22 @@ impl ObjectInteface {
     /// Returns the wire interface name.
     pub fn name(self) -> &'static str {
         match self {
-            Self::ZwlrScreencopyManagerV1 => "zwlr_screencopy_manager_v1",
-            Self::ZwlrScreencopyFrameV1 => "zwlr_screencopy_frame_v1",
+            Self::ZwlrScreencopyManagerV1 => ZWLR_SCREENCOPY_MANAGER_V1_NAME,
+            Self::ZwlrScreencopyFrameV1 => ZWLR_SCREENCOPY_FRAME_V1_NAME,
         }
     }
     /// Returns the highest interface version supported by this library.
     pub fn max_version(self) -> u32 {
         match self {
-            Self::ZwlrScreencopyManagerV1 => 3,
-            Self::ZwlrScreencopyFrameV1 => 3,
+            Self::ZwlrScreencopyManagerV1 => ZWLR_SCREENCOPY_MANAGER_V1_MAX_VERSION,
+            Self::ZwlrScreencopyFrameV1 => ZWLR_SCREENCOPY_FRAME_V1_MAX_VERSION,
         }
     }
     /// Resolves a known interface by its wire name.
     pub fn from_name(name: &str) -> Option<Self> {
         let interface = match name {
-            "zwlr_screencopy_manager_v1" => Self::ZwlrScreencopyManagerV1,
-            "zwlr_screencopy_frame_v1" => Self::ZwlrScreencopyFrameV1,
+            ZWLR_SCREENCOPY_MANAGER_V1_NAME => Self::ZwlrScreencopyManagerV1,
+            ZWLR_SCREENCOPY_FRAME_V1_NAME => Self::ZwlrScreencopyFrameV1,
             _ => return None,
         };
         Some(interface)

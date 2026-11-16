@@ -1,3 +1,5 @@
+use super::constants::EXT_SESSION_LOCK_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::session_lock::ObjectInteface as SessionLockObjectInteface;
 use crate::protocol::{
@@ -88,7 +90,7 @@ impl CommandWriter for ExtSessionLockV1LockedEvent {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_event_interface(state, self.object_id, "ext_session_lock_v1", Self::SINCE)?;
+        Self::writer_event_interface(state, self.object_id, EXT_SESSION_LOCK_V1_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

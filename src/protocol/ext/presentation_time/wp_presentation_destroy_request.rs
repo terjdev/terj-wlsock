@@ -1,3 +1,5 @@
+use super::constants::WP_PRESENTATION_NAME;
+
 use crate::protocol::ClientState;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::presentation_time::ObjectInteface as PresentationTimeObjectInteface;
@@ -87,7 +89,7 @@ impl CommandWriter for WpPresentationDestroyRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_request_interface(state, self.object_id, "wp_presentation", Self::SINCE)?;
+        Self::writer_request_interface(state, self.object_id, WP_PRESENTATION_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

@@ -1,3 +1,5 @@
+use super::constants::WL_DATA_OFFER_NAME;
+
 use super::WlDataDeviceManagerDndAction;
 use crate::protocol::ClientState;
 use crate::protocol::ObjectIntefaceData;
@@ -54,7 +56,7 @@ impl CommandWriter for WlDataOfferSourceActionsEvent {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_event_interface(state, self.object_id, "wl_data_offer", Self::SINCE)?;
+        Self::writer_event_interface(state, self.object_id, WL_DATA_OFFER_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

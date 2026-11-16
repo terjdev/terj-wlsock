@@ -1,3 +1,5 @@
+use super::constants::{XX_INPUT_METHOD_MANAGER_V2_NAME, XX_INPUT_POPUP_POSITIONER_V1_MAX_VERSION};
+
 use super::ObjectInteface as XxInputMethodObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -69,11 +71,12 @@ impl InterfaceReader for XxInputMethodManagerV2GetPositionerRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = XxInputMethodObjectInteface::XxInputPopupPositionerV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxInputMethod(
-                    XxInputMethodObjectInteface::XxInputPopupPositionerV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::XxInputMethod(interface_type),
+                interface
+                    .version()
+                    .min(XX_INPUT_POPUP_POSITIONER_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -101,7 +104,7 @@ impl CommandWriter for XxInputMethodManagerV2GetPositionerRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_input_method_manager_v2",
+            XX_INPUT_METHOD_MANAGER_V2_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -112,11 +115,12 @@ impl CommandWriter for XxInputMethodManagerV2GetPositionerRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = XxInputMethodObjectInteface::XxInputPopupPositionerV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxInputMethod(
-                    XxInputMethodObjectInteface::XxInputPopupPositionerV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::XxInputMethod(interface_type),
+                interface
+                    .version()
+                    .min(XX_INPUT_POPUP_POSITIONER_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

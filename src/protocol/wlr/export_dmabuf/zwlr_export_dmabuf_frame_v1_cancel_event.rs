@@ -1,3 +1,5 @@
+use super::constants::ZWLR_EXPORT_DMABUF_FRAME_V1_NAME;
+
 use super::ObjectInteface as WlrExportDmabufObjectInteface;
 use super::ZwlrExportDmabufFrameV1CancelReason;
 use crate::protocol::ObjectIntefaceData;
@@ -95,7 +97,7 @@ impl CommandWriter for ZwlrExportDmabufFrameV1CancelEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "zwlr_export_dmabuf_frame_v1",
+            ZWLR_EXPORT_DMABUF_FRAME_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

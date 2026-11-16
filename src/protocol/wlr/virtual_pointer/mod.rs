@@ -21,6 +21,8 @@
 //! Defined by upstream [wlr-virtual-pointer-unstable-v1.xml](https://gitlab.freedesktop.org/wlroots/wlr-protocols/-/blob/master/unstable/wlr-virtual-pointer-unstable-v1.xml).
 //! Original copyright and MIT permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod zwlr_virtual_pointer_v1_error;
 #[doc(inline)]
 pub use zwlr_virtual_pointer_v1_error::ZwlrVirtualPointerV1Error;

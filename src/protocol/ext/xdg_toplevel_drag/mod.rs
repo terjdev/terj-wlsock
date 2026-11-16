@@ -17,6 +17,8 @@
 //! Defined by upstream [xdg-toplevel-drag-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/xdg-toplevel-drag/xdg-toplevel-drag-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod xdg_toplevel_drag_manager_v1_error;
 #[doc(inline)]
 pub use xdg_toplevel_drag_manager_v1_error::XdgToplevelDragManagerV1Error;

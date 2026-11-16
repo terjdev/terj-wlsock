@@ -15,6 +15,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [xx-input-method-v2.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/experimental/xx-input-method/xx-input-method-v2.xml).
 
+pub mod constants;
+
 mod xx_input_method_v1_error;
 #[doc(inline)]
 pub use xx_input_method_v1_error::XxInputMethodV1Error;

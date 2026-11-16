@@ -1,3 +1,5 @@
+use super::constants::ZWLR_LAYER_SURFACE_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::layer_shell::ObjectInteface as WlrLayerShellObjectInteface;
 use crate::protocol::{
@@ -84,7 +86,12 @@ impl CommandWriter for ZwlrLayerSurfaceV1ClosedEvent {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_event_interface(state, self.object_id, "zwlr_layer_surface_v1", Self::SINCE)?;
+        Self::writer_event_interface(
+            state,
+            self.object_id,
+            ZWLR_LAYER_SURFACE_V1_NAME,
+            Self::SINCE,
+        )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

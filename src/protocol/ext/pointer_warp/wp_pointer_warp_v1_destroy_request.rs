@@ -1,3 +1,5 @@
+use super::constants::WP_POINTER_WARP_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::pointer_warp::ObjectInteface as PointerWarpObjectInteface;
 use crate::protocol::{
@@ -81,7 +83,12 @@ impl CommandWriter for WpPointerWarpV1DestroyRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_request_interface(state, self.object_id, "wp_pointer_warp_v1", Self::SINCE)?;
+        Self::writer_request_interface(
+            state,
+            self.object_id,
+            WP_POINTER_WARP_V1_NAME,
+            Self::SINCE,
+        )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

@@ -1,3 +1,5 @@
+use super::constants::WL_REGISTRY_NAME;
+
 use crate::protocol::ClientState;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::core::ObjectInteface as CoreObjectInteface;
@@ -59,7 +61,7 @@ impl CommandWriter for WlRegistryGlobalRemoveEvent {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_event_interface(state, self.object_id, "wl_registry", Self::SINCE)?;
+        Self::writer_event_interface(state, self.object_id, WL_REGISTRY_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

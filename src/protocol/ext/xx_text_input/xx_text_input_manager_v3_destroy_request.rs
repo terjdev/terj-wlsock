@@ -1,3 +1,5 @@
+use super::constants::XX_TEXT_INPUT_MANAGER_V3_NAME;
+
 use super::ObjectInteface as XxTextInputObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -83,7 +85,7 @@ impl CommandWriter for XxTextInputManagerV3DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_text_input_manager_v3",
+            XX_TEXT_INPUT_MANAGER_V3_NAME,
             Self::SINCE,
         )?;
         if !matches!(

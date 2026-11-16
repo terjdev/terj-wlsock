@@ -1,3 +1,7 @@
+use super::constants::{
+    EXT_FOREIGN_TOPLEVEL_HANDLE_V1_MAX_VERSION, EXT_FOREIGN_TOPLEVEL_LIST_V1_NAME,
+};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::foreign_toplevel_list::ObjectInteface as ForeignToplevelListObjectInteface;
 use crate::protocol::{
@@ -77,9 +81,12 @@ impl InterfaceReader for ExtForeignToplevelListV1ToplevelEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "ext_foreign_toplevel_handle_v1",
-                interface.version().min(1),
+            let interface_type = ForeignToplevelListObjectInteface::ExtForeignToplevelHandleV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::ForeignToplevelList(interface_type),
+                interface
+                    .version()
+                    .min(EXT_FOREIGN_TOPLEVEL_HANDLE_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -110,16 +117,19 @@ impl CommandWriter for ExtForeignToplevelListV1ToplevelEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "ext_foreign_toplevel_list_v1",
+            EXT_FOREIGN_TOPLEVEL_LIST_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "ext_foreign_toplevel_handle_v1",
-                interface.version().min(1),
+            let interface_type = ForeignToplevelListObjectInteface::ExtForeignToplevelHandleV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::ForeignToplevelList(interface_type),
+                interface
+                    .version()
+                    .min(EXT_FOREIGN_TOPLEVEL_HANDLE_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

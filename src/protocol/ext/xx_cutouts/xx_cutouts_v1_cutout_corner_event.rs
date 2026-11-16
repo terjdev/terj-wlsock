@@ -1,3 +1,5 @@
+use super::constants::XX_CUTOUTS_V1_NAME;
+
 use super::ObjectInteface as XxCutoutsObjectInteface;
 use super::XxCutoutsV1CornerPosition;
 use crate::protocol::ObjectIntefaceData;
@@ -100,7 +102,7 @@ impl CommandWriter for XxCutoutsV1CutoutCornerEvent {
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
         let interface =
-            Self::writer_event_interface(state, self.object_id, "xx_cutouts_v1", Self::SINCE)?;
+            Self::writer_event_interface(state, self.object_id, XX_CUTOUTS_V1_NAME, Self::SINCE)?;
         if !matches!(
             interface.interface_type(),
             ObjectInteface::XxCutouts(XxCutoutsObjectInteface::XxCutoutsV1)

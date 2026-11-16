@@ -1,3 +1,5 @@
+use super::constants::ZWP_TABLET_MANAGER_V2_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::tablet::ObjectInteface as TabletObjectInteface;
 use crate::protocol::{
@@ -73,9 +75,12 @@ impl InterfaceReader for ZwpTabletManagerV2GetTabletSeatRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("zwp_tablet_seat_v2", interface.version())
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = TabletObjectInteface::ZwpTabletSeatV2;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Tablet(interface_type),
+                interface.version(),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(tablet_seat, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -105,16 +110,19 @@ impl CommandWriter for ZwpTabletManagerV2GetTabletSeatRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_tablet_manager_v2",
+            ZWP_TABLET_MANAGER_V2_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("zwp_tablet_seat_v2", interface.version())
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = TabletObjectInteface::ZwpTabletSeatV2;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Tablet(interface_type),
+                interface.version(),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.tablet_seat, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

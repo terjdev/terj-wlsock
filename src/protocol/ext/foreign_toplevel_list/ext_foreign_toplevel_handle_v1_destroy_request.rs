@@ -1,3 +1,5 @@
+use super::constants::EXT_FOREIGN_TOPLEVEL_HANDLE_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::foreign_toplevel_list::ObjectInteface as ForeignToplevelListObjectInteface;
 use crate::protocol::{
@@ -98,7 +100,7 @@ impl CommandWriter for ExtForeignToplevelHandleV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "ext_foreign_toplevel_handle_v1",
+            EXT_FOREIGN_TOPLEVEL_HANDLE_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

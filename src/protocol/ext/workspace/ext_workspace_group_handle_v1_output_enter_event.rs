@@ -1,3 +1,5 @@
+use super::constants::EXT_WORKSPACE_GROUP_HANDLE_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::workspace::ObjectInteface as WorkspaceObjectInteface;
 use crate::protocol::{
@@ -89,7 +91,7 @@ impl CommandWriter for ExtWorkspaceGroupHandleV1OutputEnterEvent {
         Self::writer_event_interface(
             state,
             self.object_id,
-            "ext_workspace_group_handle_v1",
+            EXT_WORKSPACE_GROUP_HANDLE_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

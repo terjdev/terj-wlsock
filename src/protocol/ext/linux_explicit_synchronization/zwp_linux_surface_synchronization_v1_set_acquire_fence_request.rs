@@ -1,3 +1,5 @@
+use super::constants::ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_NAME;
+
 use super::ObjectInteface as LinuxExplicitSynchronizationObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -110,7 +112,7 @@ impl CommandWriter for ZwpLinuxSurfaceSynchronizationV1SetAcquireFenceRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_linux_surface_synchronization_v1",
+            ZWP_LINUX_SURFACE_SYNCHRONIZATION_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

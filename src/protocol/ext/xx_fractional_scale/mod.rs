@@ -15,6 +15,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [xx-fractional-scale-v2.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/experimental/xx-fractional-scale/xx-fractional-scale-v2.xml).
 
+pub mod constants;
+
 mod xx_fractional_scale_manager_v2_error;
 #[doc(inline)]
 pub use xx_fractional_scale_manager_v2_error::XxFractionalScaleManagerV2Error;

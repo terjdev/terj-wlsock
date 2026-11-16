@@ -1,3 +1,5 @@
+use super::constants::ZWP_POINTER_GESTURES_V1_NAME;
+
 use super::ObjectInteface as PointerGesturesObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -84,7 +86,7 @@ impl CommandWriter for ZwpPointerGesturesV1ReleaseRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_pointer_gestures_v1",
+            ZWP_POINTER_GESTURES_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

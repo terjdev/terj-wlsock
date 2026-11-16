@@ -1,3 +1,5 @@
+use super::constants::ZWLR_OUTPUT_POWER_V1_NAME;
+
 use super::ObjectInteface as WlrOutputPowerManagementObjectInteface;
 use super::ZwlrOutputPowerV1Mode;
 use crate::protocol::ObjectIntefaceData;
@@ -91,7 +93,7 @@ impl CommandWriter for ZwlrOutputPowerV1SetModeRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwlr_output_power_v1",
+            ZWLR_OUTPUT_POWER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

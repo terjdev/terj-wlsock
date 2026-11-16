@@ -1,3 +1,7 @@
+use super::constants::{
+    ZWP_PRIMARY_SELECTION_DEVICE_V1_NAME, ZWP_PRIMARY_SELECTION_OFFER_V1_MAX_VERSION,
+};
+
 use super::ObjectInteface as PrimarySelectionObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -73,11 +77,12 @@ impl InterfaceReader for ZwpPrimarySelectionDeviceV1DataOfferEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = PrimarySelectionObjectInteface::ZwpPrimarySelectionOfferV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::PrimarySelection(
-                    PrimarySelectionObjectInteface::ZwpPrimarySelectionOfferV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::PrimarySelection(interface_type),
+                interface
+                    .version()
+                    .min(ZWP_PRIMARY_SELECTION_OFFER_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -105,7 +110,7 @@ impl CommandWriter for ZwpPrimarySelectionDeviceV1DataOfferEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "zwp_primary_selection_device_v1",
+            ZWP_PRIMARY_SELECTION_DEVICE_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -118,11 +123,12 @@ impl CommandWriter for ZwpPrimarySelectionDeviceV1DataOfferEvent {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = PrimarySelectionObjectInteface::ZwpPrimarySelectionOfferV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::PrimarySelection(
-                    PrimarySelectionObjectInteface::ZwpPrimarySelectionOfferV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::PrimarySelection(interface_type),
+                interface
+                    .version()
+                    .min(ZWP_PRIMARY_SELECTION_OFFER_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

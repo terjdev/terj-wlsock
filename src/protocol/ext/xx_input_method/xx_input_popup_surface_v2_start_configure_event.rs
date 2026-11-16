@@ -1,3 +1,5 @@
+use super::constants::XX_INPUT_POPUP_SURFACE_V2_NAME;
+
 use super::ObjectInteface as XxInputMethodObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -149,7 +151,7 @@ impl CommandWriter for XxInputPopupSurfaceV2StartConfigureEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "xx_input_popup_surface_v2",
+            XX_INPUT_POPUP_SURFACE_V2_NAME,
             Self::SINCE,
         )?;
         if !matches!(

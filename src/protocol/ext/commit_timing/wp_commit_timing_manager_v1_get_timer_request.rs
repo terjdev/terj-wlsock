@@ -1,3 +1,5 @@
+use super::constants::{WP_COMMIT_TIMER_V1_MAX_VERSION, WP_COMMIT_TIMING_MANAGER_V1_NAME};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::commit_timing::ObjectInteface as CommitTimingObjectInteface;
 use crate::protocol::{
@@ -75,9 +77,12 @@ impl InterfaceReader for WpCommitTimingManagerV1GetTimerRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("wp_commit_timer_v1", interface.version().min(1))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = CommitTimingObjectInteface::WpCommitTimerV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::CommitTiming(interface_type),
+                interface.version().min(WP_COMMIT_TIMER_V1_MAX_VERSION),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -107,16 +112,19 @@ impl CommandWriter for WpCommitTimingManagerV1GetTimerRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_commit_timing_manager_v1",
+            WP_COMMIT_TIMING_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("wp_commit_timer_v1", interface.version().min(1))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = CommitTimingObjectInteface::WpCommitTimerV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::CommitTiming(interface_type),
+                interface.version().min(WP_COMMIT_TIMER_V1_MAX_VERSION),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

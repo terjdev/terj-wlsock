@@ -15,6 +15,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [input-timestamps-unstable-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/input-timestamps/input-timestamps-unstable-v1.xml).
 
+pub mod constants;
+
 mod zwp_input_timestamps_manager_v1_destroy_request;
 #[doc(inline)]
 pub use zwp_input_timestamps_manager_v1_destroy_request::ZwpInputTimestampsManagerV1DestroyRequest;

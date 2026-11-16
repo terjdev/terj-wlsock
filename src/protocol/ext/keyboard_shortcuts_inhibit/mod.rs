@@ -14,6 +14,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [keyboard-shortcuts-inhibit-unstable-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/keyboard-shortcuts-inhibit/keyboard-shortcuts-inhibit-unstable-v1.xml).
 
+pub mod constants;
+
 mod zwp_keyboard_shortcuts_inhibit_manager_v1_error;
 #[doc(inline)]
 pub use zwp_keyboard_shortcuts_inhibit_manager_v1_error::ZwpKeyboardShortcutsInhibitManagerV1Error;

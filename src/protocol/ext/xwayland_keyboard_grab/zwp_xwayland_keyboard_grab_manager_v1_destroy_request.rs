@@ -1,3 +1,5 @@
+use super::constants::ZWP_XWAYLAND_KEYBOARD_GRAB_MANAGER_V1_NAME;
+
 use super::ObjectInteface as XwaylandKeyboardGrabObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -85,7 +87,7 @@ impl CommandWriter for ZwpXwaylandKeyboardGrabManagerV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_xwayland_keyboard_grab_manager_v1",
+            ZWP_XWAYLAND_KEYBOARD_GRAB_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

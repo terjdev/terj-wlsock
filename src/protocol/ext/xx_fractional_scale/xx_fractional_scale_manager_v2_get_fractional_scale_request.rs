@@ -1,3 +1,5 @@
+use super::constants::{XX_FRACTIONAL_SCALE_MANAGER_V2_NAME, XX_FRACTIONAL_SCALE_V2_MAX_VERSION};
+
 use super::ObjectInteface as XxFractionalScaleObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -75,11 +77,10 @@ impl InterfaceReader for XxFractionalScaleManagerV2GetFractionalScaleRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = XxFractionalScaleObjectInteface::XxFractionalScaleV2;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxFractionalScale(
-                    XxFractionalScaleObjectInteface::XxFractionalScaleV2,
-                ),
-                interface.version().min(1),
+                ObjectInteface::XxFractionalScale(interface_type),
+                interface.version().min(XX_FRACTIONAL_SCALE_V2_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -111,7 +112,7 @@ impl CommandWriter for XxFractionalScaleManagerV2GetFractionalScaleRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_fractional_scale_manager_v2",
+            XX_FRACTIONAL_SCALE_MANAGER_V2_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -124,11 +125,10 @@ impl CommandWriter for XxFractionalScaleManagerV2GetFractionalScaleRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = XxFractionalScaleObjectInteface::XxFractionalScaleV2;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxFractionalScale(
-                    XxFractionalScaleObjectInteface::XxFractionalScaleV2,
-                ),
-                interface.version().min(1),
+                ObjectInteface::XxFractionalScale(interface_type),
+                interface.version().min(XX_FRACTIONAL_SCALE_V2_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

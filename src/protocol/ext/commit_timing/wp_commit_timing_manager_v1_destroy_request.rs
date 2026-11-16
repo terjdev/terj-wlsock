@@ -1,3 +1,5 @@
+use super::constants::WP_COMMIT_TIMING_MANAGER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::commit_timing::ObjectInteface as CommitTimingObjectInteface;
 use crate::protocol::{
@@ -86,7 +88,7 @@ impl CommandWriter for WpCommitTimingManagerV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_commit_timing_manager_v1",
+            WP_COMMIT_TIMING_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

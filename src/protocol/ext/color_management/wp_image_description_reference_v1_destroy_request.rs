@@ -1,3 +1,5 @@
+use super::constants::WP_IMAGE_DESCRIPTION_REFERENCE_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::color_management::ObjectInteface as ColorManagementObjectInteface;
 use crate::protocol::{
@@ -87,7 +89,7 @@ impl CommandWriter for WpImageDescriptionReferenceV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_image_description_reference_v1",
+            WP_IMAGE_DESCRIPTION_REFERENCE_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

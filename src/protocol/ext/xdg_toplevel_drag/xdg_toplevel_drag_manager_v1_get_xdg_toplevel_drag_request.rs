@@ -1,3 +1,5 @@
+use super::constants::{XDG_TOPLEVEL_DRAG_MANAGER_V1_NAME, XDG_TOPLEVEL_DRAG_V1_MAX_VERSION};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_toplevel_drag::ObjectInteface as XdgToplevelDragObjectInteface;
 use crate::protocol::{
@@ -84,9 +86,12 @@ impl InterfaceReader for XdgToplevelDragManagerV1GetXdgToplevelDragRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("xdg_toplevel_drag_v1", interface.version().min(1))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = XdgToplevelDragObjectInteface::XdgToplevelDragV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::XdgToplevelDrag(interface_type),
+                interface.version().min(XDG_TOPLEVEL_DRAG_V1_MAX_VERSION),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -116,16 +121,19 @@ impl CommandWriter for XdgToplevelDragManagerV1GetXdgToplevelDragRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xdg_toplevel_drag_manager_v1",
+            XDG_TOPLEVEL_DRAG_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("xdg_toplevel_drag_v1", interface.version().min(1))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = XdgToplevelDragObjectInteface::XdgToplevelDragV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::XdgToplevelDrag(interface_type),
+                interface.version().min(XDG_TOPLEVEL_DRAG_V1_MAX_VERSION),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

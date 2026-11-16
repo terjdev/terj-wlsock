@@ -1,3 +1,5 @@
+use super::constants::ZWLR_VIRTUAL_POINTER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::core::WlPointerButtonState;
 use crate::protocol::wlr::virtual_pointer::ObjectInteface as WlrVirtualPointerObjectInteface;
@@ -103,7 +105,7 @@ impl CommandWriter for ZwlrVirtualPointerV1ButtonRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "zwlr_virtual_pointer_v1",
+            ZWLR_VIRTUAL_POINTER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

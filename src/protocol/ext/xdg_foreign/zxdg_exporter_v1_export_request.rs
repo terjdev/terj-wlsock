@@ -1,3 +1,5 @@
+use super::constants::{ZXDG_EXPORTED_V1_MAX_VERSION, ZXDG_EXPORTER_V1_NAME};
+
 use super::ObjectInteface as XdgForeignObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -78,9 +80,10 @@ impl InterfaceReader for ZxdgExporterV1ExportRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = XdgForeignObjectInteface::ZxdgExportedV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExportedV1),
-                interface.version().min(1),
+                ObjectInteface::XdgForeign(interface_type),
+                interface.version().min(ZXDG_EXPORTED_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -109,8 +112,12 @@ impl CommandWriter for ZxdgExporterV1ExportRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        let interface =
-            Self::writer_request_interface(state, self.object_id, "zxdg_exporter_v1", Self::SINCE)?;
+        let interface = Self::writer_request_interface(
+            state,
+            self.object_id,
+            ZXDG_EXPORTER_V1_NAME,
+            Self::SINCE,
+        )?;
         if !matches!(
             interface.interface_type(),
             ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExporterV1)
@@ -119,9 +126,10 @@ impl CommandWriter for ZxdgExporterV1ExportRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = XdgForeignObjectInteface::ZxdgExportedV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExportedV1),
-                interface.version().min(1),
+                ObjectInteface::XdgForeign(interface_type),
+                interface.version().min(ZXDG_EXPORTED_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

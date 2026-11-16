@@ -20,6 +20,8 @@
 //! Defined by upstream [ext-data-control-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/ext-data-control/ext-data-control-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod ext_data_control_manager_v1_create_data_source_request;
 #[doc(inline)]
 pub use ext_data_control_manager_v1_create_data_source_request::ExtDataControlManagerV1CreateDataSourceRequest;

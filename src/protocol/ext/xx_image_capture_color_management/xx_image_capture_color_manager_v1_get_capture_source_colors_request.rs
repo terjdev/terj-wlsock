@@ -1,3 +1,7 @@
+use super::constants::{
+    XX_IMAGE_CAPTURE_COLOR_MANAGER_V1_NAME, XX_IMAGE_CAPTURE_SOURCE_COLORS_V1_MAX_VERSION,
+};
+
 use super::ObjectInteface as XxImageCaptureColorManagementObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -76,11 +80,13 @@ impl InterfaceReader for XxImageCaptureColorManagerV1GetCaptureSourceColorsReque
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type =
+                XxImageCaptureColorManagementObjectInteface::XxImageCaptureSourceColorsV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxImageCaptureColorManagement(
-                    XxImageCaptureColorManagementObjectInteface::XxImageCaptureSourceColorsV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::XxImageCaptureColorManagement(interface_type),
+                interface
+                    .version()
+                    .min(XX_IMAGE_CAPTURE_SOURCE_COLORS_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -112,7 +118,7 @@ impl CommandWriter for XxImageCaptureColorManagerV1GetCaptureSourceColorsRequest
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_image_capture_color_manager_v1",
+            XX_IMAGE_CAPTURE_COLOR_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -125,11 +131,13 @@ impl CommandWriter for XxImageCaptureColorManagerV1GetCaptureSourceColorsRequest
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type =
+                XxImageCaptureColorManagementObjectInteface::XxImageCaptureSourceColorsV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxImageCaptureColorManagement(
-                    XxImageCaptureColorManagementObjectInteface::XxImageCaptureSourceColorsV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::XxImageCaptureColorManagement(interface_type),
+                interface
+                    .version()
+                    .min(XX_IMAGE_CAPTURE_SOURCE_COLORS_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

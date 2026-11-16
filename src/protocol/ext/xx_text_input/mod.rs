@@ -15,6 +15,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [xx-text-input-v3.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/experimental/xx-text-input/xx-text-input-v3.xml).
 
+pub mod constants;
+
 mod xx_text_input_v3_change_cause;
 #[doc(inline)]
 pub use xx_text_input_v3_change_cause::XxTextInputV3ChangeCause;

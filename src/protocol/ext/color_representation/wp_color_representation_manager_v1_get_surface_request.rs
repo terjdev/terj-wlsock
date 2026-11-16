@@ -1,3 +1,7 @@
+use super::constants::{
+    WP_COLOR_REPRESENTATION_MANAGER_V1_NAME, WP_COLOR_REPRESENTATION_SURFACE_V1_MAX_VERSION,
+};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::color_representation::ObjectInteface as ColorRepresentationObjectInteface;
 use crate::protocol::{
@@ -80,9 +84,12 @@ impl InterfaceReader for WpColorRepresentationManagerV1GetSurfaceRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "wp_color_representation_surface_v1",
-                interface.version().min(1),
+            let interface_type = ColorRepresentationObjectInteface::WpColorRepresentationSurfaceV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::ColorRepresentation(interface_type),
+                interface
+                    .version()
+                    .min(WP_COLOR_REPRESENTATION_SURFACE_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -114,16 +121,19 @@ impl CommandWriter for WpColorRepresentationManagerV1GetSurfaceRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_color_representation_manager_v1",
+            WP_COLOR_REPRESENTATION_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "wp_color_representation_surface_v1",
-                interface.version().min(1),
+            let interface_type = ColorRepresentationObjectInteface::WpColorRepresentationSurfaceV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::ColorRepresentation(interface_type),
+                interface
+                    .version()
+                    .min(WP_COLOR_REPRESENTATION_SURFACE_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

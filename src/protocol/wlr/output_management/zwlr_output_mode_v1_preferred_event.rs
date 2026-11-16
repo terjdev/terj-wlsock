@@ -1,3 +1,5 @@
+use super::constants::ZWLR_OUTPUT_MODE_V1_NAME;
+
 use super::ObjectInteface as WlrOutputManagementObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -84,7 +86,7 @@ impl CommandWriter for ZwlrOutputModeV1PreferredEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "zwlr_output_mode_v1",
+            ZWLR_OUTPUT_MODE_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

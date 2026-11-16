@@ -1,3 +1,7 @@
+use super::constants::{
+    EXT_BACKGROUND_EFFECT_MANAGER_V1_NAME, EXT_BACKGROUND_EFFECT_SURFACE_V1_MAX_VERSION,
+};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::background_effect::ObjectInteface as BackgroundEffectObjectInteface;
 use crate::protocol::{
@@ -79,9 +83,12 @@ impl InterfaceReader for ExtBackgroundEffectManagerV1GetBackgroundEffectRequest 
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "ext_background_effect_surface_v1",
-                interface.version().min(1),
+            let interface_type = BackgroundEffectObjectInteface::ExtBackgroundEffectSurfaceV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::BackgroundEffect(interface_type),
+                interface
+                    .version()
+                    .min(EXT_BACKGROUND_EFFECT_SURFACE_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -113,16 +120,19 @@ impl CommandWriter for ExtBackgroundEffectManagerV1GetBackgroundEffectRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "ext_background_effect_manager_v1",
+            EXT_BACKGROUND_EFFECT_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "ext_background_effect_surface_v1",
-                interface.version().min(1),
+            let interface_type = BackgroundEffectObjectInteface::ExtBackgroundEffectSurfaceV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::BackgroundEffect(interface_type),
+                interface
+                    .version()
+                    .min(EXT_BACKGROUND_EFFECT_SURFACE_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

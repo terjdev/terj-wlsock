@@ -1,3 +1,5 @@
+use super::constants::XX_KEYBOARD_FILTER_MANAGER_V1_NAME;
+
 use super::ObjectInteface as XxKeyboardFilterObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -87,7 +89,7 @@ impl CommandWriter for XxKeyboardFilterManagerV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_keyboard_filter_manager_v1",
+            XX_KEYBOARD_FILTER_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

@@ -15,6 +15,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [relative-pointer-unstable-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/relative-pointer/relative-pointer-unstable-v1.xml).
 
+pub mod constants;
+
 mod zwp_relative_pointer_manager_v1_destroy_request;
 #[doc(inline)]
 pub use zwp_relative_pointer_manager_v1_destroy_request::ZwpRelativePointerManagerV1DestroyRequest;

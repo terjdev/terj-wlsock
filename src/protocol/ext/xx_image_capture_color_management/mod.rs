@@ -17,6 +17,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [xx-image-capture-color-management-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/experimental/xx-image-capture-color-management/xx-image-capture-color-management-v1.xml).
 
+pub mod constants;
+
 mod xx_image_capture_color_manager_v1_error;
 #[doc(inline)]
 pub use xx_image_capture_color_manager_v1_error::XxImageCaptureColorManagerV1Error;

@@ -15,6 +15,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [pointer-gestures-unstable-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/pointer-gestures/pointer-gestures-unstable-v1.xml).
 
+pub mod constants;
+
 mod zwp_pointer_gestures_v1_get_swipe_gesture_request;
 #[doc(inline)]
 pub use zwp_pointer_gestures_v1_get_swipe_gesture_request::ZwpPointerGesturesV1GetSwipeGestureRequest;

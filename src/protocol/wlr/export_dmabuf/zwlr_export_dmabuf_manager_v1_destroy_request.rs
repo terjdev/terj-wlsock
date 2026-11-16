@@ -1,3 +1,5 @@
+use super::constants::ZWLR_EXPORT_DMABUF_MANAGER_V1_NAME;
+
 use super::ObjectInteface as WlrExportDmabufObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -86,7 +88,7 @@ impl CommandWriter for ZwlrExportDmabufManagerV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwlr_export_dmabuf_manager_v1",
+            ZWLR_EXPORT_DMABUF_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

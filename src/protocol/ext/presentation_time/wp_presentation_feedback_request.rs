@@ -1,3 +1,5 @@
+use super::constants::WP_PRESENTATION_NAME;
+
 use crate::protocol::ClientState;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::presentation_time::ObjectInteface as PresentationTimeObjectInteface;
@@ -85,9 +87,12 @@ impl InterfaceReader for WpPresentationFeedbackRequest {
         }
         {
             let mut state = Self::reader_state(state)?;
-            let new_interface =
-                ObjectIntefaceData::from_name("wp_presentation_feedback", interface.version())
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = PresentationTimeObjectInteface::WpPresentationFeedback;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::PresentationTime(interface_type),
+                interface.version(),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             state
                 .register_object(callback, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -115,15 +120,20 @@ impl CommandWriter for WpPresentationFeedbackRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        let receiver_interface =
-            Self::writer_request_interface(state, self.object_id, "wp_presentation", Self::SINCE)?;
+        let receiver_interface = Self::writer_request_interface(
+            state,
+            self.object_id,
+            WP_PRESENTATION_NAME,
+            Self::SINCE,
+        )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
             let mut state = Self::writer_state(state)?;
-            let new_interface = ObjectIntefaceData::from_name(
-                "wp_presentation_feedback",
+            let interface_type = PresentationTimeObjectInteface::WpPresentationFeedback;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::PresentationTime(interface_type),
                 receiver_interface.version(),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;

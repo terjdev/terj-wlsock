@@ -1,3 +1,5 @@
+use super::constants::WP_VIEWPORT_NAME;
+
 use crate::protocol::ClientState;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::viewporter::ObjectInteface as ViewporterObjectInteface;
@@ -104,7 +106,7 @@ impl CommandWriter for WpViewportSetDestinationRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_request_interface(state, self.object_id, "wp_viewport", Self::SINCE)?;
+        Self::writer_request_interface(state, self.object_id, WP_VIEWPORT_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

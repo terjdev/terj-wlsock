@@ -15,6 +15,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [linux-explicit-synchronization-unstable-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/linux-explicit-synchronization/linux-explicit-synchronization-unstable-v1.xml).
 
+pub mod constants;
+
 mod zwp_linux_explicit_synchronization_v1_error;
 #[doc(inline)]
 pub use zwp_linux_explicit_synchronization_v1_error::ZwpLinuxExplicitSynchronizationV1Error;

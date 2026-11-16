@@ -17,6 +17,8 @@
 //! Defined by upstream [ext-image-capture-source-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/ext-image-capture-source/ext-image-capture-source-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod ext_image_capture_source_v1_destroy_request;
 #[doc(inline)]
 pub use ext_image_capture_source_v1_destroy_request::ExtImageCaptureSourceV1DestroyRequest;

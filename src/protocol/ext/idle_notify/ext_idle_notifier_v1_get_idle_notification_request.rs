@@ -1,3 +1,5 @@
+use super::constants::{EXT_IDLE_NOTIFICATION_V1_MAX_VERSION, EXT_IDLE_NOTIFIER_V1_NAME};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::idle_notify::ObjectInteface as IdleNotifyObjectInteface;
 use crate::protocol::{
@@ -83,9 +85,12 @@ impl InterfaceReader for ExtIdleNotifierV1GetIdleNotificationRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "ext_idle_notification_v1",
-                interface.version().min(2),
+            let interface_type = IdleNotifyObjectInteface::ExtIdleNotificationV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::IdleNotify(interface_type),
+                interface
+                    .version()
+                    .min(EXT_IDLE_NOTIFICATION_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -118,16 +123,19 @@ impl CommandWriter for ExtIdleNotifierV1GetIdleNotificationRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "ext_idle_notifier_v1",
+            EXT_IDLE_NOTIFIER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "ext_idle_notification_v1",
-                interface.version().min(2),
+            let interface_type = IdleNotifyObjectInteface::ExtIdleNotificationV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::IdleNotify(interface_type),
+                interface
+                    .version()
+                    .min(EXT_IDLE_NOTIFICATION_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

@@ -1,3 +1,5 @@
+use super::constants::ZXDG_OUTPUT_MANAGER_V1_NAME;
+
 use super::ObjectInteface as XdgOutputObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -86,7 +88,7 @@ impl CommandWriter for ZxdgOutputManagerV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zxdg_output_manager_v1",
+            ZXDG_OUTPUT_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

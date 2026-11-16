@@ -1,3 +1,5 @@
+use super::constants::ZWP_FULLSCREEN_SHELL_MODE_FEEDBACK_V1_NAME;
+
 use super::ObjectInteface as FullscreenShellObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -90,7 +92,7 @@ impl CommandWriter for ZwpFullscreenShellModeFeedbackV1ModeSuccessfulEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "zwp_fullscreen_shell_mode_feedback_v1",
+            ZWP_FULLSCREEN_SHELL_MODE_FEEDBACK_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

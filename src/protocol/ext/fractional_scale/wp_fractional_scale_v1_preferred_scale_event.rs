@@ -1,3 +1,5 @@
+use super::constants::WP_FRACTIONAL_SCALE_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::fractional_scale::ObjectInteface as FractionalScaleObjectInteface;
 use crate::protocol::{
@@ -87,7 +89,12 @@ impl CommandWriter for WpFractionalScaleV1PreferredScaleEvent {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_event_interface(state, self.object_id, "wp_fractional_scale_v1", Self::SINCE)?;
+        Self::writer_event_interface(
+            state,
+            self.object_id,
+            WP_FRACTIONAL_SCALE_V1_NAME,
+            Self::SINCE,
+        )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

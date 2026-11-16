@@ -16,6 +16,8 @@
 //! Defined by upstream [xdg-system-bell-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/xdg-system-bell/xdg-system-bell-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod xdg_system_bell_v1_destroy_request;
 #[doc(inline)]
 pub use xdg_system_bell_v1_destroy_request::XdgSystemBellV1DestroyRequest;

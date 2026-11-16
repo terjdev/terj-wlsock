@@ -1,3 +1,5 @@
+use super::constants::ZWP_LINUX_DMABUF_FEEDBACK_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::dmabuf::ObjectInteface as DmabufObjectInteface;
 use crate::protocol::{
@@ -117,7 +119,7 @@ impl CommandWriter for ZwpLinuxDmabufFeedbackV1MainDeviceEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "zwp_linux_dmabuf_feedback_v1",
+            ZWP_LINUX_DMABUF_FEEDBACK_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota()

@@ -16,6 +16,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [wlr-export-dmabuf-unstable-v1.xml](https://gitlab.freedesktop.org/wlroots/wlr-protocols/-/blob/master/unstable/wlr-export-dmabuf-unstable-v1.xml).
 
+pub mod constants;
+
 mod zwlr_export_dmabuf_manager_v1_capture_output_request;
 #[doc(inline)]
 pub use zwlr_export_dmabuf_manager_v1_capture_output_request::ZwlrExportDmabufManagerV1CaptureOutputRequest;

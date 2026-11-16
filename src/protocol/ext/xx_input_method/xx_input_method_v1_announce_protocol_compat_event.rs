@@ -1,3 +1,5 @@
+use super::constants::XX_INPUT_METHOD_V1_NAME;
+
 use super::ObjectInteface as XxInputMethodObjectInteface;
 use super::XxInputMethodV1ProtocolCompat;
 use crate::protocol::ObjectIntefaceData;
@@ -97,8 +99,12 @@ impl CommandWriter for XxInputMethodV1AnnounceProtocolCompatEvent {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        let interface =
-            Self::writer_event_interface(state, self.object_id, "xx_input_method_v1", Self::SINCE)?;
+        let interface = Self::writer_event_interface(
+            state,
+            self.object_id,
+            XX_INPUT_METHOD_V1_NAME,
+            Self::SINCE,
+        )?;
         if !matches!(
             interface.interface_type(),
             ObjectInteface::XxInputMethod(XxInputMethodObjectInteface::XxInputMethodV1)

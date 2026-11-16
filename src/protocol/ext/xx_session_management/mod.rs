@@ -17,6 +17,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [xx-session-management-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/experimental/xx-session-management/xx-session-management-v1.xml).
 
+pub mod constants;
+
 mod xx_session_manager_v1_error;
 #[doc(inline)]
 pub use xx_session_manager_v1_error::XxSessionManagerV1Error;

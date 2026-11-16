@@ -1,3 +1,5 @@
+use super::constants::WP_FIFO_MANAGER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::fifo::ObjectInteface as FifoObjectInteface;
 use crate::protocol::{
@@ -83,7 +85,12 @@ impl CommandWriter for WpFifoManagerV1DestroyRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_request_interface(state, self.object_id, "wp_fifo_manager_v1", Self::SINCE)?;
+        Self::writer_request_interface(
+            state,
+            self.object_id,
+            WP_FIFO_MANAGER_V1_NAME,
+            Self::SINCE,
+        )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

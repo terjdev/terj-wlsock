@@ -1,3 +1,5 @@
+use super::constants::EXT_TRANSIENT_SEAT_MANAGER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::transient_seat::ObjectInteface as TransientSeatObjectInteface;
 use crate::protocol::{
@@ -87,7 +89,7 @@ impl CommandWriter for ExtTransientSeatManagerV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "ext_transient_seat_manager_v1",
+            EXT_TRANSIENT_SEAT_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

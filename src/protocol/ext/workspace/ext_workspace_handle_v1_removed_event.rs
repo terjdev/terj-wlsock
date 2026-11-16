@@ -1,3 +1,5 @@
+use super::constants::EXT_WORKSPACE_HANDLE_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::workspace::ObjectInteface as WorkspaceObjectInteface;
 use crate::protocol::{
@@ -91,7 +93,7 @@ impl CommandWriter for ExtWorkspaceHandleV1RemovedEvent {
         Self::writer_event_interface(
             state,
             self.object_id,
-            "ext_workspace_handle_v1",
+            EXT_WORKSPACE_HANDLE_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

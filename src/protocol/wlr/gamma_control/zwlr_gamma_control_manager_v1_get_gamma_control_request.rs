@@ -1,3 +1,5 @@
+use super::constants::{ZWLR_GAMMA_CONTROL_MANAGER_V1_NAME, ZWLR_GAMMA_CONTROL_V1_MAX_VERSION};
+
 use super::ObjectInteface as WlrGammaControlObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -74,9 +76,10 @@ impl InterfaceReader for ZwlrGammaControlManagerV1GetGammaControlRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = WlrGammaControlObjectInteface::ZwlrGammaControlV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::WlrGammaControl(WlrGammaControlObjectInteface::ZwlrGammaControlV1),
-                interface.version().min(1),
+                ObjectInteface::WlrGammaControl(interface_type),
+                interface.version().min(ZWLR_GAMMA_CONTROL_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -108,7 +111,7 @@ impl CommandWriter for ZwlrGammaControlManagerV1GetGammaControlRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwlr_gamma_control_manager_v1",
+            ZWLR_GAMMA_CONTROL_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -121,9 +124,10 @@ impl CommandWriter for ZwlrGammaControlManagerV1GetGammaControlRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = WlrGammaControlObjectInteface::ZwlrGammaControlV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::WlrGammaControl(WlrGammaControlObjectInteface::ZwlrGammaControlV1),
-                interface.version().min(1),
+                ObjectInteface::WlrGammaControl(interface_type),
+                interface.version().min(ZWLR_GAMMA_CONTROL_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

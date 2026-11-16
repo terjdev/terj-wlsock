@@ -1,3 +1,5 @@
+use super::constants::ZWP_INPUT_METHOD_CONTEXT_V1_NAME;
+
 use super::ObjectInteface as InputMethodObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -70,7 +72,8 @@ impl InterfaceReader for ZwpInputMethodContextV1GrabKeyboardRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name("wl_keyboard", 1)
+            let interface_type = crate::protocol::core::ObjectInteface::WlKeyboard;
+            let new_interface = ObjectIntefaceData::new(ObjectInteface::Core(interface_type), 1)
                 .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(keyboard, new_interface, false)
@@ -100,7 +103,7 @@ impl CommandWriter for ZwpInputMethodContextV1GrabKeyboardRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_input_method_context_v1",
+            ZWP_INPUT_METHOD_CONTEXT_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -111,7 +114,8 @@ impl CommandWriter for ZwpInputMethodContextV1GrabKeyboardRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name("wl_keyboard", 1)
+            let interface_type = crate::protocol::core::ObjectInteface::WlKeyboard;
+            let new_interface = ObjectIntefaceData::new(ObjectInteface::Core(interface_type), 1)
                 .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.keyboard, new_interface, false)

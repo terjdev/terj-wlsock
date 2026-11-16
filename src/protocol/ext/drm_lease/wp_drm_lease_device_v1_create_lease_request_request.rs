@@ -1,3 +1,5 @@
+use super::constants::{WP_DRM_LEASE_DEVICE_V1_NAME, WP_DRM_LEASE_REQUEST_V1_MAX_VERSION};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::drm_lease::ObjectInteface as DrmLeaseObjectInteface;
 use crate::protocol::{
@@ -70,9 +72,10 @@ impl InterfaceReader for WpDrmLeaseDeviceV1CreateLeaseRequestRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "wp_drm_lease_request_v1",
-                interface.version().min(1),
+            let interface_type = DrmLeaseObjectInteface::WpDrmLeaseRequestV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::DrmLease(interface_type),
+                interface.version().min(WP_DRM_LEASE_REQUEST_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -100,16 +103,17 @@ impl CommandWriter for WpDrmLeaseDeviceV1CreateLeaseRequestRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_drm_lease_device_v1",
+            WP_DRM_LEASE_DEVICE_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "wp_drm_lease_request_v1",
-                interface.version().min(1),
+            let interface_type = DrmLeaseObjectInteface::WpDrmLeaseRequestV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::DrmLease(interface_type),
+                interface.version().min(WP_DRM_LEASE_REQUEST_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

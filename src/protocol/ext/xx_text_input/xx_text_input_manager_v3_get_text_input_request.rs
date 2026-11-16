@@ -1,3 +1,5 @@
+use super::constants::{XX_TEXT_INPUT_MANAGER_V3_NAME, XX_TEXT_INPUT_V3_MAX_VERSION};
+
 use super::ObjectInteface as XxTextInputObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -71,9 +73,10 @@ impl InterfaceReader for XxTextInputManagerV3GetTextInputRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = XxTextInputObjectInteface::XxTextInputV3;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxTextInput(XxTextInputObjectInteface::XxTextInputV3),
-                interface.version().min(3),
+                ObjectInteface::XxTextInput(interface_type),
+                interface.version().min(XX_TEXT_INPUT_V3_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -105,7 +108,7 @@ impl CommandWriter for XxTextInputManagerV3GetTextInputRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_text_input_manager_v3",
+            XX_TEXT_INPUT_MANAGER_V3_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -116,9 +119,10 @@ impl CommandWriter for XxTextInputManagerV3GetTextInputRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = XxTextInputObjectInteface::XxTextInputV3;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XxTextInput(XxTextInputObjectInteface::XxTextInputV3),
-                interface.version().min(3),
+                ObjectInteface::XxTextInput(interface_type),
+                interface.version().min(XX_TEXT_INPUT_V3_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

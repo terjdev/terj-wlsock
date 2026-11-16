@@ -1,3 +1,5 @@
+use super::constants::WL_SURFACE_NAME;
+
 use super::WlOutputTransform;
 use crate::protocol::ClientState;
 use crate::protocol::ObjectIntefaceData;
@@ -59,7 +61,7 @@ impl CommandWriter for WlSurfacePreferredBufferTransformEvent {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_event_interface(state, self.object_id, "wl_surface", Self::SINCE)?;
+        Self::writer_event_interface(state, self.object_id, WL_SURFACE_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

@@ -9,6 +9,8 @@
 //! [Wayland XML](https://gitlab.freedesktop.org/wayland/wayland/-/blob/main/protocol/wayland.xml).
 //! The package's LICENSE.md preserves the original copyright and permission
 //! notices for the XML definitions and documentation excerpts.
+pub mod constants;
+
 mod wl_display_error;
 #[doc(inline)]
 pub use wl_display_error::WlDisplayError;

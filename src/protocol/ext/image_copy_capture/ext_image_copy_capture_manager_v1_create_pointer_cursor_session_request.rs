@@ -1,3 +1,7 @@
+use super::constants::{
+    EXT_IMAGE_COPY_CAPTURE_CURSOR_SESSION_V1_MAX_VERSION, EXT_IMAGE_COPY_CAPTURE_MANAGER_V1_NAME,
+};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::image_copy_capture::ObjectInteface as ImageCopyCaptureObjectInteface;
 use crate::protocol::{
@@ -79,9 +83,12 @@ impl InterfaceReader for ExtImageCopyCaptureManagerV1CreatePointerCursorSessionR
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "ext_image_copy_capture_cursor_session_v1",
-                interface.version().min(1),
+            let interface_type = ImageCopyCaptureObjectInteface::ExtImageCopyCaptureCursorSessionV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::ImageCopyCapture(interface_type),
+                interface
+                    .version()
+                    .min(EXT_IMAGE_COPY_CAPTURE_CURSOR_SESSION_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -114,16 +121,19 @@ impl CommandWriter for ExtImageCopyCaptureManagerV1CreatePointerCursorSessionReq
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "ext_image_copy_capture_manager_v1",
+            EXT_IMAGE_COPY_CAPTURE_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "ext_image_copy_capture_cursor_session_v1",
-                interface.version().min(1),
+            let interface_type = ImageCopyCaptureObjectInteface::ExtImageCopyCaptureCursorSessionV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::ImageCopyCapture(interface_type),
+                interface
+                    .version()
+                    .min(EXT_IMAGE_COPY_CAPTURE_CURSOR_SESSION_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

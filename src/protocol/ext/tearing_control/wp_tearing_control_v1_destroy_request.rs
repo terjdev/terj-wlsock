@@ -1,3 +1,5 @@
+use super::constants::WP_TEARING_CONTROL_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::tearing_control::ObjectInteface as TearingControlObjectInteface;
 use crate::protocol::{
@@ -85,7 +87,7 @@ impl CommandWriter for WpTearingControlV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_tearing_control_v1",
+            WP_TEARING_CONTROL_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

@@ -1,3 +1,5 @@
+use super::constants::ZWLR_SCREENCOPY_MANAGER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::screencopy::ObjectInteface as WlrScreencopyObjectInteface;
 use crate::protocol::{
@@ -85,7 +87,7 @@ impl CommandWriter for ZwlrScreencopyManagerV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "zwlr_screencopy_manager_v1",
+            ZWLR_SCREENCOPY_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

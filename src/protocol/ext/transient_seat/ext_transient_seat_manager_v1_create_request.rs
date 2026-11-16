@@ -1,3 +1,5 @@
+use super::constants::{EXT_TRANSIENT_SEAT_MANAGER_V1_NAME, EXT_TRANSIENT_SEAT_V1_MAX_VERSION};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::transient_seat::ObjectInteface as TransientSeatObjectInteface;
 use crate::protocol::{
@@ -72,9 +74,12 @@ impl InterfaceReader for ExtTransientSeatManagerV1CreateRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("ext_transient_seat_v1", interface.version().min(1))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = TransientSeatObjectInteface::ExtTransientSeatV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::TransientSeat(interface_type),
+                interface.version().min(EXT_TRANSIENT_SEAT_V1_MAX_VERSION),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(seat, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -100,16 +105,19 @@ impl CommandWriter for ExtTransientSeatManagerV1CreateRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "ext_transient_seat_manager_v1",
+            EXT_TRANSIENT_SEAT_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("ext_transient_seat_v1", interface.version().min(1))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = TransientSeatObjectInteface::ExtTransientSeatV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::TransientSeat(interface_type),
+                interface.version().min(EXT_TRANSIENT_SEAT_V1_MAX_VERSION),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.seat, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

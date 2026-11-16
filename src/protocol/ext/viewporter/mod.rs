@@ -17,6 +17,8 @@
 //! This extension defines no events. Original copyright and MIT permission terms
 //! are preserved in this directory's LICENSE.md.
 
+pub mod constants;
+
 mod wp_viewporter_error;
 #[doc(inline)]
 pub use wp_viewporter_error::WpViewporterError;

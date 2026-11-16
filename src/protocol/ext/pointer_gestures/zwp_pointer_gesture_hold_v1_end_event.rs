@@ -1,3 +1,5 @@
+use super::constants::ZWP_POINTER_GESTURE_HOLD_V1_NAME;
+
 use super::ObjectInteface as PointerGesturesObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -107,7 +109,7 @@ impl CommandWriter for ZwpPointerGestureHoldV1EndEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "zwp_pointer_gesture_hold_v1",
+            ZWP_POINTER_GESTURE_HOLD_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

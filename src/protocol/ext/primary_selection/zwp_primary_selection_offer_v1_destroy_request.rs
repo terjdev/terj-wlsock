@@ -1,3 +1,5 @@
+use super::constants::ZWP_PRIMARY_SELECTION_OFFER_V1_NAME;
+
 use super::ObjectInteface as PrimarySelectionObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -85,7 +87,7 @@ impl CommandWriter for ZwpPrimarySelectionOfferV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_primary_selection_offer_v1",
+            ZWP_PRIMARY_SELECTION_OFFER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

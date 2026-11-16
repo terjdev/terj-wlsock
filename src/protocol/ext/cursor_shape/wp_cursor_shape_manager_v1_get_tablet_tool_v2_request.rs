@@ -1,3 +1,5 @@
+use super::constants::{WP_CURSOR_SHAPE_DEVICE_V1_MAX_VERSION, WP_CURSOR_SHAPE_MANAGER_V1_NAME};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::cursor_shape::ObjectInteface as CursorShapeObjectInteface;
 use crate::protocol::{
@@ -75,9 +77,12 @@ impl InterfaceReader for WpCursorShapeManagerV1GetTabletToolV2Request {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "wp_cursor_shape_device_v1",
-                interface.version().min(2),
+            let interface_type = CursorShapeObjectInteface::WpCursorShapeDeviceV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::CursorShape(interface_type),
+                interface
+                    .version()
+                    .min(WP_CURSOR_SHAPE_DEVICE_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -109,16 +114,19 @@ impl CommandWriter for WpCursorShapeManagerV1GetTabletToolV2Request {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_cursor_shape_manager_v1",
+            WP_CURSOR_SHAPE_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name(
-                "wp_cursor_shape_device_v1",
-                interface.version().min(2),
+            let interface_type = CursorShapeObjectInteface::WpCursorShapeDeviceV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::CursorShape(interface_type),
+                interface
+                    .version()
+                    .min(WP_CURSOR_SHAPE_DEVICE_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

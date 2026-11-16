@@ -1,3 +1,5 @@
+use super::constants::WL_SHM_NAME;
+
 use super::WlShmFormat;
 use crate::protocol::ClientState;
 use crate::protocol::ObjectIntefaceData;
@@ -57,7 +59,7 @@ impl CommandWriter for WlShmFormatEvent {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_event_interface(state, self.object_id, "wl_shm", Self::SINCE)?;
+        Self::writer_event_interface(state, self.object_id, WL_SHM_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

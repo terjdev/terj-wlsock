@@ -23,6 +23,8 @@
 //! Defined by upstream [wlr-screencopy-unstable-v1.xml](https://gitlab.freedesktop.org/wlroots/wlr-protocols/-/blob/master/unstable/wlr-screencopy-unstable-v1.xml).
 //! Original copyright and MIT permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod zwlr_screencopy_manager_v1_capture_output_request;
 #[doc(inline)]
 pub use zwlr_screencopy_manager_v1_capture_output_request::ZwlrScreencopyManagerV1CaptureOutputRequest;

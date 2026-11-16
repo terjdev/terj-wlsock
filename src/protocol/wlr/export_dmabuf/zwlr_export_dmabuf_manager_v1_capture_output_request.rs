@@ -1,3 +1,7 @@
+use super::constants::{
+    ZWLR_EXPORT_DMABUF_FRAME_V1_MAX_VERSION, ZWLR_EXPORT_DMABUF_MANAGER_V1_NAME,
+};
+
 use super::ObjectInteface as WlrExportDmabufObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -77,11 +81,12 @@ impl InterfaceReader for ZwlrExportDmabufManagerV1CaptureOutputRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = WlrExportDmabufObjectInteface::ZwlrExportDmabufFrameV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::WlrExportDmabuf(
-                    WlrExportDmabufObjectInteface::ZwlrExportDmabufFrameV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::WlrExportDmabuf(interface_type),
+                interface
+                    .version()
+                    .min(ZWLR_EXPORT_DMABUF_FRAME_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -114,7 +119,7 @@ impl CommandWriter for ZwlrExportDmabufManagerV1CaptureOutputRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwlr_export_dmabuf_manager_v1",
+            ZWLR_EXPORT_DMABUF_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -127,11 +132,12 @@ impl CommandWriter for ZwlrExportDmabufManagerV1CaptureOutputRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = WlrExportDmabufObjectInteface::ZwlrExportDmabufFrameV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::WlrExportDmabuf(
-                    WlrExportDmabufObjectInteface::ZwlrExportDmabufFrameV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::WlrExportDmabuf(interface_type),
+                interface
+                    .version()
+                    .min(ZWLR_EXPORT_DMABUF_FRAME_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

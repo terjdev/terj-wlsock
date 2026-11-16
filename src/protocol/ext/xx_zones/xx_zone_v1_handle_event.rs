@@ -1,3 +1,5 @@
+use super::constants::XX_ZONE_V1_NAME;
+
 use super::ObjectInteface as XxZonesObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -91,7 +93,7 @@ impl CommandWriter for XxZoneV1HandleEvent {
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
         let interface =
-            Self::writer_event_interface(state, self.object_id, "xx_zone_v1", Self::SINCE)?;
+            Self::writer_event_interface(state, self.object_id, XX_ZONE_V1_NAME, Self::SINCE)?;
         if !matches!(
             interface.interface_type(),
             ObjectInteface::XxZones(XxZonesObjectInteface::XxZoneV1)

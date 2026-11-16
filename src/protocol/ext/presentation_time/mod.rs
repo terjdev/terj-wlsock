@@ -6,6 +6,8 @@
 //! Version 3 adds fixed and variable refresh rate flags to presentation feedback.
 //! Original copyright and MIT permission terms are preserved in this directory's LICENSE.md.
 
+pub mod constants;
+
 mod wp_presentation_error;
 #[doc(inline)]
 pub use wp_presentation_error::WpPresentationError;

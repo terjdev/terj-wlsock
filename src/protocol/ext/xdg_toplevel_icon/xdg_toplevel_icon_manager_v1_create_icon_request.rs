@@ -1,3 +1,5 @@
+use super::constants::{XDG_TOPLEVEL_ICON_MANAGER_V1_NAME, XDG_TOPLEVEL_ICON_V1_MAX_VERSION};
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_toplevel_icon::ObjectInteface as XdgToplevelIconObjectInteface;
 use crate::protocol::{
@@ -71,9 +73,12 @@ impl InterfaceReader for XdgToplevelIconManagerV1CreateIconRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("xdg_toplevel_icon_v1", interface.version().min(1))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = XdgToplevelIconObjectInteface::XdgToplevelIconV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::XdgToplevelIcon(interface_type),
+                interface.version().min(XDG_TOPLEVEL_ICON_V1_MAX_VERSION),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -99,16 +104,19 @@ impl CommandWriter for XdgToplevelIconManagerV1CreateIconRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xdg_toplevel_icon_manager_v1",
+            XDG_TOPLEVEL_ICON_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("xdg_toplevel_icon_v1", interface.version().min(1))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = XdgToplevelIconObjectInteface::XdgToplevelIconV1;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::XdgToplevelIcon(interface_type),
+                interface.version().min(XDG_TOPLEVEL_ICON_V1_MAX_VERSION),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

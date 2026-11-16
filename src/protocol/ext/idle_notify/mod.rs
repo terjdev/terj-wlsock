@@ -16,6 +16,8 @@
 //! Defined by upstream [ext-idle-notify-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/ext-idle-notify/ext-idle-notify-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod ext_idle_notifier_v1_destroy_request;
 #[doc(inline)]
 pub use ext_idle_notifier_v1_destroy_request::ExtIdleNotifierV1DestroyRequest;

@@ -1,3 +1,5 @@
+use super::constants::ZWP_LINUX_BUFFER_RELEASE_V1_NAME;
+
 use super::ObjectInteface as LinuxExplicitSynchronizationObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -95,7 +97,7 @@ impl CommandWriter for ZwpLinuxBufferReleaseV1ImmediateReleaseEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "zwp_linux_buffer_release_v1",
+            ZWP_LINUX_BUFFER_RELEASE_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

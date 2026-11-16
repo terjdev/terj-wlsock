@@ -1,3 +1,5 @@
+use super::constants::ZWLR_SCREENCOPY_FRAME_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::core::WlShmFormat;
 use crate::protocol::wlr::screencopy::ObjectInteface as WlrScreencopyObjectInteface;
@@ -108,7 +110,7 @@ impl CommandWriter for ZwlrScreencopyFrameV1BufferEvent {
         Self::writer_event_interface(
             state,
             self.object_id,
-            "zwlr_screencopy_frame_v1",
+            ZWLR_SCREENCOPY_FRAME_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

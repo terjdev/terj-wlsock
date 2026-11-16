@@ -1,3 +1,5 @@
+use super::constants::XX_INPUT_METHOD_V1_NAME;
+
 use super::ObjectInteface as XxInputMethodObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -128,7 +130,7 @@ impl CommandWriter for XxInputMethodV1SetPreeditStringRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_input_method_v1",
+            XX_INPUT_METHOD_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

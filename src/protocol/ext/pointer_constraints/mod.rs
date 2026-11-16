@@ -15,6 +15,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [pointer-constraints-unstable-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/pointer-constraints/pointer-constraints-unstable-v1.xml).
 
+pub mod constants;
+
 mod zwp_pointer_constraints_v1_error;
 #[doc(inline)]
 pub use zwp_pointer_constraints_v1_error::ZwpPointerConstraintsV1Error;

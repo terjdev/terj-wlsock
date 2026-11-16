@@ -1,3 +1,5 @@
+use super::constants::{ZWP_CONFINED_POINTER_V1_MAX_VERSION, ZWP_POINTER_CONSTRAINTS_V1_NAME};
+
 use super::ObjectInteface as PointerConstraintsObjectInteface;
 use super::ZwpPointerConstraintsV1Lifetime;
 use crate::protocol::ObjectIntefaceData;
@@ -105,11 +107,10 @@ impl InterfaceReader for ZwpPointerConstraintsV1ConfinePointerRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = PointerConstraintsObjectInteface::ZwpConfinedPointerV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::PointerConstraints(
-                    PointerConstraintsObjectInteface::ZwpConfinedPointerV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::PointerConstraints(interface_type),
+                interface.version().min(ZWP_CONFINED_POINTER_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -144,7 +145,7 @@ impl CommandWriter for ZwpPointerConstraintsV1ConfinePointerRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_pointer_constraints_v1",
+            ZWP_POINTER_CONSTRAINTS_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -157,11 +158,10 @@ impl CommandWriter for ZwpPointerConstraintsV1ConfinePointerRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = PointerConstraintsObjectInteface::ZwpConfinedPointerV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::PointerConstraints(
-                    PointerConstraintsObjectInteface::ZwpConfinedPointerV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::PointerConstraints(interface_type),
+                interface.version().min(ZWP_CONFINED_POINTER_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

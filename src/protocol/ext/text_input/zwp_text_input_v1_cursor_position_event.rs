@@ -1,3 +1,5 @@
+use super::constants::ZWP_TEXT_INPUT_V1_NAME;
+
 use super::ObjectInteface as TextInputObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -94,8 +96,12 @@ impl CommandWriter for ZwpTextInputV1CursorPositionEvent {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        let interface =
-            Self::writer_event_interface(state, self.object_id, "zwp_text_input_v1", Self::SINCE)?;
+        let interface = Self::writer_event_interface(
+            state,
+            self.object_id,
+            ZWP_TEXT_INPUT_V1_NAME,
+            Self::SINCE,
+        )?;
         if !matches!(
             interface.interface_type(),
             ObjectInteface::TextInput(TextInputObjectInteface::ZwpTextInputV1)

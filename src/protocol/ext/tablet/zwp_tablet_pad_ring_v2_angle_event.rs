@@ -1,3 +1,5 @@
+use super::constants::ZWP_TABLET_PAD_RING_V2_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::tablet::ObjectInteface as TabletObjectInteface;
 use crate::protocol::{
@@ -88,7 +90,12 @@ impl CommandWriter for ZwpTabletPadRingV2AngleEvent {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_event_interface(state, self.object_id, "zwp_tablet_pad_ring_v2", Self::SINCE)?;
+        Self::writer_event_interface(
+            state,
+            self.object_id,
+            ZWP_TABLET_PAD_RING_V2_NAME,
+            Self::SINCE,
+        )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

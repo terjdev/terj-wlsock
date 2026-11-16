@@ -1,3 +1,5 @@
+use super::constants::EXT_SESSION_LOCK_SURFACE_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::session_lock::ObjectInteface as SessionLockObjectInteface;
 use crate::protocol::{
@@ -105,7 +107,7 @@ impl CommandWriter for ExtSessionLockSurfaceV1ConfigureEvent {
         Self::writer_event_interface(
             state,
             self.object_id,
-            "ext_session_lock_surface_v1",
+            EXT_SESSION_LOCK_SURFACE_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

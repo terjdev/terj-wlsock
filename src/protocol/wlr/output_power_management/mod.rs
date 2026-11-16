@@ -15,6 +15,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [wlr-output-power-management-unstable-v1.xml](https://gitlab.freedesktop.org/wlroots/wlr-protocols/-/blob/master/unstable/wlr-output-power-management-unstable-v1.xml).
 
+pub mod constants;
+
 mod zwlr_output_power_manager_v1_get_output_power_request;
 #[doc(inline)]
 pub use zwlr_output_power_manager_v1_get_output_power_request::ZwlrOutputPowerManagerV1GetOutputPowerRequest;

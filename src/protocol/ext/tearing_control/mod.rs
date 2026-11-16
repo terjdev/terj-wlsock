@@ -17,6 +17,8 @@
 //! Defined by upstream [tearing-control-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/tearing-control/tearing-control-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod wp_tearing_control_manager_v1_error;
 #[doc(inline)]
 pub use wp_tearing_control_manager_v1_error::WpTearingControlManagerV1Error;

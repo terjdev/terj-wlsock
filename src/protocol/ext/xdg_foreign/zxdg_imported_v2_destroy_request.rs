@@ -1,3 +1,5 @@
+use super::constants::ZXDG_IMPORTED_V2_NAME;
+
 use super::ObjectInteface as XdgForeignObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -82,8 +84,12 @@ impl CommandWriter for ZxdgImportedV2DestroyRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        let interface =
-            Self::writer_request_interface(state, self.object_id, "zxdg_imported_v2", Self::SINCE)?;
+        let interface = Self::writer_request_interface(
+            state,
+            self.object_id,
+            ZXDG_IMPORTED_V2_NAME,
+            Self::SINCE,
+        )?;
         if !matches!(
             interface.interface_type(),
             ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgImportedV2)

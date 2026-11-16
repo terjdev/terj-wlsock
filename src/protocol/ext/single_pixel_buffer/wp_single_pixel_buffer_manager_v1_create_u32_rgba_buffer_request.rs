@@ -1,3 +1,5 @@
+use super::constants::WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::single_pixel_buffer::ObjectInteface as SinglePixelBufferObjectInteface;
 use crate::protocol::{
@@ -98,7 +100,8 @@ impl InterfaceReader for WpSinglePixelBufferManagerV1CreateU32RgbaBufferRequest 
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name("wl_buffer", 1)
+            let interface_type = crate::protocol::core::ObjectInteface::WlBuffer;
+            let new_interface = ObjectIntefaceData::new(ObjectInteface::Core(interface_type), 1)
                 .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
@@ -132,14 +135,15 @@ impl CommandWriter for WpSinglePixelBufferManagerV1CreateU32RgbaBufferRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_single_pixel_buffer_manager_v1",
+            WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name("wl_buffer", 1)
+            let interface_type = crate::protocol::core::ObjectInteface::WlBuffer;
+            let new_interface = ObjectIntefaceData::new(ObjectInteface::Core(interface_type), 1)
                 .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)

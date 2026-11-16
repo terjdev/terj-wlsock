@@ -16,6 +16,8 @@
 //! Defined by upstream [xdg-dialog-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/xdg-dialog/xdg-dialog-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod xdg_wm_dialog_v1_error;
 #[doc(inline)]
 pub use xdg_wm_dialog_v1_error::XdgWmDialogV1Error;

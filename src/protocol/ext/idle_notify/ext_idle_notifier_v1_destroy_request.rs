@@ -1,3 +1,5 @@
+use super::constants::EXT_IDLE_NOTIFIER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::idle_notify::ObjectInteface as IdleNotifyObjectInteface;
 use crate::protocol::{
@@ -82,7 +84,12 @@ impl CommandWriter for ExtIdleNotifierV1DestroyRequest {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_request_interface(state, self.object_id, "ext_idle_notifier_v1", Self::SINCE)?;
+        Self::writer_request_interface(
+            state,
+            self.object_id,
+            EXT_IDLE_NOTIFIER_V1_NAME,
+            Self::SINCE,
+        )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

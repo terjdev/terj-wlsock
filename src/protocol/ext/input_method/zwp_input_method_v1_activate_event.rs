@@ -1,3 +1,5 @@
+use super::constants::{ZWP_INPUT_METHOD_CONTEXT_V1_MAX_VERSION, ZWP_INPUT_METHOD_V1_NAME};
+
 use super::ObjectInteface as InputMethodObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -68,9 +70,12 @@ impl InterfaceReader for ZwpInputMethodV1ActivateEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = InputMethodObjectInteface::ZwpInputMethodContextV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::InputMethod(InputMethodObjectInteface::ZwpInputMethodContextV1),
-                interface.version().min(1),
+                ObjectInteface::InputMethod(interface_type),
+                interface
+                    .version()
+                    .min(ZWP_INPUT_METHOD_CONTEXT_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -98,7 +103,7 @@ impl CommandWriter for ZwpInputMethodV1ActivateEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "zwp_input_method_v1",
+            ZWP_INPUT_METHOD_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -109,9 +114,12 @@ impl CommandWriter for ZwpInputMethodV1ActivateEvent {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = InputMethodObjectInteface::ZwpInputMethodContextV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::InputMethod(InputMethodObjectInteface::ZwpInputMethodContextV1),
-                interface.version().min(1),
+                ObjectInteface::InputMethod(interface_type),
+                interface
+                    .version()
+                    .min(ZWP_INPUT_METHOD_CONTEXT_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

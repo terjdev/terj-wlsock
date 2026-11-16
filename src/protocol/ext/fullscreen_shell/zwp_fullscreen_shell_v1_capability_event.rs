@@ -1,3 +1,5 @@
+use super::constants::ZWP_FULLSCREEN_SHELL_V1_NAME;
+
 use super::ObjectInteface as FullscreenShellObjectInteface;
 use super::ZwpFullscreenShellV1Capability;
 use crate::protocol::ObjectIntefaceData;
@@ -97,7 +99,7 @@ impl CommandWriter for ZwpFullscreenShellV1CapabilityEvent {
         let interface = Self::writer_event_interface(
             state,
             self.object_id,
-            "zwp_fullscreen_shell_v1",
+            ZWP_FULLSCREEN_SHELL_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

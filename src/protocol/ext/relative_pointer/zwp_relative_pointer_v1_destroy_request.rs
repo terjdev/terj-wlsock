@@ -1,3 +1,5 @@
+use super::constants::ZWP_RELATIVE_POINTER_V1_NAME;
+
 use super::ObjectInteface as RelativePointerObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -81,7 +83,7 @@ impl CommandWriter for ZwpRelativePointerV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_relative_pointer_v1",
+            ZWP_RELATIVE_POINTER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

@@ -1,3 +1,5 @@
+use super::constants::WP_IMAGE_DESCRIPTION_INFO_V1_NAME;
+
 use super::WpColorManagerV1Primaries;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::color_management::ObjectInteface as ColorManagementObjectInteface;
@@ -95,7 +97,7 @@ impl CommandWriter for WpImageDescriptionInfoV1PrimariesNamedEvent {
         Self::writer_event_interface(
             state,
             self.object_id,
-            "wp_image_description_info_v1",
+            WP_IMAGE_DESCRIPTION_INFO_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

@@ -1,3 +1,5 @@
+use super::constants::WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::single_pixel_buffer::ObjectInteface as SinglePixelBufferObjectInteface;
 use crate::protocol::{
@@ -88,7 +90,7 @@ impl CommandWriter for WpSinglePixelBufferManagerV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_single_pixel_buffer_manager_v1",
+            WP_SINGLE_PIXEL_BUFFER_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

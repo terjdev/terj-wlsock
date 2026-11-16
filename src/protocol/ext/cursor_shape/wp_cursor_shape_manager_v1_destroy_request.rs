@@ -1,3 +1,5 @@
+use super::constants::WP_CURSOR_SHAPE_MANAGER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::cursor_shape::ObjectInteface as CursorShapeObjectInteface;
 use crate::protocol::{
@@ -84,7 +86,7 @@ impl CommandWriter for WpCursorShapeManagerV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_cursor_shape_manager_v1",
+            WP_CURSOR_SHAPE_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

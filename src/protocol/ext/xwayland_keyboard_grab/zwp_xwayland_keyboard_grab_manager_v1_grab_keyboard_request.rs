@@ -1,3 +1,7 @@
+use super::constants::{
+    ZWP_XWAYLAND_KEYBOARD_GRAB_MANAGER_V1_NAME, ZWP_XWAYLAND_KEYBOARD_GRAB_V1_MAX_VERSION,
+};
+
 use super::ObjectInteface as XwaylandKeyboardGrabObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -96,11 +100,12 @@ impl InterfaceReader for ZwpXwaylandKeyboardGrabManagerV1GrabKeyboardRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = XwaylandKeyboardGrabObjectInteface::ZwpXwaylandKeyboardGrabV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XwaylandKeyboardGrab(
-                    XwaylandKeyboardGrabObjectInteface::ZwpXwaylandKeyboardGrabV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::XwaylandKeyboardGrab(interface_type),
+                interface
+                    .version()
+                    .min(ZWP_XWAYLAND_KEYBOARD_GRAB_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -133,7 +138,7 @@ impl CommandWriter for ZwpXwaylandKeyboardGrabManagerV1GrabKeyboardRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_xwayland_keyboard_grab_manager_v1",
+            ZWP_XWAYLAND_KEYBOARD_GRAB_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -146,11 +151,12 @@ impl CommandWriter for ZwpXwaylandKeyboardGrabManagerV1GrabKeyboardRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = XwaylandKeyboardGrabObjectInteface::ZwpXwaylandKeyboardGrabV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::XwaylandKeyboardGrab(
-                    XwaylandKeyboardGrabObjectInteface::ZwpXwaylandKeyboardGrabV1,
-                ),
-                interface.version().min(1),
+                ObjectInteface::XwaylandKeyboardGrab(interface_type),
+                interface
+                    .version()
+                    .min(ZWP_XWAYLAND_KEYBOARD_GRAB_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

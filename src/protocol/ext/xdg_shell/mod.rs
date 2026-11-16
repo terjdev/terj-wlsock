@@ -22,6 +22,8 @@
 //! Derived from upstream [xdg-shell.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/stable/xdg-shell/xdg-shell.xml).
 //! Original copyright notices and MIT permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod xdg_wm_base_error;
 #[doc(inline)]
 pub use xdg_wm_base_error::XdgWmBaseError;

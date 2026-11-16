@@ -1,3 +1,5 @@
+use super::constants::XX_CUTOUTS_MANAGER_V1_NAME;
+
 use super::ObjectInteface as XxCutoutsObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -86,7 +88,7 @@ impl CommandWriter for XxCutoutsManagerV1DestroyRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "xx_cutouts_manager_v1",
+            XX_CUTOUTS_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(

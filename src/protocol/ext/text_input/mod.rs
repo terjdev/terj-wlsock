@@ -17,6 +17,8 @@
 //! Source: [text-input-unstable-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/text-input/text-input-unstable-v1.xml).
 //! Source: [text-input-unstable-v3.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/text-input/text-input-unstable-v3.xml).
 
+pub mod constants;
+
 mod zwp_text_input_v1_content_hint;
 #[doc(inline)]
 pub use zwp_text_input_v1_content_hint::ZwpTextInputV1ContentHint;

@@ -1,3 +1,5 @@
+use super::constants::ZWP_TABLET_PAD_DIAL_V2_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::tablet::ObjectInteface as TabletObjectInteface;
 use crate::protocol::{
@@ -84,7 +86,7 @@ impl CommandWriter for ZwpTabletPadDialV2DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "zwp_tablet_pad_dial_v2",
+            ZWP_TABLET_PAD_DIAL_V2_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

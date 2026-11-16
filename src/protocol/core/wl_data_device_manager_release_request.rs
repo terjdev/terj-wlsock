@@ -1,3 +1,5 @@
+use super::constants::WL_DATA_DEVICE_MANAGER_NAME;
+
 use crate::protocol::ClientState;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::core::ObjectInteface as CoreObjectInteface;
@@ -95,7 +97,7 @@ impl CommandWriter for WlDataDeviceManagerReleaseRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wl_data_device_manager",
+            WL_DATA_DEVICE_MANAGER_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

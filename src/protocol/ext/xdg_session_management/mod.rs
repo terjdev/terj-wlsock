@@ -17,6 +17,8 @@
 //! Defined by upstream [xdg-session-management-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/xdg-session-management/xdg-session-management-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod xdg_session_manager_v1_error;
 #[doc(inline)]
 pub use xdg_session_manager_v1_error::XdgSessionManagerV1Error;

@@ -16,6 +16,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [xx-hotkey-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/experimental/xx-hotkey/xx-hotkey-v1.xml).
 
+pub mod constants;
+
 mod xx_hotkey_manager_v1_error;
 #[doc(inline)]
 pub use xx_hotkey_manager_v1_error::XxHotkeyManagerV1Error;

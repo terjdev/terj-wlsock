@@ -1,3 +1,5 @@
+use super::constants::WP_DRM_LEASE_REQUEST_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::drm_lease::ObjectInteface as DrmLeaseObjectInteface;
 use crate::protocol::{
@@ -99,7 +101,7 @@ impl CommandWriter for WpDrmLeaseRequestV1RequestConnectorRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_drm_lease_request_v1",
+            WP_DRM_LEASE_REQUEST_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

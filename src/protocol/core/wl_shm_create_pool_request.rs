@@ -1,3 +1,5 @@
+use super::constants::{WL_SHM_NAME, WL_SHM_POOL_MAX_VERSION};
+
 use crate::protocol::ClientState;
 use crate::protocol::InterfaceReader;
 use crate::protocol::ObjectIntefaceData;
@@ -87,9 +89,12 @@ impl InterfaceReader for WlShmCreatePoolRequest {
         let fd = reader.next_fd().ok_or(FdReaderError::InvalidProtocol)?;
         {
             let mut state = Self::reader_state(state)?;
-            let new_interface =
-                ObjectIntefaceData::from_name("wl_shm_pool", receiver_interface.version().min(3))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = CoreObjectInteface::WlShmPool;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Core(interface_type),
+                receiver_interface.version().min(WL_SHM_POOL_MAX_VERSION),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             state
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -119,15 +124,18 @@ impl CommandWriter for WlShmCreatePoolRequest {
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
         let receiver_interface =
-            Self::writer_request_interface(state, self.object_id, "wl_shm", Self::SINCE)?;
+            Self::writer_request_interface(state, self.object_id, WL_SHM_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
             let mut state = Self::writer_state(state)?;
-            let new_interface =
-                ObjectIntefaceData::from_name("wl_shm_pool", receiver_interface.version().min(3))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = CoreObjectInteface::WlShmPool;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Core(interface_type),
+                receiver_interface.version().min(WL_SHM_POOL_MAX_VERSION),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             state
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

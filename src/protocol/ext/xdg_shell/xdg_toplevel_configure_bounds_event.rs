@@ -1,3 +1,5 @@
+use super::constants::XDG_TOPLEVEL_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_shell::ObjectInteface as XdgShellObjectInteface;
 use crate::protocol::{
@@ -106,7 +108,7 @@ impl CommandWriter for XdgToplevelConfigureBoundsEvent {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        Self::writer_event_interface(state, self.object_id, "xdg_toplevel", Self::SINCE)?;
+        Self::writer_event_interface(state, self.object_id, XDG_TOPLEVEL_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }

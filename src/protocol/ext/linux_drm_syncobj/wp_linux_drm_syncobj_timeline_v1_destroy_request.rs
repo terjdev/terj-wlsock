@@ -1,3 +1,5 @@
+use super::constants::WP_LINUX_DRM_SYNCOBJ_TIMELINE_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::linux_drm_syncobj::ObjectInteface as LinuxDrmSyncobjObjectInteface;
 use crate::protocol::{
@@ -88,7 +90,7 @@ impl CommandWriter for WpLinuxDrmSyncobjTimelineV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "wp_linux_drm_syncobj_timeline_v1",
+            WP_LINUX_DRM_SYNCOBJ_TIMELINE_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

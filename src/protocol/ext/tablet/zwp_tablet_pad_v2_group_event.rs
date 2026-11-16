@@ -1,3 +1,5 @@
+use super::constants::ZWP_TABLET_PAD_V2_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::tablet::ObjectInteface as TabletObjectInteface;
 use crate::protocol::{
@@ -72,9 +74,12 @@ impl InterfaceReader for ZwpTabletPadV2GroupEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("zwp_tablet_pad_group_v2", interface.version())
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = TabletObjectInteface::ZwpTabletPadGroupV2;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Tablet(interface_type),
+                interface.version(),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(pad_group, new_interface, true)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -100,15 +105,22 @@ impl CommandWriter for ZwpTabletPadV2GroupEvent {
         writer: &mut FdPayloadWriter<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
-        let interface =
-            Self::writer_event_interface(state, self.object_id, "zwp_tablet_pad_v2", Self::SINCE)?;
+        let interface = Self::writer_event_interface(
+            state,
+            self.object_id,
+            ZWP_TABLET_PAD_V2_NAME,
+            Self::SINCE,
+        )?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectIntefaceData::from_name("zwp_tablet_pad_group_v2", interface.version())
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = TabletObjectInteface::ZwpTabletPadGroupV2;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::Tablet(interface_type),
+                interface.version(),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.pad_group, new_interface, true)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

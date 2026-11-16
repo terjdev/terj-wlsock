@@ -1,3 +1,5 @@
+use super::constants::EXT_IMAGE_COPY_CAPTURE_CURSOR_SESSION_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::image_copy_capture::ObjectInteface as ImageCopyCaptureObjectInteface;
 use crate::protocol::{
@@ -90,7 +92,7 @@ impl CommandWriter for ExtImageCopyCaptureCursorSessionV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "ext_image_copy_capture_cursor_session_v1",
+            EXT_IMAGE_COPY_CAPTURE_CURSOR_SESSION_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

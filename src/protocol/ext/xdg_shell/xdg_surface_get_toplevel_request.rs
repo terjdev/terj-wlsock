@@ -1,3 +1,5 @@
+use super::constants::XDG_SURFACE_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_shell::ObjectInteface as XdgShellObjectInteface;
 use crate::protocol::{
@@ -72,8 +74,12 @@ impl InterfaceReader for XdgSurfaceGetToplevelRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name("xdg_toplevel", interface.version())
-                .ok_or(FdReaderError::InvalidProtocol)?;
+            let interface_type = XdgShellObjectInteface::XdgToplevel;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::XdgShell(interface_type),
+                interface.version(),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -97,13 +103,17 @@ impl CommandWriter for XdgSurfaceGetToplevelRequest {
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<(), FdWriterError> {
         let interface =
-            Self::writer_request_interface(state, self.object_id, "xdg_surface", Self::SINCE)?;
+            Self::writer_request_interface(state, self.object_id, XDG_SURFACE_NAME, Self::SINCE)?;
         if self.payload_size() != writer.remaining_quota() {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectIntefaceData::from_name("xdg_toplevel", interface.version())
-                .ok_or(FdWriterError::InvalidProtocol)?;
+            let interface_type = XdgShellObjectInteface::XdgToplevel;
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::XdgShell(interface_type),
+                interface.version(),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

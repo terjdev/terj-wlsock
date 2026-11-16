@@ -15,6 +15,8 @@
 //! the caller. Original copyright and permission terms are in LICENSE.md.
 //! Source: [fullscreen-shell-unstable-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/unstable/fullscreen-shell/fullscreen-shell-unstable-v1.xml).
 
+pub mod constants;
+
 mod zwp_fullscreen_shell_v1_capability;
 #[doc(inline)]
 pub use zwp_fullscreen_shell_v1_capability::ZwpFullscreenShellV1Capability;

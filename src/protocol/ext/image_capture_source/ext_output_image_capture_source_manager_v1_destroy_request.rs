@@ -1,3 +1,5 @@
+use super::constants::EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_NAME;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::image_capture_source::ObjectInteface as ImageCaptureSourceObjectInteface;
 use crate::protocol::{
@@ -88,7 +90,7 @@ impl CommandWriter for ExtOutputImageCaptureSourceManagerV1DestroyRequest {
         Self::writer_request_interface(
             state,
             self.object_id,
-            "ext_output_image_capture_source_manager_v1",
+            EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_NAME,
             Self::SINCE,
         )?;
         if self.payload_size() != writer.remaining_quota() {

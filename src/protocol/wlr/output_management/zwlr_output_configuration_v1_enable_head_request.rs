@@ -1,3 +1,7 @@
+use super::constants::{
+    ZWLR_OUTPUT_CONFIGURATION_HEAD_V1_MAX_VERSION, ZWLR_OUTPUT_CONFIGURATION_V1_NAME,
+};
+
 use super::ObjectInteface as WlrOutputManagementObjectInteface;
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
@@ -74,11 +78,12 @@ impl InterfaceReader for ZwlrOutputConfigurationV1EnableHeadRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
+            let interface_type = WlrOutputManagementObjectInteface::ZwlrOutputConfigurationHeadV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::WlrOutputManagement(
-                    WlrOutputManagementObjectInteface::ZwlrOutputConfigurationHeadV1,
-                ),
-                interface.version().min(4),
+                ObjectInteface::WlrOutputManagement(interface_type),
+                interface
+                    .version()
+                    .min(ZWLR_OUTPUT_CONFIGURATION_HEAD_V1_MAX_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -110,7 +115,7 @@ impl CommandWriter for ZwlrOutputConfigurationV1EnableHeadRequest {
         let interface = Self::writer_request_interface(
             state,
             self.object_id,
-            "zwlr_output_configuration_v1",
+            ZWLR_OUTPUT_CONFIGURATION_V1_NAME,
             Self::SINCE,
         )?;
         if !matches!(
@@ -123,11 +128,12 @@ impl CommandWriter for ZwlrOutputConfigurationV1EnableHeadRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
+            let interface_type = WlrOutputManagementObjectInteface::ZwlrOutputConfigurationHeadV1;
             let new_interface = ObjectIntefaceData::new(
-                ObjectInteface::WlrOutputManagement(
-                    WlrOutputManagementObjectInteface::ZwlrOutputConfigurationHeadV1,
-                ),
-                interface.version().min(4),
+                ObjectInteface::WlrOutputManagement(interface_type),
+                interface
+                    .version()
+                    .min(ZWLR_OUTPUT_CONFIGURATION_HEAD_V1_MAX_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

@@ -17,6 +17,8 @@
 //! Defined by upstream [ext-image-copy-capture-v1.xml](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/ext-image-copy-capture/ext-image-copy-capture-v1.xml).
 //! Original copyright and permission terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod ext_image_copy_capture_manager_v1_error;
 #[doc(inline)]
 pub use ext_image_copy_capture_manager_v1_error::ExtImageCopyCaptureManagerV1Error;

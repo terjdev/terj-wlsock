@@ -23,6 +23,8 @@
 //! Defined by upstream [wlr-data-control-unstable-v1.xml](https://gitlab.freedesktop.org/wlroots/wlr-protocols/-/blob/master/unstable/wlr-data-control-unstable-v1.xml).
 //! Original copyright and permissive license terms are preserved in LICENSE.md.
 
+pub mod constants;
+
 mod zwlr_data_control_manager_v1_create_data_source_request;
 #[doc(inline)]
 pub use zwlr_data_control_manager_v1_create_data_source_request::ZwlrDataControlManagerV1CreateDataSourceRequest;
