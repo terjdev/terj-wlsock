@@ -1,5 +1,6 @@
 use super::ObjectInteface as PointerConstraintsObjectInteface;
 use super::ZwpPointerConstraintsV1Lifetime;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
     ObjectInteface,
@@ -78,14 +79,14 @@ impl InterfaceReader for ZwpPointerConstraintsV1ConfinePointerRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::PointerConstraints(
-                PointerConstraintsObjectInteface::ZwpPointerConstraintsV1 { .. }
+                PointerConstraintsObjectInteface::ZwpPointerConstraintsV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
@@ -104,11 +105,13 @@ impl InterfaceReader for ZwpPointerConstraintsV1ConfinePointerRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::PointerConstraints(
-                PointerConstraintsObjectInteface::ZwpConfinedPointerV1 {
-                    version: interface.version().min(1),
-                },
-            );
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::PointerConstraints(
+                    PointerConstraintsObjectInteface::ZwpConfinedPointerV1,
+                ),
+                interface.version().min(1),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -145,20 +148,22 @@ impl CommandWriter for ZwpPointerConstraintsV1ConfinePointerRequest {
             Self::SINCE,
         )?;
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::PointerConstraints(
-                PointerConstraintsObjectInteface::ZwpPointerConstraintsV1 { .. }
+                PointerConstraintsObjectInteface::ZwpPointerConstraintsV1
             )
         ) || self.payload_size() != writer.remaining_quota()
         {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::PointerConstraints(
-                PointerConstraintsObjectInteface::ZwpConfinedPointerV1 {
-                    version: interface.version().min(1),
-                },
-            );
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::PointerConstraints(
+                    PointerConstraintsObjectInteface::ZwpConfinedPointerV1,
+                ),
+                interface.version().min(1),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

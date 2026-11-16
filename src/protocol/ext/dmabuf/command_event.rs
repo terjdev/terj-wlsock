@@ -6,6 +6,7 @@ use super::{
     ZwpLinuxDmabufFeedbackV1TrancheTargetDeviceEvent, ZwpLinuxDmabufV1FormatEvent,
     ZwpLinuxDmabufV1ModifierEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::dmabuf::ObjectInteface as DmabufObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -56,12 +57,12 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::Dmabuf(DmabufObjectInteface::ZwpLinuxDmabufV1 { .. }) => match opcode {
+        match interface.interface_type() {
+            ObjectInteface::Dmabuf(DmabufObjectInteface::ZwpLinuxDmabufV1) => match opcode {
                 ZwpLinuxDmabufV1FormatEvent::OPCODE => Ok(Self::ZwpLinuxDmabufV1Format(
                     ZwpLinuxDmabufV1FormatEvent::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -76,28 +77,26 @@ impl InterfaceReader for CommandEvent {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Dmabuf(DmabufObjectInteface::ZwpLinuxBufferParamsV1 { .. }) => {
-                match opcode {
-                    ZwpLinuxBufferParamsV1CreatedEvent::OPCODE => {
-                        Ok(Self::ZwpLinuxBufferParamsV1Created(
-                            ZwpLinuxBufferParamsV1CreatedEvent::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpLinuxBufferParamsV1FailedEvent::OPCODE => {
-                        Ok(Self::ZwpLinuxBufferParamsV1Failed(
-                            ZwpLinuxBufferParamsV1FailedEvent::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
+            ObjectInteface::Dmabuf(DmabufObjectInteface::ZwpLinuxBufferParamsV1) => match opcode {
+                ZwpLinuxBufferParamsV1CreatedEvent::OPCODE => {
+                    Ok(Self::ZwpLinuxBufferParamsV1Created(
+                        ZwpLinuxBufferParamsV1CreatedEvent::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
                 }
-            }
-            ObjectInteface::Dmabuf(DmabufObjectInteface::ZwpLinuxDmabufFeedbackV1 { .. }) => {
+                ZwpLinuxBufferParamsV1FailedEvent::OPCODE => {
+                    Ok(Self::ZwpLinuxBufferParamsV1Failed(
+                        ZwpLinuxBufferParamsV1FailedEvent::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::Dmabuf(DmabufObjectInteface::ZwpLinuxDmabufFeedbackV1) => {
                 match opcode {
                     ZwpLinuxDmabufFeedbackV1DoneEvent::OPCODE => {
                         Ok(Self::ZwpLinuxDmabufFeedbackV1Done(

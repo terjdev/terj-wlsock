@@ -1,4 +1,5 @@
 use super::ExtBackgroundEffectManagerV1CapabilitiesEvent;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::background_effect::ObjectInteface as BackgroundEffectObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -29,13 +30,13 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::BackgroundEffect(
-                BackgroundEffectObjectInteface::ExtBackgroundEffectManagerV1 { .. },
+                BackgroundEffectObjectInteface::ExtBackgroundEffectManagerV1,
             ) => match opcode {
                 ExtBackgroundEffectManagerV1CapabilitiesEvent::OPCODE => {
                     Ok(Self::ExtBackgroundEffectManagerV1Capabilities(

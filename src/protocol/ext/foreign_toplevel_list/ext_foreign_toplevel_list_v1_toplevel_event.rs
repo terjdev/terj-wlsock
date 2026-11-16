@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::foreign_toplevel_list::ObjectInteface as ForeignToplevelListObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -57,14 +58,14 @@ impl InterfaceReader for ExtForeignToplevelListV1ToplevelEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::ForeignToplevelList(
-                ForeignToplevelListObjectInteface::ExtForeignToplevelListV1 { .. }
+                ForeignToplevelListObjectInteface::ExtForeignToplevelListV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
@@ -76,7 +77,7 @@ impl InterfaceReader for ExtForeignToplevelListV1ToplevelEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::from_name(
+            let new_interface = ObjectIntefaceData::from_name(
                 "ext_foreign_toplevel_handle_v1",
                 interface.version().min(1),
             )
@@ -116,7 +117,7 @@ impl CommandWriter for ExtForeignToplevelListV1ToplevelEvent {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::from_name(
+            let new_interface = ObjectIntefaceData::from_name(
                 "ext_foreign_toplevel_handle_v1",
                 interface.version().min(1),
             )

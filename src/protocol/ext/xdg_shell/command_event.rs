@@ -3,6 +3,7 @@ use super::{
     XdgSurfaceConfigureEvent, XdgToplevelCloseEvent, XdgToplevelConfigureBoundsEvent,
     XdgToplevelConfigureEvent, XdgToplevelWmCapabilitiesEvent, XdgWmBasePingEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_shell::ObjectInteface as XdgShellObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -49,12 +50,12 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgWmBase { .. }) => match opcode {
+        match interface.interface_type() {
+            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgWmBase) => match opcode {
                 XdgWmBasePingEvent::OPCODE => Ok(Self::XdgWmBasePing(
                     XdgWmBasePingEvent::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -63,7 +64,7 @@ impl InterfaceReader for CommandEvent {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgSurface { .. }) => match opcode {
+            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgSurface) => match opcode {
                 XdgSurfaceConfigureEvent::OPCODE => Ok(Self::XdgSurfaceConfigure(
                     XdgSurfaceConfigureEvent::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -72,7 +73,7 @@ impl InterfaceReader for CommandEvent {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgToplevel { .. }) => match opcode {
+            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgToplevel) => match opcode {
                 XdgToplevelConfigureEvent::OPCODE => Ok(Self::XdgToplevelConfigure(
                     XdgToplevelConfigureEvent::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -99,7 +100,7 @@ impl InterfaceReader for CommandEvent {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgPopup { .. }) => match opcode {
+            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgPopup) => match opcode {
                 XdgPopupConfigureEvent::OPCODE => Ok(Self::XdgPopupConfigure(
                     XdgPopupConfigureEvent::read_with_interface(
                         object_id, opcode, interface, reader, state,

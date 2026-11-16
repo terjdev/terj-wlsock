@@ -8,6 +8,7 @@ use super::{
     ZwlrForeignToplevelHandleV1UnsetMaximizedRequest,
     ZwlrForeignToplevelHandleV1UnsetMinimizedRequest, ZwlrForeignToplevelManagerV1StopRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -57,13 +58,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::WlrForeignToplevelManagement(
-                WlrForeignToplevelManagementObjectInteface::ZwlrForeignToplevelManagerV1 { .. },
+                WlrForeignToplevelManagementObjectInteface::ZwlrForeignToplevelManagerV1,
             ) => match opcode {
                 ZwlrForeignToplevelManagerV1StopRequest::OPCODE => {
                     Ok(Self::ZwlrForeignToplevelManagerV1Stop(
@@ -76,7 +77,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrForeignToplevelManagement(
-                WlrForeignToplevelManagementObjectInteface::ZwlrForeignToplevelHandleV1 { .. },
+                WlrForeignToplevelManagementObjectInteface::ZwlrForeignToplevelHandleV1,
             ) => match opcode {
                 ZwlrForeignToplevelHandleV1SetMaximizedRequest::OPCODE => {
                     Ok(Self::ZwlrForeignToplevelHandleV1SetMaximized(

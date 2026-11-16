@@ -10,6 +10,7 @@ use super::{
     ZwpInputPanelSurfaceV1SetOverlayPanelRequest, ZwpInputPanelSurfaceV1SetToplevelRequest,
     ZwpInputPanelV1GetInputPanelSurfaceRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -73,14 +74,12 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::InputMethod(InputMethodObjectInteface::ZwpInputMethodContextV1 {
-                ..
-            }) => match opcode {
+        match interface.interface_type() {
+            ObjectInteface::InputMethod(InputMethodObjectInteface::ZwpInputMethodContextV1) => match opcode {
                 ZwpInputMethodContextV1DestroyRequest::OPCODE => {
                     Ok(Self::ZwpInputMethodContextV1Destroy(
                         ZwpInputMethodContextV1DestroyRequest::read_with_interface(
@@ -193,22 +192,19 @@ impl InterfaceReader for CommandRequest {
                 }
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::InputMethod(InputMethodObjectInteface::ZwpInputPanelV1 { .. }) => {
-                match opcode {
-                    ZwpInputPanelV1GetInputPanelSurfaceRequest::OPCODE => {
-                        Ok(Self::ZwpInputPanelV1GetInputPanelSurface(
-                            ZwpInputPanelV1GetInputPanelSurfaceRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
+            ObjectInteface::InputMethod(InputMethodObjectInteface::ZwpInputPanelV1) => match opcode
+            {
+                ZwpInputPanelV1GetInputPanelSurfaceRequest::OPCODE => {
+                    Ok(Self::ZwpInputPanelV1GetInputPanelSurface(
+                        ZwpInputPanelV1GetInputPanelSurfaceRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
                 }
-            }
-            ObjectInteface::InputMethod(InputMethodObjectInteface::ZwpInputPanelSurfaceV1 {
-                ..
-            }) => match opcode {
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::InputMethod(InputMethodObjectInteface::ZwpInputPanelSurfaceV1) => match opcode {
                 ZwpInputPanelSurfaceV1SetToplevelRequest::OPCODE => {
                     Ok(Self::ZwpInputPanelSurfaceV1SetToplevel(
                         ZwpInputPanelSurfaceV1SetToplevelRequest::read_with_interface(

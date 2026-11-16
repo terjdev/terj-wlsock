@@ -3,6 +3,7 @@ use super::{
     ZxdgOutputManagerV1DestroyRequest, ZxdgOutputManagerV1GetXdgOutputRequest,
     ZxdgOutputV1DestroyRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -36,34 +37,30 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::XdgOutput(XdgOutputObjectInteface::ZxdgOutputManagerV1 { .. }) => {
-                match opcode {
-                    ZxdgOutputManagerV1DestroyRequest::OPCODE => {
-                        Ok(Self::ZxdgOutputManagerV1Destroy(
-                            ZxdgOutputManagerV1DestroyRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZxdgOutputManagerV1GetXdgOutputRequest::OPCODE => {
-                        Ok(Self::ZxdgOutputManagerV1GetXdgOutput(
-                            ZxdgOutputManagerV1GetXdgOutputRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
-                }
-            }
-            ObjectInteface::XdgOutput(XdgOutputObjectInteface::ZxdgOutputV1 { .. }) => match opcode
+        match interface.interface_type() {
+            ObjectInteface::XdgOutput(XdgOutputObjectInteface::ZxdgOutputManagerV1) => match opcode
             {
+                ZxdgOutputManagerV1DestroyRequest::OPCODE => Ok(Self::ZxdgOutputManagerV1Destroy(
+                    ZxdgOutputManagerV1DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZxdgOutputManagerV1GetXdgOutputRequest::OPCODE => {
+                    Ok(Self::ZxdgOutputManagerV1GetXdgOutput(
+                        ZxdgOutputManagerV1GetXdgOutputRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::XdgOutput(XdgOutputObjectInteface::ZxdgOutputV1) => match opcode {
                 ZxdgOutputV1DestroyRequest::OPCODE => Ok(Self::ZxdgOutputV1Destroy(
                     ZxdgOutputV1DestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,

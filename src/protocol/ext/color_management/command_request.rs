@@ -24,6 +24,7 @@ use super::{
     WpImageDescriptionReferenceV1DestroyRequest, WpImageDescriptionV1DestroyRequest,
     WpImageDescriptionV1GetInformationRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::color_management::ObjectInteface as ColorManagementObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -136,12 +137,12 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpColorManagerV1{..})=>match opcode {
+        match interface.interface_type() {
+ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpColorManagerV1)=>match opcode {
 WpColorManagerV1DestroyRequest::OPCODE=>Ok(Self::WpColorManagerV1Destroy(WpColorManagerV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpColorManagerV1GetOutputRequest::OPCODE=>Ok(Self::WpColorManagerV1GetOutput(WpColorManagerV1GetOutputRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpColorManagerV1GetSurfaceRequest::OPCODE=>Ok(Self::WpColorManagerV1GetSurface(WpColorManagerV1GetSurfaceRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
@@ -152,25 +153,25 @@ WpColorManagerV1CreateWindowsScrgbRequest::OPCODE=>Ok(Self::WpColorManagerV1Crea
 WpColorManagerV1GetImageDescriptionRequest::OPCODE=>Ok(Self::WpColorManagerV1GetImageDescription(WpColorManagerV1GetImageDescriptionRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpColorManagerV1CreateWindowsBt2100Request::OPCODE=>Ok(Self::WpColorManagerV1CreateWindowsBt2100(WpColorManagerV1CreateWindowsBt2100Request::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpColorManagementOutputV1{..})=>match opcode {
+ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpColorManagementOutputV1)=>match opcode {
 WpColorManagementOutputV1DestroyRequest::OPCODE=>Ok(Self::WpColorManagementOutputV1Destroy(WpColorManagementOutputV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpColorManagementOutputV1GetImageDescriptionRequest::OPCODE=>Ok(Self::WpColorManagementOutputV1GetImageDescription(WpColorManagementOutputV1GetImageDescriptionRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpColorManagementSurfaceV1{..})=>match opcode {
+ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpColorManagementSurfaceV1)=>match opcode {
 WpColorManagementSurfaceV1DestroyRequest::OPCODE=>Ok(Self::WpColorManagementSurfaceV1Destroy(WpColorManagementSurfaceV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpColorManagementSurfaceV1SetImageDescriptionRequest::OPCODE=>Ok(Self::WpColorManagementSurfaceV1SetImageDescription(WpColorManagementSurfaceV1SetImageDescriptionRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpColorManagementSurfaceV1UnsetImageDescriptionRequest::OPCODE=>Ok(Self::WpColorManagementSurfaceV1UnsetImageDescription(WpColorManagementSurfaceV1UnsetImageDescriptionRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpColorManagementSurfaceFeedbackV1{..})=>match opcode {
+ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpColorManagementSurfaceFeedbackV1)=>match opcode {
 WpColorManagementSurfaceFeedbackV1DestroyRequest::OPCODE=>Ok(Self::WpColorManagementSurfaceFeedbackV1Destroy(WpColorManagementSurfaceFeedbackV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpColorManagementSurfaceFeedbackV1GetPreferredRequest::OPCODE=>Ok(Self::WpColorManagementSurfaceFeedbackV1GetPreferred(WpColorManagementSurfaceFeedbackV1GetPreferredRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpColorManagementSurfaceFeedbackV1GetPreferredParametricRequest::OPCODE=>Ok(Self::WpColorManagementSurfaceFeedbackV1GetPreferredParametric(WpColorManagementSurfaceFeedbackV1GetPreferredParametricRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpImageDescriptionCreatorIccV1{..})=>match opcode {
+ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpImageDescriptionCreatorIccV1)=>match opcode {
 WpImageDescriptionCreatorIccV1CreateRequest::OPCODE=>Ok(Self::WpImageDescriptionCreatorIccV1Create(WpImageDescriptionCreatorIccV1CreateRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpImageDescriptionCreatorIccV1SetIccFileRequest::OPCODE=>Ok(Self::WpImageDescriptionCreatorIccV1SetIccFile(WpImageDescriptionCreatorIccV1SetIccFileRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpImageDescriptionCreatorParamsV1{..})=>match opcode {
+ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpImageDescriptionCreatorParamsV1)=>match opcode {
 WpImageDescriptionCreatorParamsV1CreateRequest::OPCODE=>Ok(Self::WpImageDescriptionCreatorParamsV1Create(WpImageDescriptionCreatorParamsV1CreateRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpImageDescriptionCreatorParamsV1SetTfNamedRequest::OPCODE=>Ok(Self::WpImageDescriptionCreatorParamsV1SetTfNamed(WpImageDescriptionCreatorParamsV1SetTfNamedRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpImageDescriptionCreatorParamsV1SetTfPowerRequest::OPCODE=>Ok(Self::WpImageDescriptionCreatorParamsV1SetTfPower(WpImageDescriptionCreatorParamsV1SetTfPowerRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
@@ -182,11 +183,11 @@ WpImageDescriptionCreatorParamsV1SetMasteringLuminanceRequest::OPCODE=>Ok(Self::
 WpImageDescriptionCreatorParamsV1SetMaxCllRequest::OPCODE=>Ok(Self::WpImageDescriptionCreatorParamsV1SetMaxCll(WpImageDescriptionCreatorParamsV1SetMaxCllRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpImageDescriptionCreatorParamsV1SetMaxFallRequest::OPCODE=>Ok(Self::WpImageDescriptionCreatorParamsV1SetMaxFall(WpImageDescriptionCreatorParamsV1SetMaxFallRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpImageDescriptionV1{..})=>match opcode {
+ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpImageDescriptionV1)=>match opcode {
 WpImageDescriptionV1DestroyRequest::OPCODE=>Ok(Self::WpImageDescriptionV1Destroy(WpImageDescriptionV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpImageDescriptionV1GetInformationRequest::OPCODE=>Ok(Self::WpImageDescriptionV1GetInformation(WpImageDescriptionV1GetInformationRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpImageDescriptionReferenceV1{..})=>match opcode {
+ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpImageDescriptionReferenceV1)=>match opcode {
 WpImageDescriptionReferenceV1DestroyRequest::OPCODE=>Ok(Self::WpImageDescriptionReferenceV1Destroy(WpImageDescriptionReferenceV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
 _=>Err(FdReaderError::InvalidProtocol),}

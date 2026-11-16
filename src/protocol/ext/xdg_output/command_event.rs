@@ -3,6 +3,7 @@ use super::{
     ZxdgOutputV1DescriptionEvent, ZxdgOutputV1DoneEvent, ZxdgOutputV1LogicalPositionEvent,
     ZxdgOutputV1LogicalSizeEvent, ZxdgOutputV1NameEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -40,13 +41,12 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::XdgOutput(XdgOutputObjectInteface::ZxdgOutputV1 { .. }) => match opcode
-            {
+        match interface.interface_type() {
+            ObjectInteface::XdgOutput(XdgOutputObjectInteface::ZxdgOutputV1) => match opcode {
                 ZxdgOutputV1LogicalPositionEvent::OPCODE => Ok(Self::ZxdgOutputV1LogicalPosition(
                     ZxdgOutputV1LogicalPositionEvent::read_with_interface(
                         object_id, opcode, interface, reader, state,

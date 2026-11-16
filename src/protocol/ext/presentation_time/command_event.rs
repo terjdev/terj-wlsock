@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::presentation_time::ObjectInteface as PresentationTimeObjectInteface;
 use crate::protocol::ext::presentation_time::{
     WpPresentationClockIdEvent, WpPresentationFeedbackDiscardedEvent,
@@ -79,24 +80,24 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::PresentationTime(PresentationTimeObjectInteface::WpPresentation {
-                ..
-            }) => match opcode {
-                WpPresentationClockIdEvent::OPCODE => Ok(Self::WpPresentationClockId(
-                    WpPresentationClockIdEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+        match interface.interface_type() {
+            ObjectInteface::PresentationTime(PresentationTimeObjectInteface::WpPresentation) => {
+                match opcode {
+                    WpPresentationClockIdEvent::OPCODE => Ok(Self::WpPresentationClockId(
+                        WpPresentationClockIdEvent::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    _ => Err(FdReaderError::InvalidProtocol),
+                }
+            }
             ObjectInteface::PresentationTime(
-                PresentationTimeObjectInteface::WpPresentationFeedback { .. },
+                PresentationTimeObjectInteface::WpPresentationFeedback,
             ) => match opcode {
                 WpPresentationFeedbackSyncOutputEvent::OPCODE => {
                     Ok(Self::WpPresentationFeedbackSyncOutput(

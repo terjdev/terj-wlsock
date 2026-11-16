@@ -3,6 +3,7 @@ use super::{
     ZwpConfinedPointerV1ConfinedEvent, ZwpConfinedPointerV1UnconfinedEvent,
     ZwpLockedPointerV1LockedEvent, ZwpLockedPointerV1UnlockedEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -38,13 +39,13 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::PointerConstraints(
-                PointerConstraintsObjectInteface::ZwpLockedPointerV1 { .. },
+                PointerConstraintsObjectInteface::ZwpLockedPointerV1,
             ) => match opcode {
                 ZwpLockedPointerV1LockedEvent::OPCODE => Ok(Self::ZwpLockedPointerV1Locked(
                     ZwpLockedPointerV1LockedEvent::read_with_interface(
@@ -61,7 +62,7 @@ impl InterfaceReader for CommandEvent {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::PointerConstraints(
-                PointerConstraintsObjectInteface::ZwpConfinedPointerV1 { .. },
+                PointerConstraintsObjectInteface::ZwpConfinedPointerV1,
             ) => match opcode {
                 ZwpConfinedPointerV1ConfinedEvent::OPCODE => {
                     Ok(Self::ZwpConfinedPointerV1Confined(

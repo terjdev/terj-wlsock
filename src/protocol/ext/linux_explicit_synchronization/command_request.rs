@@ -6,6 +6,7 @@ use super::{
     ZwpLinuxSurfaceSynchronizationV1GetReleaseRequest,
     ZwpLinuxSurfaceSynchronizationV1SetAcquireFenceRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -47,13 +48,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface{
-ObjectInteface::LinuxExplicitSynchronization(LinuxExplicitSynchronizationObjectInteface::ZwpLinuxExplicitSynchronizationV1{..})=>match opcode{ZwpLinuxExplicitSynchronizationV1DestroyRequest::OPCODE=>Ok(Self::ZwpLinuxExplicitSynchronizationV1Destroy(ZwpLinuxExplicitSynchronizationV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),ZwpLinuxExplicitSynchronizationV1GetSynchronizationRequest::OPCODE=>Ok(Self::ZwpLinuxExplicitSynchronizationV1GetSynchronization(ZwpLinuxExplicitSynchronizationV1GetSynchronizationRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),_=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::LinuxExplicitSynchronization(LinuxExplicitSynchronizationObjectInteface::ZwpLinuxSurfaceSynchronizationV1{..})=>match opcode{ZwpLinuxSurfaceSynchronizationV1DestroyRequest::OPCODE=>Ok(Self::ZwpLinuxSurfaceSynchronizationV1Destroy(ZwpLinuxSurfaceSynchronizationV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),ZwpLinuxSurfaceSynchronizationV1SetAcquireFenceRequest::OPCODE=>Ok(Self::ZwpLinuxSurfaceSynchronizationV1SetAcquireFence(ZwpLinuxSurfaceSynchronizationV1SetAcquireFenceRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),ZwpLinuxSurfaceSynchronizationV1GetReleaseRequest::OPCODE=>Ok(Self::ZwpLinuxSurfaceSynchronizationV1GetRelease(ZwpLinuxSurfaceSynchronizationV1GetReleaseRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),_=>Err(FdReaderError::InvalidProtocol),},
+        match interface.interface_type() {
+ObjectInteface::LinuxExplicitSynchronization(LinuxExplicitSynchronizationObjectInteface::ZwpLinuxExplicitSynchronizationV1)=>match opcode{ZwpLinuxExplicitSynchronizationV1DestroyRequest::OPCODE=>Ok(Self::ZwpLinuxExplicitSynchronizationV1Destroy(ZwpLinuxExplicitSynchronizationV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),ZwpLinuxExplicitSynchronizationV1GetSynchronizationRequest::OPCODE=>Ok(Self::ZwpLinuxExplicitSynchronizationV1GetSynchronization(ZwpLinuxExplicitSynchronizationV1GetSynchronizationRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),_=>Err(FdReaderError::InvalidProtocol),},
+ObjectInteface::LinuxExplicitSynchronization(LinuxExplicitSynchronizationObjectInteface::ZwpLinuxSurfaceSynchronizationV1)=>match opcode{ZwpLinuxSurfaceSynchronizationV1DestroyRequest::OPCODE=>Ok(Self::ZwpLinuxSurfaceSynchronizationV1Destroy(ZwpLinuxSurfaceSynchronizationV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),ZwpLinuxSurfaceSynchronizationV1SetAcquireFenceRequest::OPCODE=>Ok(Self::ZwpLinuxSurfaceSynchronizationV1SetAcquireFence(ZwpLinuxSurfaceSynchronizationV1SetAcquireFenceRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),ZwpLinuxSurfaceSynchronizationV1GetReleaseRequest::OPCODE=>Ok(Self::ZwpLinuxSurfaceSynchronizationV1GetRelease(ZwpLinuxSurfaceSynchronizationV1GetReleaseRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),_=>Err(FdReaderError::InvalidProtocol),},
 _=>Err(FdReaderError::InvalidProtocol),}
     }
 }

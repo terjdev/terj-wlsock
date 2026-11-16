@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::fractional_scale::ObjectInteface as FractionalScaleObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -56,14 +57,14 @@ impl InterfaceReader for WpFractionalScaleManagerV1GetFractionalScaleRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::FractionalScale(
-                FractionalScaleObjectInteface::WpFractionalScaleManagerV1 { .. }
+                FractionalScaleObjectInteface::WpFractionalScaleManagerV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
@@ -77,7 +78,7 @@ impl InterfaceReader for WpFractionalScaleManagerV1GetFractionalScaleRequest {
         }
         {
             let new_interface =
-                ObjectInteface::from_name("wp_fractional_scale_v1", interface.version().min(1))
+                ObjectIntefaceData::from_name("wp_fractional_scale_v1", interface.version().min(1))
                     .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
@@ -116,7 +117,7 @@ impl CommandWriter for WpFractionalScaleManagerV1GetFractionalScaleRequest {
         }
         {
             let new_interface =
-                ObjectInteface::from_name("wp_fractional_scale_v1", interface.version().min(1))
+                ObjectIntefaceData::from_name("wp_fractional_scale_v1", interface.version().min(1))
                     .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)

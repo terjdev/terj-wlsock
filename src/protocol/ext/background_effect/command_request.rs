@@ -3,6 +3,7 @@ use super::{
     ExtBackgroundEffectManagerV1GetBackgroundEffectRequest,
     ExtBackgroundEffectSurfaceV1DestroyRequest, ExtBackgroundEffectSurfaceV1SetBlurRegionRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::background_effect::ObjectInteface as BackgroundEffectObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -41,16 +42,16 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-ObjectInteface::BackgroundEffect(BackgroundEffectObjectInteface::ExtBackgroundEffectManagerV1{..})=>match opcode {
+        match interface.interface_type() {
+ObjectInteface::BackgroundEffect(BackgroundEffectObjectInteface::ExtBackgroundEffectManagerV1)=>match opcode {
 ExtBackgroundEffectManagerV1DestroyRequest::OPCODE=>Ok(Self::ExtBackgroundEffectManagerV1Destroy(ExtBackgroundEffectManagerV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ExtBackgroundEffectManagerV1GetBackgroundEffectRequest::OPCODE=>Ok(Self::ExtBackgroundEffectManagerV1GetBackgroundEffect(ExtBackgroundEffectManagerV1GetBackgroundEffectRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::BackgroundEffect(BackgroundEffectObjectInteface::ExtBackgroundEffectSurfaceV1{..})=>match opcode {
+ObjectInteface::BackgroundEffect(BackgroundEffectObjectInteface::ExtBackgroundEffectSurfaceV1)=>match opcode {
 ExtBackgroundEffectSurfaceV1DestroyRequest::OPCODE=>Ok(Self::ExtBackgroundEffectSurfaceV1Destroy(ExtBackgroundEffectSurfaceV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ExtBackgroundEffectSurfaceV1SetBlurRegionRequest::OPCODE=>Ok(Self::ExtBackgroundEffectSurfaceV1SetBlurRegion(ExtBackgroundEffectSurfaceV1SetBlurRegionRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},

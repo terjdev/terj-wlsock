@@ -2,6 +2,7 @@ use super::{
     XdgToplevelDragManagerV1DestroyRequest, XdgToplevelDragManagerV1GetXdgToplevelDragRequest,
     XdgToplevelDragV1AttachRequest, XdgToplevelDragV1DestroyRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_toplevel_drag::ObjectInteface as XdgToplevelDragObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -38,13 +39,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::XdgToplevelDrag(
-                XdgToplevelDragObjectInteface::XdgToplevelDragManagerV1 { .. },
+                XdgToplevelDragObjectInteface::XdgToplevelDragManagerV1,
             ) => match opcode {
                 XdgToplevelDragManagerV1DestroyRequest::OPCODE => {
                     Ok(Self::XdgToplevelDragManagerV1Destroy(
@@ -64,23 +65,23 @@ impl InterfaceReader for CommandRequest {
                 }
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::XdgToplevelDrag(XdgToplevelDragObjectInteface::XdgToplevelDragV1 {
-                ..
-            }) => match opcode {
-                XdgToplevelDragV1DestroyRequest::OPCODE => Ok(Self::XdgToplevelDragV1Destroy(
-                    XdgToplevelDragV1DestroyRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                XdgToplevelDragV1AttachRequest::OPCODE => Ok(Self::XdgToplevelDragV1Attach(
-                    XdgToplevelDragV1AttachRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            ObjectInteface::XdgToplevelDrag(XdgToplevelDragObjectInteface::XdgToplevelDragV1) => {
+                match opcode {
+                    XdgToplevelDragV1DestroyRequest::OPCODE => Ok(Self::XdgToplevelDragV1Destroy(
+                        XdgToplevelDragV1DestroyRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    XdgToplevelDragV1AttachRequest::OPCODE => Ok(Self::XdgToplevelDragV1Attach(
+                        XdgToplevelDragV1AttachRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    _ => Err(FdReaderError::InvalidProtocol),
+                }
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

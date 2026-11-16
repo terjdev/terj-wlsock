@@ -5,6 +5,7 @@ use super::{
     WpDrmLeaseDeviceV1DoneEvent, WpDrmLeaseDeviceV1DrmFdEvent, WpDrmLeaseDeviceV1ReleasedEvent,
     WpDrmLeaseV1FinishedEvent, WpDrmLeaseV1LeaseFdEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::drm_lease::ObjectInteface as DrmLeaseObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -55,86 +56,79 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseDeviceV1 { .. }) => {
-                match opcode {
-                    WpDrmLeaseDeviceV1DrmFdEvent::OPCODE => Ok(Self::WpDrmLeaseDeviceV1DrmFd(
-                        WpDrmLeaseDeviceV1DrmFdEvent::read_with_interface(
+        match interface.interface_type() {
+            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseDeviceV1) => match opcode {
+                WpDrmLeaseDeviceV1DrmFdEvent::OPCODE => Ok(Self::WpDrmLeaseDeviceV1DrmFd(
+                    WpDrmLeaseDeviceV1DrmFdEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                WpDrmLeaseDeviceV1ConnectorEvent::OPCODE => Ok(Self::WpDrmLeaseDeviceV1Connector(
+                    WpDrmLeaseDeviceV1ConnectorEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                WpDrmLeaseDeviceV1DoneEvent::OPCODE => Ok(Self::WpDrmLeaseDeviceV1Done(
+                    WpDrmLeaseDeviceV1DoneEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                WpDrmLeaseDeviceV1ReleasedEvent::OPCODE => Ok(Self::WpDrmLeaseDeviceV1Released(
+                    WpDrmLeaseDeviceV1ReleasedEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseConnectorV1) => match opcode
+            {
+                WpDrmLeaseConnectorV1NameEvent::OPCODE => Ok(Self::WpDrmLeaseConnectorV1Name(
+                    WpDrmLeaseConnectorV1NameEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                WpDrmLeaseConnectorV1DescriptionEvent::OPCODE => {
+                    Ok(Self::WpDrmLeaseConnectorV1Description(
+                        WpDrmLeaseConnectorV1DescriptionEvent::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    )),
-                    WpDrmLeaseDeviceV1ConnectorEvent::OPCODE => {
-                        Ok(Self::WpDrmLeaseDeviceV1Connector(
-                            WpDrmLeaseDeviceV1ConnectorEvent::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    WpDrmLeaseDeviceV1DoneEvent::OPCODE => Ok(Self::WpDrmLeaseDeviceV1Done(
-                        WpDrmLeaseDeviceV1DoneEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    WpDrmLeaseDeviceV1ReleasedEvent::OPCODE => {
-                        Ok(Self::WpDrmLeaseDeviceV1Released(
-                            WpDrmLeaseDeviceV1ReleasedEvent::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
+                    ))
                 }
-            }
-            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseConnectorV1 { .. }) => {
-                match opcode {
-                    WpDrmLeaseConnectorV1NameEvent::OPCODE => Ok(Self::WpDrmLeaseConnectorV1Name(
-                        WpDrmLeaseConnectorV1NameEvent::read_with_interface(
+                WpDrmLeaseConnectorV1ConnectorIdEvent::OPCODE => {
+                    Ok(Self::WpDrmLeaseConnectorV1ConnectorId(
+                        WpDrmLeaseConnectorV1ConnectorIdEvent::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    )),
-                    WpDrmLeaseConnectorV1DescriptionEvent::OPCODE => {
-                        Ok(Self::WpDrmLeaseConnectorV1Description(
-                            WpDrmLeaseConnectorV1DescriptionEvent::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    WpDrmLeaseConnectorV1ConnectorIdEvent::OPCODE => {
-                        Ok(Self::WpDrmLeaseConnectorV1ConnectorId(
-                            WpDrmLeaseConnectorV1ConnectorIdEvent::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    WpDrmLeaseConnectorV1DoneEvent::OPCODE => Ok(Self::WpDrmLeaseConnectorV1Done(
-                        WpDrmLeaseConnectorV1DoneEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    WpDrmLeaseConnectorV1WithdrawnEvent::OPCODE => {
-                        Ok(Self::WpDrmLeaseConnectorV1Withdrawn(
-                            WpDrmLeaseConnectorV1WithdrawnEvent::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
+                    ))
                 }
-            }
-            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseV1 { .. }) => match opcode {
+                WpDrmLeaseConnectorV1DoneEvent::OPCODE => Ok(Self::WpDrmLeaseConnectorV1Done(
+                    WpDrmLeaseConnectorV1DoneEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                WpDrmLeaseConnectorV1WithdrawnEvent::OPCODE => {
+                    Ok(Self::WpDrmLeaseConnectorV1Withdrawn(
+                        WpDrmLeaseConnectorV1WithdrawnEvent::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseV1) => match opcode {
                 WpDrmLeaseV1LeaseFdEvent::OPCODE => Ok(Self::WpDrmLeaseV1LeaseFd(
                     WpDrmLeaseV1LeaseFdEvent::read_with_interface(
                         object_id, opcode, interface, reader, state,

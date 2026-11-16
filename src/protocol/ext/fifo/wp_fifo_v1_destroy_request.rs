@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::fifo::ObjectInteface as FifoObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -50,13 +51,13 @@ impl InterfaceReader for WpFifoV1DestroyRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::Fifo(FifoObjectInteface::WpFifoV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::Fifo(FifoObjectInteface::WpFifoV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {

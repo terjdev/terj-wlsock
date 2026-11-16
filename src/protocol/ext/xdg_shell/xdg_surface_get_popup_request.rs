@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_shell::ObjectInteface as XdgShellObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -63,13 +64,13 @@ impl InterfaceReader for XdgSurfaceGetPopupRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgSurface { .. })
+            interface.interface_type(),
+            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgSurface)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -85,7 +86,7 @@ impl InterfaceReader for XdgSurfaceGetPopupRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::from_name("xdg_popup", interface.version())
+            let new_interface = ObjectIntefaceData::from_name("xdg_popup", interface.version())
                 .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
@@ -120,7 +121,7 @@ impl CommandWriter for XdgSurfaceGetPopupRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::from_name("xdg_popup", interface.version())
+            let new_interface = ObjectIntefaceData::from_name("xdg_popup", interface.version())
                 .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)

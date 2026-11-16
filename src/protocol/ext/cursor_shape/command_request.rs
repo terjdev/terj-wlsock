@@ -3,6 +3,7 @@ use super::{
     WpCursorShapeManagerV1DestroyRequest, WpCursorShapeManagerV1GetPointerRequest,
     WpCursorShapeManagerV1GetTabletToolV2Request,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::cursor_shape::ObjectInteface as CursorShapeObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -41,61 +42,61 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::CursorShape(CursorShapeObjectInteface::WpCursorShapeManagerV1 {
-                ..
-            }) => match opcode {
-                WpCursorShapeManagerV1DestroyRequest::OPCODE => {
-                    Ok(Self::WpCursorShapeManagerV1Destroy(
-                        WpCursorShapeManagerV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+        match interface.interface_type() {
+            ObjectInteface::CursorShape(CursorShapeObjectInteface::WpCursorShapeManagerV1) => {
+                match opcode {
+                    WpCursorShapeManagerV1DestroyRequest::OPCODE => {
+                        Ok(Self::WpCursorShapeManagerV1Destroy(
+                            WpCursorShapeManagerV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    WpCursorShapeManagerV1GetPointerRequest::OPCODE => {
+                        Ok(Self::WpCursorShapeManagerV1GetPointer(
+                            WpCursorShapeManagerV1GetPointerRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    WpCursorShapeManagerV1GetTabletToolV2Request::OPCODE => {
+                        Ok(Self::WpCursorShapeManagerV1GetTabletToolV2(
+                            WpCursorShapeManagerV1GetTabletToolV2Request::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                WpCursorShapeManagerV1GetPointerRequest::OPCODE => {
-                    Ok(Self::WpCursorShapeManagerV1GetPointer(
-                        WpCursorShapeManagerV1GetPointerRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            }
+            ObjectInteface::CursorShape(CursorShapeObjectInteface::WpCursorShapeDeviceV1) => {
+                match opcode {
+                    WpCursorShapeDeviceV1DestroyRequest::OPCODE => {
+                        Ok(Self::WpCursorShapeDeviceV1Destroy(
+                            WpCursorShapeDeviceV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    WpCursorShapeDeviceV1SetShapeRequest::OPCODE => {
+                        Ok(Self::WpCursorShapeDeviceV1SetShape(
+                            WpCursorShapeDeviceV1SetShapeRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                WpCursorShapeManagerV1GetTabletToolV2Request::OPCODE => {
-                    Ok(Self::WpCursorShapeManagerV1GetTabletToolV2(
-                        WpCursorShapeManagerV1GetTabletToolV2Request::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::CursorShape(CursorShapeObjectInteface::WpCursorShapeDeviceV1 {
-                ..
-            }) => match opcode {
-                WpCursorShapeDeviceV1DestroyRequest::OPCODE => {
-                    Ok(Self::WpCursorShapeDeviceV1Destroy(
-                        WpCursorShapeDeviceV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                WpCursorShapeDeviceV1SetShapeRequest::OPCODE => {
-                    Ok(Self::WpCursorShapeDeviceV1SetShape(
-                        WpCursorShapeDeviceV1SetShapeRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

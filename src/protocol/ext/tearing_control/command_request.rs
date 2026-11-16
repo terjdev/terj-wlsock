@@ -2,6 +2,7 @@ use super::{
     WpTearingControlManagerV1DestroyRequest, WpTearingControlManagerV1GetTearingControlRequest,
     WpTearingControlV1DestroyRequest, WpTearingControlV1SetPresentationHintRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::tearing_control::ObjectInteface as TearingControlObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -38,13 +39,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::TearingControl(
-                TearingControlObjectInteface::WpTearingControlManagerV1 { .. },
+                TearingControlObjectInteface::WpTearingControlManagerV1,
             ) => match opcode {
                 WpTearingControlManagerV1DestroyRequest::OPCODE => {
                     Ok(Self::WpTearingControlManagerV1Destroy(
@@ -64,25 +65,27 @@ impl InterfaceReader for CommandRequest {
                 }
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::TearingControl(TearingControlObjectInteface::WpTearingControlV1 {
-                ..
-            }) => match opcode {
-                WpTearingControlV1SetPresentationHintRequest::OPCODE => {
-                    Ok(Self::WpTearingControlV1SetPresentationHint(
-                        WpTearingControlV1SetPresentationHintRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            ObjectInteface::TearingControl(TearingControlObjectInteface::WpTearingControlV1) => {
+                match opcode {
+                    WpTearingControlV1SetPresentationHintRequest::OPCODE => {
+                        Ok(Self::WpTearingControlV1SetPresentationHint(
+                            WpTearingControlV1SetPresentationHintRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    WpTearingControlV1DestroyRequest::OPCODE => {
+                        Ok(Self::WpTearingControlV1Destroy(
+                            WpTearingControlV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                WpTearingControlV1DestroyRequest::OPCODE => Ok(Self::WpTearingControlV1Destroy(
-                    WpTearingControlV1DestroyRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

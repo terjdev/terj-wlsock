@@ -6,6 +6,7 @@ use super::{
     ZwlrLayerSurfaceV1SetKeyboardInteractivityRequest, ZwlrLayerSurfaceV1SetLayerRequest,
     ZwlrLayerSurfaceV1SetMarginRequest, ZwlrLayerSurfaceV1SetSizeRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::layer_shell::ObjectInteface as WlrLayerShellObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -58,107 +59,115 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::WlrLayerShell(WlrLayerShellObjectInteface::ZwlrLayerShellV1 {
-                ..
-            }) => match opcode {
-                ZwlrLayerShellV1GetLayerSurfaceRequest::OPCODE => {
-                    Ok(Self::ZwlrLayerShellV1GetLayerSurface(
-                        ZwlrLayerShellV1GetLayerSurfaceRequest::read_with_interface(
+        match interface.interface_type() {
+            ObjectInteface::WlrLayerShell(WlrLayerShellObjectInteface::ZwlrLayerShellV1) => {
+                match opcode {
+                    ZwlrLayerShellV1GetLayerSurfaceRequest::OPCODE => {
+                        Ok(Self::ZwlrLayerShellV1GetLayerSurface(
+                            ZwlrLayerShellV1GetLayerSurfaceRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrLayerShellV1DestroyRequest::OPCODE => Ok(Self::ZwlrLayerShellV1Destroy(
+                        ZwlrLayerShellV1DestroyRequest::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    ))
+                    )),
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ZwlrLayerShellV1DestroyRequest::OPCODE => Ok(Self::ZwlrLayerShellV1Destroy(
-                    ZwlrLayerShellV1DestroyRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::WlrLayerShell(WlrLayerShellObjectInteface::ZwlrLayerSurfaceV1 {
-                ..
-            }) => match opcode {
-                ZwlrLayerSurfaceV1SetSizeRequest::OPCODE => Ok(Self::ZwlrLayerSurfaceV1SetSize(
-                    ZwlrLayerSurfaceV1SetSizeRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ZwlrLayerSurfaceV1SetAnchorRequest::OPCODE => {
-                    Ok(Self::ZwlrLayerSurfaceV1SetAnchor(
-                        ZwlrLayerSurfaceV1SetAnchorRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            }
+            ObjectInteface::WlrLayerShell(WlrLayerShellObjectInteface::ZwlrLayerSurfaceV1) => {
+                match opcode {
+                    ZwlrLayerSurfaceV1SetSizeRequest::OPCODE => {
+                        Ok(Self::ZwlrLayerSurfaceV1SetSize(
+                            ZwlrLayerSurfaceV1SetSizeRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrLayerSurfaceV1SetAnchorRequest::OPCODE => {
+                        Ok(Self::ZwlrLayerSurfaceV1SetAnchor(
+                            ZwlrLayerSurfaceV1SetAnchorRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrLayerSurfaceV1SetExclusiveZoneRequest::OPCODE => {
+                        Ok(Self::ZwlrLayerSurfaceV1SetExclusiveZone(
+                            ZwlrLayerSurfaceV1SetExclusiveZoneRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrLayerSurfaceV1SetMarginRequest::OPCODE => {
+                        Ok(Self::ZwlrLayerSurfaceV1SetMargin(
+                            ZwlrLayerSurfaceV1SetMarginRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrLayerSurfaceV1SetKeyboardInteractivityRequest::OPCODE => {
+                        Ok(Self::ZwlrLayerSurfaceV1SetKeyboardInteractivity(
+                            ZwlrLayerSurfaceV1SetKeyboardInteractivityRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrLayerSurfaceV1GetPopupRequest::OPCODE => {
+                        Ok(Self::ZwlrLayerSurfaceV1GetPopup(
+                            ZwlrLayerSurfaceV1GetPopupRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrLayerSurfaceV1AckConfigureRequest::OPCODE => {
+                        Ok(Self::ZwlrLayerSurfaceV1AckConfigure(
+                            ZwlrLayerSurfaceV1AckConfigureRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrLayerSurfaceV1DestroyRequest::OPCODE => {
+                        Ok(Self::ZwlrLayerSurfaceV1Destroy(
+                            ZwlrLayerSurfaceV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrLayerSurfaceV1SetLayerRequest::OPCODE => {
+                        Ok(Self::ZwlrLayerSurfaceV1SetLayer(
+                            ZwlrLayerSurfaceV1SetLayerRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrLayerSurfaceV1SetExclusiveEdgeRequest::OPCODE => {
+                        Ok(Self::ZwlrLayerSurfaceV1SetExclusiveEdge(
+                            ZwlrLayerSurfaceV1SetExclusiveEdgeRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ZwlrLayerSurfaceV1SetExclusiveZoneRequest::OPCODE => {
-                    Ok(Self::ZwlrLayerSurfaceV1SetExclusiveZone(
-                        ZwlrLayerSurfaceV1SetExclusiveZoneRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ZwlrLayerSurfaceV1SetMarginRequest::OPCODE => {
-                    Ok(Self::ZwlrLayerSurfaceV1SetMargin(
-                        ZwlrLayerSurfaceV1SetMarginRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ZwlrLayerSurfaceV1SetKeyboardInteractivityRequest::OPCODE => {
-                    Ok(Self::ZwlrLayerSurfaceV1SetKeyboardInteractivity(
-                        ZwlrLayerSurfaceV1SetKeyboardInteractivityRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ZwlrLayerSurfaceV1GetPopupRequest::OPCODE => Ok(Self::ZwlrLayerSurfaceV1GetPopup(
-                    ZwlrLayerSurfaceV1GetPopupRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ZwlrLayerSurfaceV1AckConfigureRequest::OPCODE => {
-                    Ok(Self::ZwlrLayerSurfaceV1AckConfigure(
-                        ZwlrLayerSurfaceV1AckConfigureRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ZwlrLayerSurfaceV1DestroyRequest::OPCODE => Ok(Self::ZwlrLayerSurfaceV1Destroy(
-                    ZwlrLayerSurfaceV1DestroyRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ZwlrLayerSurfaceV1SetLayerRequest::OPCODE => Ok(Self::ZwlrLayerSurfaceV1SetLayer(
-                    ZwlrLayerSurfaceV1SetLayerRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ZwlrLayerSurfaceV1SetExclusiveEdgeRequest::OPCODE => {
-                    Ok(Self::ZwlrLayerSurfaceV1SetExclusiveEdge(
-                        ZwlrLayerSurfaceV1SetExclusiveEdgeRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

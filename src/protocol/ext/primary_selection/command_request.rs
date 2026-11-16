@@ -7,6 +7,7 @@ use super::{
     ZwpPrimarySelectionOfferV1ReceiveRequest, ZwpPrimarySelectionSourceV1DestroyRequest,
     ZwpPrimarySelectionSourceV1OfferRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -54,13 +55,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::PrimarySelection(
-                PrimarySelectionObjectInteface::ZwpPrimarySelectionDeviceManagerV1 { .. },
+                PrimarySelectionObjectInteface::ZwpPrimarySelectionDeviceManagerV1,
             ) => match opcode {
                 ZwpPrimarySelectionDeviceManagerV1CreateSourceRequest::OPCODE => {
                     Ok(Self::ZwpPrimarySelectionDeviceManagerV1CreateSource(
@@ -89,7 +90,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::PrimarySelection(
-                PrimarySelectionObjectInteface::ZwpPrimarySelectionDeviceV1 { .. },
+                PrimarySelectionObjectInteface::ZwpPrimarySelectionDeviceV1,
             ) => match opcode {
                 ZwpPrimarySelectionDeviceV1SetSelectionRequest::OPCODE => {
                     Ok(Self::ZwpPrimarySelectionDeviceV1SetSelection(
@@ -110,7 +111,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::PrimarySelection(
-                PrimarySelectionObjectInteface::ZwpPrimarySelectionOfferV1 { .. },
+                PrimarySelectionObjectInteface::ZwpPrimarySelectionOfferV1,
             ) => match opcode {
                 ZwpPrimarySelectionOfferV1ReceiveRequest::OPCODE => {
                     Ok(Self::ZwpPrimarySelectionOfferV1Receive(
@@ -131,7 +132,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::PrimarySelection(
-                PrimarySelectionObjectInteface::ZwpPrimarySelectionSourceV1 { .. },
+                PrimarySelectionObjectInteface::ZwpPrimarySelectionSourceV1,
             ) => match opcode {
                 ZwpPrimarySelectionSourceV1OfferRequest::OPCODE => {
                     Ok(Self::ZwpPrimarySelectionSourceV1Offer(

@@ -1,5 +1,6 @@
 use super::ObjectInteface as InputTimestampsObjectInteface;
 use super::ZwpInputTimestampsV1TimestampEvent;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -29,13 +30,13 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::InputTimestamps(
-                InputTimestampsObjectInteface::ZwpInputTimestampsV1 { .. },
+                InputTimestampsObjectInteface::ZwpInputTimestampsV1,
             ) => match opcode {
                 ZwpInputTimestampsV1TimestampEvent::OPCODE => {
                     Ok(Self::ZwpInputTimestampsV1Timestamp(

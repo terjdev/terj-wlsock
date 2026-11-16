@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::virtual_pointer::ObjectInteface as WlrVirtualPointerObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -59,14 +60,14 @@ impl InterfaceReader for ZwlrVirtualPointerManagerV1CreateVirtualPointerWithOutp
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::WlrVirtualPointer(
-                WlrVirtualPointerObjectInteface::ZwlrVirtualPointerManagerV1 { .. }
+                WlrVirtualPointerObjectInteface::ZwlrVirtualPointerManagerV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
@@ -86,9 +87,11 @@ impl InterfaceReader for ZwlrVirtualPointerManagerV1CreateVirtualPointerWithOutp
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectInteface::from_name("zwlr_virtual_pointer_v1", interface.version().min(2))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let new_interface = ObjectIntefaceData::from_name(
+                "zwlr_virtual_pointer_v1",
+                interface.version().min(2),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -126,9 +129,11 @@ impl CommandWriter for ZwlrVirtualPointerManagerV1CreateVirtualPointerWithOutput
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectInteface::from_name("zwlr_virtual_pointer_v1", interface.version().min(2))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let new_interface = ObjectIntefaceData::from_name(
+                "zwlr_virtual_pointer_v1",
+                interface.version().min(2),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

@@ -5,6 +5,7 @@ use super::{
     ZwlrDataControlOfferV1DestroyRequest, ZwlrDataControlOfferV1ReceiveRequest,
     ZwlrDataControlSourceV1DestroyRequest, ZwlrDataControlSourceV1OfferRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::data_control::ObjectInteface as WlrDataControlObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -53,13 +54,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::WlrDataControl(
-                WlrDataControlObjectInteface::ZwlrDataControlManagerV1 { .. },
+                WlrDataControlObjectInteface::ZwlrDataControlManagerV1,
             ) => match opcode {
                 ZwlrDataControlManagerV1CreateDataSourceRequest::OPCODE => {
                     Ok(Self::ZwlrDataControlManagerV1CreateDataSource(
@@ -88,7 +89,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrDataControl(
-                WlrDataControlObjectInteface::ZwlrDataControlDeviceV1 { .. },
+                WlrDataControlObjectInteface::ZwlrDataControlDeviceV1,
             ) => match opcode {
                 ZwlrDataControlDeviceV1SetSelectionRequest::OPCODE => {
                     Ok(Self::ZwlrDataControlDeviceV1SetSelection(
@@ -117,7 +118,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrDataControl(
-                WlrDataControlObjectInteface::ZwlrDataControlSourceV1 { .. },
+                WlrDataControlObjectInteface::ZwlrDataControlSourceV1,
             ) => match opcode {
                 ZwlrDataControlSourceV1OfferRequest::OPCODE => {
                     Ok(Self::ZwlrDataControlSourceV1Offer(
@@ -138,7 +139,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrDataControl(
-                WlrDataControlObjectInteface::ZwlrDataControlOfferV1 { .. },
+                WlrDataControlObjectInteface::ZwlrDataControlOfferV1,
             ) => match opcode {
                 ZwlrDataControlOfferV1ReceiveRequest::OPCODE => {
                     Ok(Self::ZwlrDataControlOfferV1Receive(

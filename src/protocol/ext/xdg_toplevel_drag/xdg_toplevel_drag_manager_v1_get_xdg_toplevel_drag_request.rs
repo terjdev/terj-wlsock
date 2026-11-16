@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_toplevel_drag::ObjectInteface as XdgToplevelDragObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -63,14 +64,14 @@ impl InterfaceReader for XdgToplevelDragManagerV1GetXdgToplevelDragRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::XdgToplevelDrag(
-                XdgToplevelDragObjectInteface::XdgToplevelDragManagerV1 { .. }
+                XdgToplevelDragObjectInteface::XdgToplevelDragManagerV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
@@ -84,7 +85,7 @@ impl InterfaceReader for XdgToplevelDragManagerV1GetXdgToplevelDragRequest {
         }
         {
             let new_interface =
-                ObjectInteface::from_name("xdg_toplevel_drag_v1", interface.version().min(1))
+                ObjectIntefaceData::from_name("xdg_toplevel_drag_v1", interface.version().min(1))
                     .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
@@ -123,7 +124,7 @@ impl CommandWriter for XdgToplevelDragManagerV1GetXdgToplevelDragRequest {
         }
         {
             let new_interface =
-                ObjectInteface::from_name("xdg_toplevel_drag_v1", interface.version().min(1))
+                ObjectIntefaceData::from_name("xdg_toplevel_drag_v1", interface.version().min(1))
                     .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)

@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::workspace::ObjectInteface as WorkspaceObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -54,13 +55,13 @@ impl InterfaceReader for ExtWorkspaceManagerV1WorkspaceGroupEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::Workspace(WorkspaceObjectInteface::ExtWorkspaceManagerV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::Workspace(WorkspaceObjectInteface::ExtWorkspaceManagerV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -71,7 +72,7 @@ impl InterfaceReader for ExtWorkspaceManagerV1WorkspaceGroupEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::from_name(
+            let new_interface = ObjectIntefaceData::from_name(
                 "ext_workspace_group_handle_v1",
                 interface.version().min(1),
             )
@@ -111,7 +112,7 @@ impl CommandWriter for ExtWorkspaceManagerV1WorkspaceGroupEvent {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::from_name(
+            let new_interface = ObjectIntefaceData::from_name(
                 "ext_workspace_group_handle_v1",
                 interface.version().min(1),
             )

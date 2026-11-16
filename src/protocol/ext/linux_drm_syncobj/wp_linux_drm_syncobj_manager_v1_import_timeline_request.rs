@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::linux_drm_syncobj::ObjectInteface as LinuxDrmSyncobjObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -55,14 +56,14 @@ impl InterfaceReader for WpLinuxDrmSyncobjManagerV1ImportTimelineRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::LinuxDrmSyncobj(
-                LinuxDrmSyncobjObjectInteface::WpLinuxDrmSyncobjManagerV1 { .. }
+                LinuxDrmSyncobjObjectInteface::WpLinuxDrmSyncobjManagerV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
@@ -75,7 +76,7 @@ impl InterfaceReader for WpLinuxDrmSyncobjManagerV1ImportTimelineRequest {
         }
         let fd = reader.next_fd().ok_or(FdReaderError::InvalidProtocol)?;
         {
-            let new_interface = ObjectInteface::from_name(
+            let new_interface = ObjectIntefaceData::from_name(
                 "wp_linux_drm_syncobj_timeline_v1",
                 interface.version().min(1),
             )
@@ -112,7 +113,7 @@ impl CommandWriter for WpLinuxDrmSyncobjManagerV1ImportTimelineRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::from_name(
+            let new_interface = ObjectIntefaceData::from_name(
                 "wp_linux_drm_syncobj_timeline_v1",
                 interface.version().min(1),
             )

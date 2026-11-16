@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xwayland_shell::ObjectInteface as XwaylandShellObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -62,13 +63,13 @@ impl InterfaceReader for XwaylandShellV1GetXwaylandSurfaceRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::XwaylandShell(XwaylandShellObjectInteface::XwaylandShellV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::XwaylandShell(XwaylandShellObjectInteface::XwaylandShellV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -81,7 +82,7 @@ impl InterfaceReader for XwaylandShellV1GetXwaylandSurfaceRequest {
         }
         {
             let new_interface =
-                ObjectInteface::from_name("xwayland_surface_v1", interface.version().min(1))
+                ObjectIntefaceData::from_name("xwayland_surface_v1", interface.version().min(1))
                     .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
@@ -120,7 +121,7 @@ impl CommandWriter for XwaylandShellV1GetXwaylandSurfaceRequest {
         }
         {
             let new_interface =
-                ObjectInteface::from_name("xwayland_surface_v1", interface.version().min(1))
+                ObjectIntefaceData::from_name("xwayland_surface_v1", interface.version().min(1))
                     .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)

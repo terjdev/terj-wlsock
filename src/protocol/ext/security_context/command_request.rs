@@ -4,6 +4,7 @@ use super::{
     WpSecurityContextV1SetAppIdRequest, WpSecurityContextV1SetInstanceIdRequest,
     WpSecurityContextV1SetSandboxEngineRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::security_context::ObjectInteface as SecurityContextObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -46,13 +47,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::SecurityContext(
-                SecurityContextObjectInteface::WpSecurityContextManagerV1 { .. },
+                SecurityContextObjectInteface::WpSecurityContextManagerV1,
             ) => match opcode {
                 WpSecurityContextManagerV1DestroyRequest::OPCODE => {
                     Ok(Self::WpSecurityContextManagerV1Destroy(
@@ -72,47 +73,51 @@ impl InterfaceReader for CommandRequest {
                 }
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::SecurityContext(
-                SecurityContextObjectInteface::WpSecurityContextV1 { .. },
-            ) => match opcode {
-                WpSecurityContextV1DestroyRequest::OPCODE => Ok(Self::WpSecurityContextV1Destroy(
-                    WpSecurityContextV1DestroyRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                WpSecurityContextV1SetSandboxEngineRequest::OPCODE => {
-                    Ok(Self::WpSecurityContextV1SetSandboxEngine(
-                        WpSecurityContextV1SetSandboxEngineRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            ObjectInteface::SecurityContext(SecurityContextObjectInteface::WpSecurityContextV1) => {
+                match opcode {
+                    WpSecurityContextV1DestroyRequest::OPCODE => {
+                        Ok(Self::WpSecurityContextV1Destroy(
+                            WpSecurityContextV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    WpSecurityContextV1SetSandboxEngineRequest::OPCODE => {
+                        Ok(Self::WpSecurityContextV1SetSandboxEngine(
+                            WpSecurityContextV1SetSandboxEngineRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    WpSecurityContextV1SetAppIdRequest::OPCODE => {
+                        Ok(Self::WpSecurityContextV1SetAppId(
+                            WpSecurityContextV1SetAppIdRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    WpSecurityContextV1SetInstanceIdRequest::OPCODE => {
+                        Ok(Self::WpSecurityContextV1SetInstanceId(
+                            WpSecurityContextV1SetInstanceIdRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    WpSecurityContextV1CommitRequest::OPCODE => {
+                        Ok(Self::WpSecurityContextV1Commit(
+                            WpSecurityContextV1CommitRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                WpSecurityContextV1SetAppIdRequest::OPCODE => {
-                    Ok(Self::WpSecurityContextV1SetAppId(
-                        WpSecurityContextV1SetAppIdRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                WpSecurityContextV1SetInstanceIdRequest::OPCODE => {
-                    Ok(Self::WpSecurityContextV1SetInstanceId(
-                        WpSecurityContextV1SetInstanceIdRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                WpSecurityContextV1CommitRequest::OPCODE => Ok(Self::WpSecurityContextV1Commit(
-                    WpSecurityContextV1CommitRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

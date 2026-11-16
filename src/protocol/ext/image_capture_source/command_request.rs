@@ -4,6 +4,7 @@ use super::{
     ExtImageCaptureSourceV1DestroyRequest, ExtOutputImageCaptureSourceManagerV1CreateSourceRequest,
     ExtOutputImageCaptureSourceManagerV1DestroyRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::image_capture_source::ObjectInteface as ImageCaptureSourceObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -48,19 +49,19 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-ObjectInteface::ImageCaptureSource(ImageCaptureSourceObjectInteface::ExtImageCaptureSourceV1{..})=>match opcode {
+        match interface.interface_type() {
+ObjectInteface::ImageCaptureSource(ImageCaptureSourceObjectInteface::ExtImageCaptureSourceV1)=>match opcode {
 ExtImageCaptureSourceV1DestroyRequest::OPCODE=>Ok(Self::ExtImageCaptureSourceV1Destroy(ExtImageCaptureSourceV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::ImageCaptureSource(ImageCaptureSourceObjectInteface::ExtOutputImageCaptureSourceManagerV1{..})=>match opcode {
+ObjectInteface::ImageCaptureSource(ImageCaptureSourceObjectInteface::ExtOutputImageCaptureSourceManagerV1)=>match opcode {
 ExtOutputImageCaptureSourceManagerV1CreateSourceRequest::OPCODE=>Ok(Self::ExtOutputImageCaptureSourceManagerV1CreateSource(ExtOutputImageCaptureSourceManagerV1CreateSourceRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ExtOutputImageCaptureSourceManagerV1DestroyRequest::OPCODE=>Ok(Self::ExtOutputImageCaptureSourceManagerV1Destroy(ExtOutputImageCaptureSourceManagerV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::ImageCaptureSource(ImageCaptureSourceObjectInteface::ExtForeignToplevelImageCaptureSourceManagerV1{..})=>match opcode {
+ObjectInteface::ImageCaptureSource(ImageCaptureSourceObjectInteface::ExtForeignToplevelImageCaptureSourceManagerV1)=>match opcode {
 ExtForeignToplevelImageCaptureSourceManagerV1CreateSourceRequest::OPCODE=>Ok(Self::ExtForeignToplevelImageCaptureSourceManagerV1CreateSource(ExtForeignToplevelImageCaptureSourceManagerV1CreateSourceRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ExtForeignToplevelImageCaptureSourceManagerV1DestroyRequest::OPCODE=>Ok(Self::ExtForeignToplevelImageCaptureSourceManagerV1Destroy(ExtForeignToplevelImageCaptureSourceManagerV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},

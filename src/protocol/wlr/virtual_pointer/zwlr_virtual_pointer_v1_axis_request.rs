@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::core::WlPointerAxis;
 use crate::protocol::wlr::virtual_pointer::ObjectInteface as WlrVirtualPointerObjectInteface;
 use crate::protocol::{
@@ -57,14 +58,14 @@ impl InterfaceReader for ZwlrVirtualPointerV1AxisRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         _state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::WlrVirtualPointer(
-                WlrVirtualPointerObjectInteface::ZwlrVirtualPointerV1 { .. }
+                WlrVirtualPointerObjectInteface::ZwlrVirtualPointerV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE

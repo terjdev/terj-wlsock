@@ -5,6 +5,7 @@ use super::{
     ZwpInputTimestampsManagerV1GetPointerTimestampsRequest,
     ZwpInputTimestampsManagerV1GetTouchTimestampsRequest, ZwpInputTimestampsV1DestroyRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -48,13 +49,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface{
-ObjectInteface::InputTimestamps(InputTimestampsObjectInteface::ZwpInputTimestampsManagerV1{..})=>match opcode{ZwpInputTimestampsManagerV1DestroyRequest::OPCODE=>Ok(Self::ZwpInputTimestampsManagerV1Destroy(ZwpInputTimestampsManagerV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),ZwpInputTimestampsManagerV1GetKeyboardTimestampsRequest::OPCODE=>Ok(Self::ZwpInputTimestampsManagerV1GetKeyboardTimestamps(ZwpInputTimestampsManagerV1GetKeyboardTimestampsRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),ZwpInputTimestampsManagerV1GetPointerTimestampsRequest::OPCODE=>Ok(Self::ZwpInputTimestampsManagerV1GetPointerTimestamps(ZwpInputTimestampsManagerV1GetPointerTimestampsRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),ZwpInputTimestampsManagerV1GetTouchTimestampsRequest::OPCODE=>Ok(Self::ZwpInputTimestampsManagerV1GetTouchTimestamps(ZwpInputTimestampsManagerV1GetTouchTimestampsRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),_=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::InputTimestamps(InputTimestampsObjectInteface::ZwpInputTimestampsV1{..})=>match opcode{ZwpInputTimestampsV1DestroyRequest::OPCODE=>Ok(Self::ZwpInputTimestampsV1Destroy(ZwpInputTimestampsV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),_=>Err(FdReaderError::InvalidProtocol),},
+        match interface.interface_type() {
+ObjectInteface::InputTimestamps(InputTimestampsObjectInteface::ZwpInputTimestampsManagerV1)=>match opcode{ZwpInputTimestampsManagerV1DestroyRequest::OPCODE=>Ok(Self::ZwpInputTimestampsManagerV1Destroy(ZwpInputTimestampsManagerV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),ZwpInputTimestampsManagerV1GetKeyboardTimestampsRequest::OPCODE=>Ok(Self::ZwpInputTimestampsManagerV1GetKeyboardTimestamps(ZwpInputTimestampsManagerV1GetKeyboardTimestampsRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),ZwpInputTimestampsManagerV1GetPointerTimestampsRequest::OPCODE=>Ok(Self::ZwpInputTimestampsManagerV1GetPointerTimestamps(ZwpInputTimestampsManagerV1GetPointerTimestampsRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),ZwpInputTimestampsManagerV1GetTouchTimestampsRequest::OPCODE=>Ok(Self::ZwpInputTimestampsManagerV1GetTouchTimestamps(ZwpInputTimestampsManagerV1GetTouchTimestampsRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),_=>Err(FdReaderError::InvalidProtocol),},
+ObjectInteface::InputTimestamps(InputTimestampsObjectInteface::ZwpInputTimestampsV1)=>match opcode{ZwpInputTimestampsV1DestroyRequest::OPCODE=>Ok(Self::ZwpInputTimestampsV1Destroy(ZwpInputTimestampsV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),_=>Err(FdReaderError::InvalidProtocol),},
 _=>Err(FdReaderError::InvalidProtocol),}
     }
 }

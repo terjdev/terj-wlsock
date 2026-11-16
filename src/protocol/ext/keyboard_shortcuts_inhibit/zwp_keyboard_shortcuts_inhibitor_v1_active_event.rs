@@ -1,4 +1,5 @@
 use super::ObjectInteface as KeyboardShortcutsInhibitObjectInteface;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
     ObjectInteface,
@@ -55,14 +56,14 @@ impl InterfaceReader for ZwpKeyboardShortcutsInhibitorV1ActiveEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         _state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::KeyboardShortcutsInhibit(
-                KeyboardShortcutsInhibitObjectInteface::ZwpKeyboardShortcutsInhibitorV1 { .. }
+                KeyboardShortcutsInhibitObjectInteface::ZwpKeyboardShortcutsInhibitorV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
@@ -97,9 +98,9 @@ impl CommandWriter for ZwpKeyboardShortcutsInhibitorV1ActiveEvent {
             Self::SINCE,
         )?;
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::KeyboardShortcutsInhibit(
-                KeyboardShortcutsInhibitObjectInteface::ZwpKeyboardShortcutsInhibitorV1 { .. }
+                KeyboardShortcutsInhibitObjectInteface::ZwpKeyboardShortcutsInhibitorV1
             )
         ) || self.payload_size() != writer.remaining_quota()
         {

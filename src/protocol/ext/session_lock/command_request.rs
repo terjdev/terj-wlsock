@@ -4,6 +4,7 @@ use super::{
     ExtSessionLockV1DestroyRequest, ExtSessionLockV1GetLockSurfaceRequest,
     ExtSessionLockV1UnlockAndDestroyRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::session_lock::ObjectInteface as SessionLockObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -46,33 +47,33 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::SessionLock(SessionLockObjectInteface::ExtSessionLockManagerV1 {
-                ..
-            }) => match opcode {
-                ExtSessionLockManagerV1DestroyRequest::OPCODE => {
-                    Ok(Self::ExtSessionLockManagerV1Destroy(
-                        ExtSessionLockManagerV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+        match interface.interface_type() {
+            ObjectInteface::SessionLock(SessionLockObjectInteface::ExtSessionLockManagerV1) => {
+                match opcode {
+                    ExtSessionLockManagerV1DestroyRequest::OPCODE => {
+                        Ok(Self::ExtSessionLockManagerV1Destroy(
+                            ExtSessionLockManagerV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtSessionLockManagerV1LockRequest::OPCODE => {
+                        Ok(Self::ExtSessionLockManagerV1Lock(
+                            ExtSessionLockManagerV1LockRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ExtSessionLockManagerV1LockRequest::OPCODE => {
-                    Ok(Self::ExtSessionLockManagerV1Lock(
-                        ExtSessionLockManagerV1LockRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::SessionLock(SessionLockObjectInteface::ExtSessionLockV1 { .. }) => {
+            }
+            ObjectInteface::SessionLock(SessionLockObjectInteface::ExtSessionLockV1) => {
                 match opcode {
                     ExtSessionLockV1DestroyRequest::OPCODE => Ok(Self::ExtSessionLockV1Destroy(
                         ExtSessionLockV1DestroyRequest::read_with_interface(
@@ -99,27 +100,27 @@ impl InterfaceReader for CommandRequest {
                     _ => Err(FdReaderError::InvalidProtocol),
                 }
             }
-            ObjectInteface::SessionLock(SessionLockObjectInteface::ExtSessionLockSurfaceV1 {
-                ..
-            }) => match opcode {
-                ExtSessionLockSurfaceV1DestroyRequest::OPCODE => {
-                    Ok(Self::ExtSessionLockSurfaceV1Destroy(
-                        ExtSessionLockSurfaceV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            ObjectInteface::SessionLock(SessionLockObjectInteface::ExtSessionLockSurfaceV1) => {
+                match opcode {
+                    ExtSessionLockSurfaceV1DestroyRequest::OPCODE => {
+                        Ok(Self::ExtSessionLockSurfaceV1Destroy(
+                            ExtSessionLockSurfaceV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtSessionLockSurfaceV1AckConfigureRequest::OPCODE => {
+                        Ok(Self::ExtSessionLockSurfaceV1AckConfigure(
+                            ExtSessionLockSurfaceV1AckConfigureRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ExtSessionLockSurfaceV1AckConfigureRequest::OPCODE => {
-                    Ok(Self::ExtSessionLockSurfaceV1AckConfigure(
-                        ExtSessionLockSurfaceV1AckConfigureRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

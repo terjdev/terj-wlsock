@@ -1,4 +1,5 @@
 use super::ObjectInteface as XxSessionManagementObjectInteface;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
     ObjectInteface,
@@ -51,15 +52,13 @@ impl InterfaceReader for XxSessionV1CreatedEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         _state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::XxSessionManagement(
-                XxSessionManagementObjectInteface::XxSessionV1 { .. }
-            )
+            interface.interface_type(),
+            ObjectInteface::XxSessionManagement(XxSessionManagementObjectInteface::XxSessionV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -90,10 +89,8 @@ impl CommandWriter for XxSessionV1CreatedEvent {
         let interface =
             Self::writer_event_interface(state, self.object_id, "xx_session_v1", Self::SINCE)?;
         if !matches!(
-            interface,
-            ObjectInteface::XxSessionManagement(
-                XxSessionManagementObjectInteface::XxSessionV1 { .. }
-            )
+            interface.interface_type(),
+            ObjectInteface::XxSessionManagement(XxSessionManagementObjectInteface::XxSessionV1)
         ) || self.payload_size() != writer.remaining_quota()
         {
             return Err(FdWriterError::InvalidProtocol);

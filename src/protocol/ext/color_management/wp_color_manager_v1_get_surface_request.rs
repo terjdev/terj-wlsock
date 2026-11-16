@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::color_management::ObjectInteface as ColorManagementObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -60,13 +61,13 @@ impl InterfaceReader for WpColorManagerV1GetSurfaceRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpColorManagerV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::ColorManagement(ColorManagementObjectInteface::WpColorManagerV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -78,7 +79,7 @@ impl InterfaceReader for WpColorManagerV1GetSurfaceRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::from_name(
+            let new_interface = ObjectIntefaceData::from_name(
                 "wp_color_management_surface_v1",
                 interface.version().min(3),
             )
@@ -119,7 +120,7 @@ impl CommandWriter for WpColorManagerV1GetSurfaceRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::from_name(
+            let new_interface = ObjectIntefaceData::from_name(
                 "wp_color_management_surface_v1",
                 interface.version().min(3),
             )

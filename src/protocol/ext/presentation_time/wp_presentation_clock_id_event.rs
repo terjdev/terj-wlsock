@@ -1,4 +1,5 @@
 use crate::protocol::ClientState;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::presentation_time::ObjectInteface as PresentationTimeObjectInteface;
 use crate::protocol::{CommandReader, CommandReaderExt};
 use crate::protocol::{CommandWriter, CommandWriterExt};
@@ -78,13 +79,13 @@ impl InterfaceReader for WpPresentationClockIdEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         _state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::PresentationTime(PresentationTimeObjectInteface::WpPresentation { .. })
+            interface.interface_type(),
+            ObjectInteface::PresentationTime(PresentationTimeObjectInteface::WpPresentation)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {

@@ -5,6 +5,7 @@ use super::{
     ZwpPointerGesturePinchV1UpdateEvent, ZwpPointerGestureSwipeV1BeginEvent,
     ZwpPointerGestureSwipeV1EndEvent, ZwpPointerGestureSwipeV1UpdateEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -48,13 +49,13 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::PointerGestures(
-                PointerGesturesObjectInteface::ZwpPointerGestureSwipeV1 { .. },
+                PointerGesturesObjectInteface::ZwpPointerGestureSwipeV1,
             ) => match opcode {
                 ZwpPointerGestureSwipeV1BeginEvent::OPCODE => {
                     Ok(Self::ZwpPointerGestureSwipeV1Begin(
@@ -81,7 +82,7 @@ impl InterfaceReader for CommandEvent {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::PointerGestures(
-                PointerGesturesObjectInteface::ZwpPointerGesturePinchV1 { .. },
+                PointerGesturesObjectInteface::ZwpPointerGesturePinchV1,
             ) => match opcode {
                 ZwpPointerGesturePinchV1BeginEvent::OPCODE => {
                     Ok(Self::ZwpPointerGesturePinchV1Begin(
@@ -108,7 +109,7 @@ impl InterfaceReader for CommandEvent {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::PointerGestures(
-                PointerGesturesObjectInteface::ZwpPointerGestureHoldV1 { .. },
+                PointerGesturesObjectInteface::ZwpPointerGestureHoldV1,
             ) => match opcode {
                 ZwpPointerGestureHoldV1BeginEvent::OPCODE => {
                     Ok(Self::ZwpPointerGestureHoldV1Begin(

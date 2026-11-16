@@ -6,6 +6,7 @@ use super::{
     ZwlrForeignToplevelHandleV1StateEvent, ZwlrForeignToplevelHandleV1TitleEvent,
     ZwlrForeignToplevelManagerV1FinishedEvent, ZwlrForeignToplevelManagerV1ToplevelEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -53,13 +54,13 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::WlrForeignToplevelManagement(
-                WlrForeignToplevelManagementObjectInteface::ZwlrForeignToplevelManagerV1 { .. },
+                WlrForeignToplevelManagementObjectInteface::ZwlrForeignToplevelManagerV1,
             ) => match opcode {
                 ZwlrForeignToplevelManagerV1ToplevelEvent::OPCODE => {
                     Ok(Self::ZwlrForeignToplevelManagerV1Toplevel(
@@ -80,7 +81,7 @@ impl InterfaceReader for CommandEvent {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrForeignToplevelManagement(
-                WlrForeignToplevelManagementObjectInteface::ZwlrForeignToplevelHandleV1 { .. },
+                WlrForeignToplevelManagementObjectInteface::ZwlrForeignToplevelHandleV1,
             ) => match opcode {
                 ZwlrForeignToplevelHandleV1TitleEvent::OPCODE => {
                     Ok(Self::ZwlrForeignToplevelHandleV1Title(

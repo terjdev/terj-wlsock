@@ -1,5 +1,6 @@
 use crate::protocol::ClientState;
 use crate::protocol::InterfaceReader;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::core::ObjectInteface as CoreObjectInteface;
 use crate::protocol::{CommandReader, CommandReaderExt, ObjectInteface};
 use crate::protocol::{CommandWriter, CommandWriterExt};
@@ -81,13 +82,13 @@ impl InterfaceReader for WlSubcompositorGetSubsurfaceRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::Core(CoreObjectInteface::WlSubcompositor { .. })
+            interface.interface_type(),
+            ObjectInteface::Core(CoreObjectInteface::WlSubcompositor)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -103,7 +104,7 @@ impl InterfaceReader for WlSubcompositorGetSubsurfaceRequest {
         {
             let mut state = Self::reader_state(state)?;
             let new_interface =
-                ObjectInteface::from_name("wl_subsurface", receiver_interface.version().min(1))
+                ObjectIntefaceData::from_name("wl_subsurface", receiver_interface.version().min(1))
                     .ok_or(FdReaderError::InvalidProtocol)?;
             state
                 .register_object(id, new_interface, false)
@@ -141,7 +142,7 @@ impl CommandWriter for WlSubcompositorGetSubsurfaceRequest {
         {
             let mut state = Self::writer_state(state)?;
             let new_interface =
-                ObjectInteface::from_name("wl_subsurface", receiver_interface.version().min(1))
+                ObjectIntefaceData::from_name("wl_subsurface", receiver_interface.version().min(1))
                     .ok_or(FdWriterError::InvalidProtocol)?;
             state
                 .register_object(self.id, new_interface, false)

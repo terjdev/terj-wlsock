@@ -3,6 +3,7 @@ use super::{
     XdgToplevelIconManagerV1SetIconRequest, XdgToplevelIconV1AddBufferRequest,
     XdgToplevelIconV1DestroyRequest, XdgToplevelIconV1SetNameRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_toplevel_icon::ObjectInteface as XdgToplevelIconObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -43,13 +44,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::XdgToplevelIcon(
-                XdgToplevelIconObjectInteface::XdgToplevelIconManagerV1 { .. },
+                XdgToplevelIconObjectInteface::XdgToplevelIconManagerV1,
             ) => match opcode {
                 XdgToplevelIconManagerV1DestroyRequest::OPCODE => {
                     Ok(Self::XdgToplevelIconManagerV1Destroy(
@@ -77,29 +78,31 @@ impl InterfaceReader for CommandRequest {
                 }
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::XdgToplevelIcon(XdgToplevelIconObjectInteface::XdgToplevelIconV1 {
-                ..
-            }) => match opcode {
-                XdgToplevelIconV1DestroyRequest::OPCODE => Ok(Self::XdgToplevelIconV1Destroy(
-                    XdgToplevelIconV1DestroyRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                XdgToplevelIconV1SetNameRequest::OPCODE => Ok(Self::XdgToplevelIconV1SetName(
-                    XdgToplevelIconV1SetNameRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                XdgToplevelIconV1AddBufferRequest::OPCODE => Ok(Self::XdgToplevelIconV1AddBuffer(
-                    XdgToplevelIconV1AddBufferRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            ObjectInteface::XdgToplevelIcon(XdgToplevelIconObjectInteface::XdgToplevelIconV1) => {
+                match opcode {
+                    XdgToplevelIconV1DestroyRequest::OPCODE => Ok(Self::XdgToplevelIconV1Destroy(
+                        XdgToplevelIconV1DestroyRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    XdgToplevelIconV1SetNameRequest::OPCODE => Ok(Self::XdgToplevelIconV1SetName(
+                        XdgToplevelIconV1SetNameRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    XdgToplevelIconV1AddBufferRequest::OPCODE => {
+                        Ok(Self::XdgToplevelIconV1AddBuffer(
+                            XdgToplevelIconV1AddBufferRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
+                }
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

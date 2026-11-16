@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::color_representation::ObjectInteface as ColorRepresentationObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -46,14 +47,14 @@ impl InterfaceReader for WpColorRepresentationManagerV1DoneEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         _state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::ColorRepresentation(
-                ColorRepresentationObjectInteface::WpColorRepresentationManagerV1 { .. }
+                ColorRepresentationObjectInteface::WpColorRepresentationManagerV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE

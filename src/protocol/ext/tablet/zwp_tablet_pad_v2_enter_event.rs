@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::tablet::ObjectInteface as TabletObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -55,13 +56,13 @@ impl InterfaceReader for ZwpTabletPadV2EnterEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         _state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadV2 { .. })
+            interface.interface_type(),
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadV2)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {

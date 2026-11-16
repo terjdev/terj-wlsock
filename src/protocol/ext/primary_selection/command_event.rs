@@ -4,6 +4,7 @@ use super::{
     ZwpPrimarySelectionOfferV1OfferEvent, ZwpPrimarySelectionSourceV1CancelledEvent,
     ZwpPrimarySelectionSourceV1SendEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -41,13 +42,13 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::PrimarySelection(
-                PrimarySelectionObjectInteface::ZwpPrimarySelectionDeviceV1 { .. },
+                PrimarySelectionObjectInteface::ZwpPrimarySelectionDeviceV1,
             ) => match opcode {
                 ZwpPrimarySelectionDeviceV1DataOfferEvent::OPCODE => {
                     Ok(Self::ZwpPrimarySelectionDeviceV1DataOffer(
@@ -68,7 +69,7 @@ impl InterfaceReader for CommandEvent {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::PrimarySelection(
-                PrimarySelectionObjectInteface::ZwpPrimarySelectionOfferV1 { .. },
+                PrimarySelectionObjectInteface::ZwpPrimarySelectionOfferV1,
             ) => match opcode {
                 ZwpPrimarySelectionOfferV1OfferEvent::OPCODE => {
                     Ok(Self::ZwpPrimarySelectionOfferV1Offer(
@@ -81,7 +82,7 @@ impl InterfaceReader for CommandEvent {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::PrimarySelection(
-                PrimarySelectionObjectInteface::ZwpPrimarySelectionSourceV1 { .. },
+                PrimarySelectionObjectInteface::ZwpPrimarySelectionSourceV1,
             ) => match opcode {
                 ZwpPrimarySelectionSourceV1SendEvent::OPCODE => {
                     Ok(Self::ZwpPrimarySelectionSourceV1Send(

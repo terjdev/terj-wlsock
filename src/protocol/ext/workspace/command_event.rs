@@ -8,6 +8,7 @@ use super::{
     ExtWorkspaceManagerV1FinishedEvent, ExtWorkspaceManagerV1WorkspaceEvent,
     ExtWorkspaceManagerV1WorkspaceGroupEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::workspace::ObjectInteface as WorkspaceObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -68,100 +69,100 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::Workspace(WorkspaceObjectInteface::ExtWorkspaceManagerV1 {
-                ..
-            }) => match opcode {
-                ExtWorkspaceManagerV1WorkspaceGroupEvent::OPCODE => {
-                    Ok(Self::ExtWorkspaceManagerV1WorkspaceGroup(
-                        ExtWorkspaceManagerV1WorkspaceGroupEvent::read_with_interface(
+        match interface.interface_type() {
+            ObjectInteface::Workspace(WorkspaceObjectInteface::ExtWorkspaceManagerV1) => {
+                match opcode {
+                    ExtWorkspaceManagerV1WorkspaceGroupEvent::OPCODE => {
+                        Ok(Self::ExtWorkspaceManagerV1WorkspaceGroup(
+                            ExtWorkspaceManagerV1WorkspaceGroupEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtWorkspaceManagerV1WorkspaceEvent::OPCODE => {
+                        Ok(Self::ExtWorkspaceManagerV1Workspace(
+                            ExtWorkspaceManagerV1WorkspaceEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtWorkspaceManagerV1DoneEvent::OPCODE => Ok(Self::ExtWorkspaceManagerV1Done(
+                        ExtWorkspaceManagerV1DoneEvent::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    ))
+                    )),
+                    ExtWorkspaceManagerV1FinishedEvent::OPCODE => {
+                        Ok(Self::ExtWorkspaceManagerV1Finished(
+                            ExtWorkspaceManagerV1FinishedEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ExtWorkspaceManagerV1WorkspaceEvent::OPCODE => {
-                    Ok(Self::ExtWorkspaceManagerV1Workspace(
-                        ExtWorkspaceManagerV1WorkspaceEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            }
+            ObjectInteface::Workspace(WorkspaceObjectInteface::ExtWorkspaceGroupHandleV1) => {
+                match opcode {
+                    ExtWorkspaceGroupHandleV1CapabilitiesEvent::OPCODE => {
+                        Ok(Self::ExtWorkspaceGroupHandleV1Capabilities(
+                            ExtWorkspaceGroupHandleV1CapabilitiesEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtWorkspaceGroupHandleV1OutputEnterEvent::OPCODE => {
+                        Ok(Self::ExtWorkspaceGroupHandleV1OutputEnter(
+                            ExtWorkspaceGroupHandleV1OutputEnterEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtWorkspaceGroupHandleV1OutputLeaveEvent::OPCODE => {
+                        Ok(Self::ExtWorkspaceGroupHandleV1OutputLeave(
+                            ExtWorkspaceGroupHandleV1OutputLeaveEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtWorkspaceGroupHandleV1WorkspaceEnterEvent::OPCODE => {
+                        Ok(Self::ExtWorkspaceGroupHandleV1WorkspaceEnter(
+                            ExtWorkspaceGroupHandleV1WorkspaceEnterEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtWorkspaceGroupHandleV1WorkspaceLeaveEvent::OPCODE => {
+                        Ok(Self::ExtWorkspaceGroupHandleV1WorkspaceLeave(
+                            ExtWorkspaceGroupHandleV1WorkspaceLeaveEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtWorkspaceGroupHandleV1RemovedEvent::OPCODE => {
+                        Ok(Self::ExtWorkspaceGroupHandleV1Removed(
+                            ExtWorkspaceGroupHandleV1RemovedEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ExtWorkspaceManagerV1DoneEvent::OPCODE => Ok(Self::ExtWorkspaceManagerV1Done(
-                    ExtWorkspaceManagerV1DoneEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ExtWorkspaceManagerV1FinishedEvent::OPCODE => {
-                    Ok(Self::ExtWorkspaceManagerV1Finished(
-                        ExtWorkspaceManagerV1FinishedEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::Workspace(WorkspaceObjectInteface::ExtWorkspaceGroupHandleV1 {
-                ..
-            }) => match opcode {
-                ExtWorkspaceGroupHandleV1CapabilitiesEvent::OPCODE => {
-                    Ok(Self::ExtWorkspaceGroupHandleV1Capabilities(
-                        ExtWorkspaceGroupHandleV1CapabilitiesEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ExtWorkspaceGroupHandleV1OutputEnterEvent::OPCODE => {
-                    Ok(Self::ExtWorkspaceGroupHandleV1OutputEnter(
-                        ExtWorkspaceGroupHandleV1OutputEnterEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ExtWorkspaceGroupHandleV1OutputLeaveEvent::OPCODE => {
-                    Ok(Self::ExtWorkspaceGroupHandleV1OutputLeave(
-                        ExtWorkspaceGroupHandleV1OutputLeaveEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ExtWorkspaceGroupHandleV1WorkspaceEnterEvent::OPCODE => {
-                    Ok(Self::ExtWorkspaceGroupHandleV1WorkspaceEnter(
-                        ExtWorkspaceGroupHandleV1WorkspaceEnterEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ExtWorkspaceGroupHandleV1WorkspaceLeaveEvent::OPCODE => {
-                    Ok(Self::ExtWorkspaceGroupHandleV1WorkspaceLeave(
-                        ExtWorkspaceGroupHandleV1WorkspaceLeaveEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ExtWorkspaceGroupHandleV1RemovedEvent::OPCODE => {
-                    Ok(Self::ExtWorkspaceGroupHandleV1Removed(
-                        ExtWorkspaceGroupHandleV1RemovedEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::Workspace(WorkspaceObjectInteface::ExtWorkspaceHandleV1 { .. }) => {
+            }
+            ObjectInteface::Workspace(WorkspaceObjectInteface::ExtWorkspaceHandleV1) => {
                 match opcode {
                     ExtWorkspaceHandleV1IdEvent::OPCODE => Ok(Self::ExtWorkspaceHandleV1Id(
                         ExtWorkspaceHandleV1IdEvent::read_with_interface(

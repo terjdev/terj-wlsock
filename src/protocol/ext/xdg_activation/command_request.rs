@@ -4,6 +4,7 @@ use super::{
     XdgActivationTokenV1SetSurfaceRequest, XdgActivationV1ActivateRequest,
     XdgActivationV1DestroyRequest, XdgActivationV1GetActivationTokenRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_activation::ObjectInteface as XdgActivationObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -48,79 +49,81 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::XdgActivation(XdgActivationObjectInteface::XdgActivationV1 {
-                ..
-            }) => match opcode {
-                XdgActivationV1DestroyRequest::OPCODE => Ok(Self::XdgActivationV1Destroy(
-                    XdgActivationV1DestroyRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                XdgActivationV1GetActivationTokenRequest::OPCODE => {
-                    Ok(Self::XdgActivationV1GetActivationToken(
-                        XdgActivationV1GetActivationTokenRequest::read_with_interface(
+        match interface.interface_type() {
+            ObjectInteface::XdgActivation(XdgActivationObjectInteface::XdgActivationV1) => {
+                match opcode {
+                    XdgActivationV1DestroyRequest::OPCODE => Ok(Self::XdgActivationV1Destroy(
+                        XdgActivationV1DestroyRequest::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    ))
-                }
-                XdgActivationV1ActivateRequest::OPCODE => Ok(Self::XdgActivationV1Activate(
-                    XdgActivationV1ActivateRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::XdgActivation(XdgActivationObjectInteface::XdgActivationTokenV1 {
-                ..
-            }) => match opcode {
-                XdgActivationTokenV1SetSerialRequest::OPCODE => {
-                    Ok(Self::XdgActivationTokenV1SetSerial(
-                        XdgActivationTokenV1SetSerialRequest::read_with_interface(
+                    )),
+                    XdgActivationV1GetActivationTokenRequest::OPCODE => {
+                        Ok(Self::XdgActivationV1GetActivationToken(
+                            XdgActivationV1GetActivationTokenRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    XdgActivationV1ActivateRequest::OPCODE => Ok(Self::XdgActivationV1Activate(
+                        XdgActivationV1ActivateRequest::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    ))
+                    )),
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                XdgActivationTokenV1SetAppIdRequest::OPCODE => {
-                    Ok(Self::XdgActivationTokenV1SetAppId(
-                        XdgActivationTokenV1SetAppIdRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            }
+            ObjectInteface::XdgActivation(XdgActivationObjectInteface::XdgActivationTokenV1) => {
+                match opcode {
+                    XdgActivationTokenV1SetSerialRequest::OPCODE => {
+                        Ok(Self::XdgActivationTokenV1SetSerial(
+                            XdgActivationTokenV1SetSerialRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    XdgActivationTokenV1SetAppIdRequest::OPCODE => {
+                        Ok(Self::XdgActivationTokenV1SetAppId(
+                            XdgActivationTokenV1SetAppIdRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    XdgActivationTokenV1SetSurfaceRequest::OPCODE => {
+                        Ok(Self::XdgActivationTokenV1SetSurface(
+                            XdgActivationTokenV1SetSurfaceRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    XdgActivationTokenV1CommitRequest::OPCODE => {
+                        Ok(Self::XdgActivationTokenV1Commit(
+                            XdgActivationTokenV1CommitRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    XdgActivationTokenV1DestroyRequest::OPCODE => {
+                        Ok(Self::XdgActivationTokenV1Destroy(
+                            XdgActivationTokenV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                XdgActivationTokenV1SetSurfaceRequest::OPCODE => {
-                    Ok(Self::XdgActivationTokenV1SetSurface(
-                        XdgActivationTokenV1SetSurfaceRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                XdgActivationTokenV1CommitRequest::OPCODE => Ok(Self::XdgActivationTokenV1Commit(
-                    XdgActivationTokenV1CommitRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                XdgActivationTokenV1DestroyRequest::OPCODE => {
-                    Ok(Self::XdgActivationTokenV1Destroy(
-                        XdgActivationTokenV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

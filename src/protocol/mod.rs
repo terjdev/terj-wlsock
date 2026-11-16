@@ -5,8 +5,10 @@ pub mod ext;
 pub mod wlr;
 
 mod object_interface;
-#[doc(inline)]
 pub use object_interface::ObjectInteface;
+
+mod object_interface_data;
+pub use object_interface_data::ObjectIntefaceData;
 
 mod command_request;
 pub use command_request::CommandRequest;
@@ -70,7 +72,7 @@ trait InterfaceReader: CommandReader<Self> + Sized {
     fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> impl Future<Output = Result<Self, FdReaderError>> + Send;
@@ -120,7 +122,7 @@ trait CommandWriterExt: CommandWriter + Sized {
         id: u32,
         name: &str,
         since: u32,
-    ) -> Result<ObjectInteface, FdWriterError> {
+    ) -> Result<ObjectIntefaceData, FdWriterError> {
         let interface = Self::writer_state(state)?
             .object_interface(id)
             .ok_or(FdWriterError::InvalidProtocol)?;
@@ -137,7 +139,7 @@ trait CommandWriterExt: CommandWriter + Sized {
         id: u32,
         name: &str,
         since: u32,
-    ) -> Result<ObjectInteface, FdWriterError> {
+    ) -> Result<ObjectIntefaceData, FdWriterError> {
         let ifc = Self::writer_state(state)?
             .object_interface(id)
             .ok_or(FdWriterError::InvalidProtocol)?;

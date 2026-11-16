@@ -5,6 +5,7 @@ use super::{
     XxImageCaptureColorManagerV1SetFrameImageDescriptionRequest,
     XxImageCaptureSourceColorsV1DestroyRequest, XxImageCaptureSourceColorsV1GetPreferredRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -46,13 +47,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface{
-ObjectInteface::XxImageCaptureColorManagement(XxImageCaptureColorManagementObjectInteface::XxImageCaptureColorManagerV1{..})=>match opcode{XxImageCaptureColorManagerV1DestroyRequest::OPCODE=>Ok(Self::XxImageCaptureColorManagerV1Destroy(XxImageCaptureColorManagerV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),XxImageCaptureColorManagerV1GetCaptureSourceColorsRequest::OPCODE=>Ok(Self::XxImageCaptureColorManagerV1GetCaptureSourceColors(XxImageCaptureColorManagerV1GetCaptureSourceColorsRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),XxImageCaptureColorManagerV1SetFrameImageDescriptionRequest::OPCODE=>Ok(Self::XxImageCaptureColorManagerV1SetFrameImageDescription(XxImageCaptureColorManagerV1SetFrameImageDescriptionRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),_=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::XxImageCaptureColorManagement(XxImageCaptureColorManagementObjectInteface::XxImageCaptureSourceColorsV1{..})=>match opcode{XxImageCaptureSourceColorsV1DestroyRequest::OPCODE=>Ok(Self::XxImageCaptureSourceColorsV1Destroy(XxImageCaptureSourceColorsV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),XxImageCaptureSourceColorsV1GetPreferredRequest::OPCODE=>Ok(Self::XxImageCaptureSourceColorsV1GetPreferred(XxImageCaptureSourceColorsV1GetPreferredRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),_=>Err(FdReaderError::InvalidProtocol),},
+        match interface.interface_type() {
+ObjectInteface::XxImageCaptureColorManagement(XxImageCaptureColorManagementObjectInteface::XxImageCaptureColorManagerV1)=>match opcode{XxImageCaptureColorManagerV1DestroyRequest::OPCODE=>Ok(Self::XxImageCaptureColorManagerV1Destroy(XxImageCaptureColorManagerV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),XxImageCaptureColorManagerV1GetCaptureSourceColorsRequest::OPCODE=>Ok(Self::XxImageCaptureColorManagerV1GetCaptureSourceColors(XxImageCaptureColorManagerV1GetCaptureSourceColorsRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),XxImageCaptureColorManagerV1SetFrameImageDescriptionRequest::OPCODE=>Ok(Self::XxImageCaptureColorManagerV1SetFrameImageDescription(XxImageCaptureColorManagerV1SetFrameImageDescriptionRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),_=>Err(FdReaderError::InvalidProtocol),},
+ObjectInteface::XxImageCaptureColorManagement(XxImageCaptureColorManagementObjectInteface::XxImageCaptureSourceColorsV1)=>match opcode{XxImageCaptureSourceColorsV1DestroyRequest::OPCODE=>Ok(Self::XxImageCaptureSourceColorsV1Destroy(XxImageCaptureSourceColorsV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),XxImageCaptureSourceColorsV1GetPreferredRequest::OPCODE=>Ok(Self::XxImageCaptureSourceColorsV1GetPreferred(XxImageCaptureSourceColorsV1GetPreferredRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),_=>Err(FdReaderError::InvalidProtocol),},
 _=>Err(FdReaderError::InvalidProtocol),}
     }
 }

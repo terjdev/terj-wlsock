@@ -1,4 +1,5 @@
 use super::ObjectInteface as XdgForeignObjectInteface;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
     ObjectInteface,
@@ -60,13 +61,13 @@ impl InterfaceReader for ZxdgExporterV2ExportToplevelRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExporterV2 { .. })
+            interface.interface_type(),
+            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExporterV2)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -78,10 +79,11 @@ impl InterfaceReader for ZxdgExporterV2ExportToplevelRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExportedV2 {
-                    version: interface.version().min(1),
-                });
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExportedV2),
+                interface.version().min(1),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -111,17 +113,18 @@ impl CommandWriter for ZxdgExporterV2ExportToplevelRequest {
         let interface =
             Self::writer_request_interface(state, self.object_id, "zxdg_exporter_v2", Self::SINCE)?;
         if !matches!(
-            interface,
-            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExporterV2 { .. })
+            interface.interface_type(),
+            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExporterV2)
         ) || self.payload_size() != writer.remaining_quota()
         {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExportedV2 {
-                    version: interface.version().min(1),
-                });
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExportedV2),
+                interface.version().min(1),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

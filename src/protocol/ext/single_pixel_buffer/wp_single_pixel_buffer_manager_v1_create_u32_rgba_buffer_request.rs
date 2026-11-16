@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::single_pixel_buffer::ObjectInteface as SinglePixelBufferObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -74,14 +75,14 @@ impl InterfaceReader for WpSinglePixelBufferManagerV1CreateU32RgbaBufferRequest 
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::SinglePixelBuffer(
-                SinglePixelBufferObjectInteface::WpSinglePixelBufferManagerV1 { .. }
+                SinglePixelBufferObjectInteface::WpSinglePixelBufferManagerV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
@@ -97,8 +98,8 @@ impl InterfaceReader for WpSinglePixelBufferManagerV1CreateU32RgbaBufferRequest 
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectInteface::from_name("wl_buffer", 1).ok_or(FdReaderError::InvalidProtocol)?;
+            let new_interface = ObjectIntefaceData::from_name("wl_buffer", 1)
+                .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -138,8 +139,8 @@ impl CommandWriter for WpSinglePixelBufferManagerV1CreateU32RgbaBufferRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectInteface::from_name("wl_buffer", 1).ok_or(FdWriterError::InvalidProtocol)?;
+            let new_interface = ObjectIntefaceData::from_name("wl_buffer", 1)
+                .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

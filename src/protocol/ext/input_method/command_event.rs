@@ -5,6 +5,7 @@ use super::{
     ZwpInputMethodContextV1ResetEvent, ZwpInputMethodContextV1SurroundingTextEvent,
     ZwpInputMethodV1ActivateEvent, ZwpInputMethodV1DeactivateEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -48,65 +49,65 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::InputMethod(InputMethodObjectInteface::ZwpInputMethodContextV1 {
-                ..
-            }) => match opcode {
-                ZwpInputMethodContextV1SurroundingTextEvent::OPCODE => {
-                    Ok(Self::ZwpInputMethodContextV1SurroundingText(
-                        ZwpInputMethodContextV1SurroundingTextEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+        match interface.interface_type() {
+            ObjectInteface::InputMethod(InputMethodObjectInteface::ZwpInputMethodContextV1) => {
+                match opcode {
+                    ZwpInputMethodContextV1SurroundingTextEvent::OPCODE => {
+                        Ok(Self::ZwpInputMethodContextV1SurroundingText(
+                            ZwpInputMethodContextV1SurroundingTextEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwpInputMethodContextV1ResetEvent::OPCODE => {
+                        Ok(Self::ZwpInputMethodContextV1Reset(
+                            ZwpInputMethodContextV1ResetEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwpInputMethodContextV1ContentTypeEvent::OPCODE => {
+                        Ok(Self::ZwpInputMethodContextV1ContentType(
+                            ZwpInputMethodContextV1ContentTypeEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwpInputMethodContextV1InvokeActionEvent::OPCODE => {
+                        Ok(Self::ZwpInputMethodContextV1InvokeAction(
+                            ZwpInputMethodContextV1InvokeActionEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwpInputMethodContextV1CommitStateEvent::OPCODE => {
+                        Ok(Self::ZwpInputMethodContextV1CommitState(
+                            ZwpInputMethodContextV1CommitStateEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwpInputMethodContextV1PreferredLanguageEvent::OPCODE => {
+                        Ok(Self::ZwpInputMethodContextV1PreferredLanguage(
+                            ZwpInputMethodContextV1PreferredLanguageEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ZwpInputMethodContextV1ResetEvent::OPCODE => {
-                    Ok(Self::ZwpInputMethodContextV1Reset(
-                        ZwpInputMethodContextV1ResetEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ZwpInputMethodContextV1ContentTypeEvent::OPCODE => {
-                    Ok(Self::ZwpInputMethodContextV1ContentType(
-                        ZwpInputMethodContextV1ContentTypeEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ZwpInputMethodContextV1InvokeActionEvent::OPCODE => {
-                    Ok(Self::ZwpInputMethodContextV1InvokeAction(
-                        ZwpInputMethodContextV1InvokeActionEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ZwpInputMethodContextV1CommitStateEvent::OPCODE => {
-                    Ok(Self::ZwpInputMethodContextV1CommitState(
-                        ZwpInputMethodContextV1CommitStateEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ZwpInputMethodContextV1PreferredLanguageEvent::OPCODE => {
-                    Ok(Self::ZwpInputMethodContextV1PreferredLanguage(
-                        ZwpInputMethodContextV1PreferredLanguageEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::InputMethod(InputMethodObjectInteface::ZwpInputMethodV1 { .. }) => {
+            }
+            ObjectInteface::InputMethod(InputMethodObjectInteface::ZwpInputMethodV1) => {
                 match opcode {
                     ZwpInputMethodV1ActivateEvent::OPCODE => Ok(Self::ZwpInputMethodV1Activate(
                         ZwpInputMethodV1ActivateEvent::read_with_interface(

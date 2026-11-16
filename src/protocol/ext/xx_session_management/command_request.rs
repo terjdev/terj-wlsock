@@ -5,6 +5,7 @@ use super::{
     XxSessionV1RestoreToplevelRequest, XxToplevelSessionV1DestroyRequest,
     XxToplevelSessionV1RemoveRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -48,13 +49,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::XxSessionManagement(
-                XxSessionManagementObjectInteface::XxSessionManagerV1 { .. },
+                XxSessionManagementObjectInteface::XxSessionManagerV1,
             ) => match opcode {
                 XxSessionManagerV1DestroyRequest::OPCODE => Ok(Self::XxSessionManagerV1Destroy(
                     XxSessionManagerV1DestroyRequest::read_with_interface(
@@ -72,37 +73,39 @@ impl InterfaceReader for CommandRequest {
                 }
                 _ => Err(FdReaderError::InvalidProtocol),
             },
+            ObjectInteface::XxSessionManagement(XxSessionManagementObjectInteface::XxSessionV1) => {
+                match opcode {
+                    XxSessionV1DestroyRequest::OPCODE => Ok(Self::XxSessionV1Destroy(
+                        XxSessionV1DestroyRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    XxSessionV1RemoveRequest::OPCODE => Ok(Self::XxSessionV1Remove(
+                        XxSessionV1RemoveRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    XxSessionV1AddToplevelRequest::OPCODE => Ok(Self::XxSessionV1AddToplevel(
+                        XxSessionV1AddToplevelRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    XxSessionV1RestoreToplevelRequest::OPCODE => {
+                        Ok(Self::XxSessionV1RestoreToplevel(
+                            XxSessionV1RestoreToplevelRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
+                }
+            }
             ObjectInteface::XxSessionManagement(
-                XxSessionManagementObjectInteface::XxSessionV1 { .. },
-            ) => match opcode {
-                XxSessionV1DestroyRequest::OPCODE => Ok(Self::XxSessionV1Destroy(
-                    XxSessionV1DestroyRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                XxSessionV1RemoveRequest::OPCODE => Ok(Self::XxSessionV1Remove(
-                    XxSessionV1RemoveRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                XxSessionV1AddToplevelRequest::OPCODE => Ok(Self::XxSessionV1AddToplevel(
-                    XxSessionV1AddToplevelRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                XxSessionV1RestoreToplevelRequest::OPCODE => Ok(Self::XxSessionV1RestoreToplevel(
-                    XxSessionV1RestoreToplevelRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::XxSessionManagement(
-                XxSessionManagementObjectInteface::XxToplevelSessionV1 { .. },
+                XxSessionManagementObjectInteface::XxToplevelSessionV1,
             ) => match opcode {
                 XxToplevelSessionV1DestroyRequest::OPCODE => Ok(Self::XxToplevelSessionV1Destroy(
                     XxToplevelSessionV1DestroyRequest::read_with_interface(

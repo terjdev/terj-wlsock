@@ -1,4 +1,5 @@
 use super::WpFractionalScaleV1PreferredScaleEvent;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::fractional_scale::ObjectInteface as FractionalScaleObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -29,24 +30,24 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::FractionalScale(
-                FractionalScaleObjectInteface::WpFractionalScaleV1 { .. },
-            ) => match opcode {
-                WpFractionalScaleV1PreferredScaleEvent::OPCODE => {
-                    Ok(Self::WpFractionalScaleV1PreferredScale(
-                        WpFractionalScaleV1PreferredScaleEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+        match interface.interface_type() {
+            ObjectInteface::FractionalScale(FractionalScaleObjectInteface::WpFractionalScaleV1) => {
+                match opcode {
+                    WpFractionalScaleV1PreferredScaleEvent::OPCODE => {
+                        Ok(Self::WpFractionalScaleV1PreferredScale(
+                            WpFractionalScaleV1PreferredScaleEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

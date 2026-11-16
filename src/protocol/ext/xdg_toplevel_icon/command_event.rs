@@ -1,4 +1,5 @@
 use super::{XdgToplevelIconManagerV1DoneEvent, XdgToplevelIconManagerV1IconSizeEvent};
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_toplevel_icon::ObjectInteface as XdgToplevelIconObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -31,13 +32,13 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::XdgToplevelIcon(
-                XdgToplevelIconObjectInteface::XdgToplevelIconManagerV1 { .. },
+                XdgToplevelIconObjectInteface::XdgToplevelIconManagerV1,
             ) => match opcode {
                 XdgToplevelIconManagerV1IconSizeEvent::OPCODE => {
                     Ok(Self::XdgToplevelIconManagerV1IconSize(

@@ -2,6 +2,7 @@ use super::{
     WpSinglePixelBufferManagerV1CreateU32RgbaBufferRequest,
     WpSinglePixelBufferManagerV1DestroyRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::single_pixel_buffer::ObjectInteface as SinglePixelBufferObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -36,12 +37,12 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-ObjectInteface::SinglePixelBuffer(SinglePixelBufferObjectInteface::WpSinglePixelBufferManagerV1{..})=>match opcode {
+        match interface.interface_type() {
+ObjectInteface::SinglePixelBuffer(SinglePixelBufferObjectInteface::WpSinglePixelBufferManagerV1)=>match opcode {
 WpSinglePixelBufferManagerV1DestroyRequest::OPCODE=>Ok(Self::WpSinglePixelBufferManagerV1Destroy(WpSinglePixelBufferManagerV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpSinglePixelBufferManagerV1CreateU32RgbaBufferRequest::OPCODE=>Ok(Self::WpSinglePixelBufferManagerV1CreateU32RgbaBuffer(WpSinglePixelBufferManagerV1CreateU32RgbaBufferRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},

@@ -9,6 +9,7 @@ use super::{
     ZwlrOutputHeadV1ReleaseRequest, ZwlrOutputManagerV1CreateConfigurationRequest,
     ZwlrOutputManagerV1StopRequest, ZwlrOutputModeV1ReleaseRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -68,13 +69,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::WlrOutputManagement(
-                WlrOutputManagementObjectInteface::ZwlrOutputManagerV1 { .. },
+                WlrOutputManagementObjectInteface::ZwlrOutputManagerV1,
             ) => match opcode {
                 ZwlrOutputManagerV1CreateConfigurationRequest::OPCODE => {
                     Ok(Self::ZwlrOutputManagerV1CreateConfiguration(
@@ -93,7 +94,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrOutputManagement(
-                WlrOutputManagementObjectInteface::ZwlrOutputHeadV1 { .. },
+                WlrOutputManagementObjectInteface::ZwlrOutputHeadV1,
             ) => match opcode {
                 ZwlrOutputHeadV1ReleaseRequest::OPCODE => Ok(Self::ZwlrOutputHeadV1Release(
                     ZwlrOutputHeadV1ReleaseRequest::read_with_interface(
@@ -104,7 +105,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrOutputManagement(
-                WlrOutputManagementObjectInteface::ZwlrOutputModeV1 { .. },
+                WlrOutputManagementObjectInteface::ZwlrOutputModeV1,
             ) => match opcode {
                 ZwlrOutputModeV1ReleaseRequest::OPCODE => Ok(Self::ZwlrOutputModeV1Release(
                     ZwlrOutputModeV1ReleaseRequest::read_with_interface(
@@ -115,7 +116,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrOutputManagement(
-                WlrOutputManagementObjectInteface::ZwlrOutputConfigurationV1 { .. },
+                WlrOutputManagementObjectInteface::ZwlrOutputConfigurationV1,
             ) => match opcode {
                 ZwlrOutputConfigurationV1EnableHeadRequest::OPCODE => {
                     Ok(Self::ZwlrOutputConfigurationV1EnableHead(
@@ -160,7 +161,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrOutputManagement(
-                WlrOutputManagementObjectInteface::ZwlrOutputConfigurationHeadV1 { .. },
+                WlrOutputManagementObjectInteface::ZwlrOutputConfigurationHeadV1,
             ) => match opcode {
                 ZwlrOutputConfigurationHeadV1SetModeRequest::OPCODE => {
                     Ok(Self::ZwlrOutputConfigurationHeadV1SetMode(

@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::screencopy::ObjectInteface as WlrScreencopyObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -72,15 +73,13 @@ impl InterfaceReader for ZwlrScreencopyManagerV1CaptureOutputRegionRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::WlrScreencopy(
-                WlrScreencopyObjectInteface::ZwlrScreencopyManagerV1 { .. }
-            )
+            interface.interface_type(),
+            ObjectInteface::WlrScreencopy(WlrScreencopyObjectInteface::ZwlrScreencopyManagerV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -97,9 +96,11 @@ impl InterfaceReader for ZwlrScreencopyManagerV1CaptureOutputRegionRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectInteface::from_name("zwlr_screencopy_frame_v1", interface.version().min(3))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let new_interface = ObjectIntefaceData::from_name(
+                "zwlr_screencopy_frame_v1",
+                interface.version().min(3),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(frame, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -149,9 +150,11 @@ impl CommandWriter for ZwlrScreencopyManagerV1CaptureOutputRegionRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectInteface::from_name("zwlr_screencopy_frame_v1", interface.version().min(3))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let new_interface = ObjectIntefaceData::from_name(
+                "zwlr_screencopy_frame_v1",
+                interface.version().min(3),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.frame, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

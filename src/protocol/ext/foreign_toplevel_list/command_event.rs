@@ -4,6 +4,7 @@ use super::{
     ExtForeignToplevelHandleV1TitleEvent, ExtForeignToplevelListV1FinishedEvent,
     ExtForeignToplevelListV1ToplevelEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::foreign_toplevel_list::ObjectInteface as ForeignToplevelListObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -46,13 +47,13 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::ForeignToplevelList(
-                ForeignToplevelListObjectInteface::ExtForeignToplevelListV1 { .. },
+                ForeignToplevelListObjectInteface::ExtForeignToplevelListV1,
             ) => match opcode {
                 ExtForeignToplevelListV1ToplevelEvent::OPCODE => {
                     Ok(Self::ExtForeignToplevelListV1Toplevel(
@@ -73,7 +74,7 @@ impl InterfaceReader for CommandEvent {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::ForeignToplevelList(
-                ForeignToplevelListObjectInteface::ExtForeignToplevelHandleV1 { .. },
+                ForeignToplevelListObjectInteface::ExtForeignToplevelHandleV1,
             ) => match opcode {
                 ExtForeignToplevelHandleV1ClosedEvent::OPCODE => {
                     Ok(Self::ExtForeignToplevelHandleV1Closed(

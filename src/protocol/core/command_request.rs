@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::core::ObjectInteface as CoreObjectInteface;
 use crate::protocol::core::*;
 use crate::protocol::{
@@ -173,12 +174,12 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::Core(CoreObjectInteface::WlDisplay { .. }) => match opcode {
+        match interface.interface_type() {
+            ObjectInteface::Core(CoreObjectInteface::WlDisplay) => match opcode {
                 WlDisplaySyncRequest::OPCODE => Ok(Self::WlDisplaySync(
                     WlDisplaySyncRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -193,7 +194,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlRegistry { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlRegistry) => match opcode {
                 WlRegistryBindRequest::OPCODE => Ok(Self::WlRegistryBind(
                     WlRegistryBindRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -202,7 +203,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlCompositor { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlCompositor) => match opcode {
                 WlCompositorCreateSurfaceRequest::OPCODE => Ok(Self::WlCompositorCreateSurface(
                     WlCompositorCreateSurfaceRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -223,7 +224,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlShmPool { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlShmPool) => match opcode {
                 WlShmPoolCreateBufferRequest::OPCODE => Ok(Self::WlShmPoolCreateBuffer(
                     WlShmPoolCreateBufferRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -244,7 +245,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlShm { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlShm) => match opcode {
                 WlShmCreatePoolRequest::OPCODE => Ok(Self::WlShmCreatePool(
                     WlShmCreatePoolRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -259,7 +260,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlBuffer { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlBuffer) => match opcode {
                 WlBufferDestroyRequest::OPCODE => Ok(Self::WlBufferDestroy(
                     WlBufferDestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -268,7 +269,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlDataOffer { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlDataOffer) => match opcode {
                 WlDataOfferAcceptRequest::OPCODE => Ok(Self::WlDataOfferAccept(
                     WlDataOfferAcceptRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -301,7 +302,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlDataSource { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlDataSource) => match opcode {
                 WlDataSourceOfferRequest::OPCODE => Ok(Self::WlDataSourceOffer(
                     WlDataSourceOfferRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -322,7 +323,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlDataDevice { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlDataDevice) => match opcode {
                 WlDataDeviceStartDragRequest::OPCODE => Ok(Self::WlDataDeviceStartDrag(
                     WlDataDeviceStartDragRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -343,7 +344,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlDataDeviceManager { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlDataDeviceManager) => match opcode {
                 WlDataDeviceManagerCreateDataSourceRequest::OPCODE => {
                     Ok(Self::WlDataDeviceManagerCreateDataSource(
                         WlDataDeviceManagerCreateDataSourceRequest::read_with_interface(
@@ -368,7 +369,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlShell { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlShell) => match opcode {
                 WlShellGetShellSurfaceRequest::OPCODE => Ok(Self::WlShellGetShellSurface(
                     WlShellGetShellSurfaceRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -377,7 +378,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlShellSurface { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlShellSurface) => match opcode {
                 WlShellSurfacePongRequest::OPCODE => Ok(Self::WlShellSurfacePong(
                     WlShellSurfacePongRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -442,7 +443,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlSurface { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlSurface) => match opcode {
                 WlSurfaceDestroyRequest::OPCODE => Ok(Self::WlSurfaceDestroy(
                     WlSurfaceDestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -519,7 +520,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlSeat { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlSeat) => match opcode {
                 WlSeatGetPointerRequest::OPCODE => Ok(Self::WlSeatGetPointer(
                     WlSeatGetPointerRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -546,7 +547,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlPointer { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlPointer) => match opcode {
                 WlPointerSetCursorRequest::OPCODE => Ok(Self::WlPointerSetCursor(
                     WlPointerSetCursorRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -561,7 +562,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlKeyboard { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlKeyboard) => match opcode {
                 WlKeyboardReleaseRequest::OPCODE => Ok(Self::WlKeyboardRelease(
                     WlKeyboardReleaseRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -570,7 +571,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlTouch { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlTouch) => match opcode {
                 WlTouchReleaseRequest::OPCODE => Ok(Self::WlTouchRelease(
                     WlTouchReleaseRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -579,7 +580,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlOutput { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlOutput) => match opcode {
                 WlOutputReleaseRequest::OPCODE => Ok(Self::WlOutputRelease(
                     WlOutputReleaseRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -588,7 +589,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlRegion { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlRegion) => match opcode {
                 WlRegionDestroyRequest::OPCODE => Ok(Self::WlRegionDestroy(
                     WlRegionDestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -609,7 +610,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlSubcompositor { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlSubcompositor) => match opcode {
                 WlSubcompositorDestroyRequest::OPCODE => Ok(Self::WlSubcompositorDestroy(
                     WlSubcompositorDestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -626,7 +627,7 @@ impl InterfaceReader for CommandRequest {
                 }
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlSubsurface { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlSubsurface) => match opcode {
                 WlSubsurfaceDestroyRequest::OPCODE => Ok(Self::WlSubsurfaceDestroy(
                     WlSubsurfaceDestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -665,7 +666,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Core(CoreObjectInteface::WlFixes { .. }) => match opcode {
+            ObjectInteface::Core(CoreObjectInteface::WlFixes) => match opcode {
                 WlFixesDestroyRequest::OPCODE => Ok(Self::WlFixesDestroy(
                     WlFixesDestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,

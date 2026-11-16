@@ -4,6 +4,7 @@ use super::{
     ZwlrScreencopyFrameV1FlagsEvent, ZwlrScreencopyFrameV1LinuxDmabufEvent,
     ZwlrScreencopyFrameV1ReadyEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::screencopy::ObjectInteface as WlrScreencopyObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -46,62 +47,72 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::WlrScreencopy(WlrScreencopyObjectInteface::ZwlrScreencopyFrameV1 {
-                ..
-            }) => match opcode {
-                ZwlrScreencopyFrameV1BufferEvent::OPCODE => Ok(Self::ZwlrScreencopyFrameV1Buffer(
-                    ZwlrScreencopyFrameV1BufferEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ZwlrScreencopyFrameV1FlagsEvent::OPCODE => Ok(Self::ZwlrScreencopyFrameV1Flags(
-                    ZwlrScreencopyFrameV1FlagsEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ZwlrScreencopyFrameV1ReadyEvent::OPCODE => Ok(Self::ZwlrScreencopyFrameV1Ready(
-                    ZwlrScreencopyFrameV1ReadyEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ZwlrScreencopyFrameV1FailedEvent::OPCODE => Ok(Self::ZwlrScreencopyFrameV1Failed(
-                    ZwlrScreencopyFrameV1FailedEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ZwlrScreencopyFrameV1DamageEvent::OPCODE => Ok(Self::ZwlrScreencopyFrameV1Damage(
-                    ZwlrScreencopyFrameV1DamageEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ZwlrScreencopyFrameV1LinuxDmabufEvent::OPCODE => {
-                    Ok(Self::ZwlrScreencopyFrameV1LinuxDmabuf(
-                        ZwlrScreencopyFrameV1LinuxDmabufEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+        match interface.interface_type() {
+            ObjectInteface::WlrScreencopy(WlrScreencopyObjectInteface::ZwlrScreencopyFrameV1) => {
+                match opcode {
+                    ZwlrScreencopyFrameV1BufferEvent::OPCODE => {
+                        Ok(Self::ZwlrScreencopyFrameV1Buffer(
+                            ZwlrScreencopyFrameV1BufferEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrScreencopyFrameV1FlagsEvent::OPCODE => {
+                        Ok(Self::ZwlrScreencopyFrameV1Flags(
+                            ZwlrScreencopyFrameV1FlagsEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrScreencopyFrameV1ReadyEvent::OPCODE => {
+                        Ok(Self::ZwlrScreencopyFrameV1Ready(
+                            ZwlrScreencopyFrameV1ReadyEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrScreencopyFrameV1FailedEvent::OPCODE => {
+                        Ok(Self::ZwlrScreencopyFrameV1Failed(
+                            ZwlrScreencopyFrameV1FailedEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrScreencopyFrameV1DamageEvent::OPCODE => {
+                        Ok(Self::ZwlrScreencopyFrameV1Damage(
+                            ZwlrScreencopyFrameV1DamageEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrScreencopyFrameV1LinuxDmabufEvent::OPCODE => {
+                        Ok(Self::ZwlrScreencopyFrameV1LinuxDmabuf(
+                            ZwlrScreencopyFrameV1LinuxDmabufEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrScreencopyFrameV1BufferDoneEvent::OPCODE => {
+                        Ok(Self::ZwlrScreencopyFrameV1BufferDone(
+                            ZwlrScreencopyFrameV1BufferDoneEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ZwlrScreencopyFrameV1BufferDoneEvent::OPCODE => {
-                    Ok(Self::ZwlrScreencopyFrameV1BufferDone(
-                        ZwlrScreencopyFrameV1BufferDoneEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

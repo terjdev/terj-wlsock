@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::data_control::ObjectInteface as WlrDataControlObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -47,15 +48,13 @@ impl InterfaceReader for ZwlrDataControlManagerV1DestroyRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::WlrDataControl(
-                WlrDataControlObjectInteface::ZwlrDataControlManagerV1 { .. }
-            )
+            interface.interface_type(),
+            ObjectInteface::WlrDataControl(WlrDataControlObjectInteface::ZwlrDataControlManagerV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {

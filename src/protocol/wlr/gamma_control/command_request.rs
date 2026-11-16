@@ -3,6 +3,7 @@ use super::{
     ZwlrGammaControlManagerV1DestroyRequest, ZwlrGammaControlManagerV1GetGammaControlRequest,
     ZwlrGammaControlV1DestroyRequest, ZwlrGammaControlV1SetGammaRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -38,13 +39,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::WlrGammaControl(
-                WlrGammaControlObjectInteface::ZwlrGammaControlManagerV1 { .. },
+                WlrGammaControlObjectInteface::ZwlrGammaControlManagerV1,
             ) => match opcode {
                 ZwlrGammaControlManagerV1GetGammaControlRequest::OPCODE => {
                     Ok(Self::ZwlrGammaControlManagerV1GetGammaControl(
@@ -64,23 +65,27 @@ impl InterfaceReader for CommandRequest {
                 }
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::WlrGammaControl(
-                WlrGammaControlObjectInteface::ZwlrGammaControlV1 { .. },
-            ) => match opcode {
-                ZwlrGammaControlV1SetGammaRequest::OPCODE => Ok(Self::ZwlrGammaControlV1SetGamma(
-                    ZwlrGammaControlV1SetGammaRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ZwlrGammaControlV1DestroyRequest::OPCODE => Ok(Self::ZwlrGammaControlV1Destroy(
-                    ZwlrGammaControlV1DestroyRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            ObjectInteface::WlrGammaControl(WlrGammaControlObjectInteface::ZwlrGammaControlV1) => {
+                match opcode {
+                    ZwlrGammaControlV1SetGammaRequest::OPCODE => {
+                        Ok(Self::ZwlrGammaControlV1SetGamma(
+                            ZwlrGammaControlV1SetGammaRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrGammaControlV1DestroyRequest::OPCODE => {
+                        Ok(Self::ZwlrGammaControlV1Destroy(
+                            ZwlrGammaControlV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
+                }
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

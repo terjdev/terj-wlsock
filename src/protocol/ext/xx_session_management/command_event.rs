@@ -3,6 +3,7 @@ use super::{
     XxSessionV1CreatedEvent, XxSessionV1ReplacedEvent, XxSessionV1RestoredEvent,
     XxToplevelSessionV1RestoredEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -38,36 +39,36 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
+            ObjectInteface::XxSessionManagement(XxSessionManagementObjectInteface::XxSessionV1) => {
+                match opcode {
+                    XxSessionV1CreatedEvent::OPCODE => Ok(Self::XxSessionV1Created(
+                        XxSessionV1CreatedEvent::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    XxSessionV1RestoredEvent::OPCODE => Ok(Self::XxSessionV1Restored(
+                        XxSessionV1RestoredEvent::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    XxSessionV1ReplacedEvent::OPCODE => Ok(Self::XxSessionV1Replaced(
+                        XxSessionV1ReplacedEvent::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    _ => Err(FdReaderError::InvalidProtocol),
+                }
+            }
             ObjectInteface::XxSessionManagement(
-                XxSessionManagementObjectInteface::XxSessionV1 { .. },
-            ) => match opcode {
-                XxSessionV1CreatedEvent::OPCODE => Ok(Self::XxSessionV1Created(
-                    XxSessionV1CreatedEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                XxSessionV1RestoredEvent::OPCODE => Ok(Self::XxSessionV1Restored(
-                    XxSessionV1RestoredEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                XxSessionV1ReplacedEvent::OPCODE => Ok(Self::XxSessionV1Replaced(
-                    XxSessionV1ReplacedEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::XxSessionManagement(
-                XxSessionManagementObjectInteface::XxToplevelSessionV1 { .. },
+                XxSessionManagementObjectInteface::XxToplevelSessionV1,
             ) => match opcode {
                 XxToplevelSessionV1RestoredEvent::OPCODE => Ok(Self::XxToplevelSessionV1Restored(
                     XxToplevelSessionV1RestoredEvent::read_with_interface(

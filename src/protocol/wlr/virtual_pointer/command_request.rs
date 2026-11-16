@@ -7,6 +7,7 @@ use super::{
     ZwlrVirtualPointerV1DestroyRequest, ZwlrVirtualPointerV1FrameRequest,
     ZwlrVirtualPointerV1MotionAbsoluteRequest, ZwlrVirtualPointerV1MotionRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::virtual_pointer::ObjectInteface as WlrVirtualPointerObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -63,12 +64,12 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-ObjectInteface::WlrVirtualPointer(WlrVirtualPointerObjectInteface::ZwlrVirtualPointerV1{..})=>match opcode {
+        match interface.interface_type() {
+ObjectInteface::WlrVirtualPointer(WlrVirtualPointerObjectInteface::ZwlrVirtualPointerV1)=>match opcode {
 ZwlrVirtualPointerV1MotionRequest::OPCODE=>Ok(Self::ZwlrVirtualPointerV1Motion(ZwlrVirtualPointerV1MotionRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ZwlrVirtualPointerV1MotionAbsoluteRequest::OPCODE=>Ok(Self::ZwlrVirtualPointerV1MotionAbsolute(ZwlrVirtualPointerV1MotionAbsoluteRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ZwlrVirtualPointerV1ButtonRequest::OPCODE=>Ok(Self::ZwlrVirtualPointerV1Button(ZwlrVirtualPointerV1ButtonRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
@@ -79,7 +80,7 @@ ZwlrVirtualPointerV1AxisStopRequest::OPCODE=>Ok(Self::ZwlrVirtualPointerV1AxisSt
 ZwlrVirtualPointerV1AxisDiscreteRequest::OPCODE=>Ok(Self::ZwlrVirtualPointerV1AxisDiscrete(ZwlrVirtualPointerV1AxisDiscreteRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ZwlrVirtualPointerV1DestroyRequest::OPCODE=>Ok(Self::ZwlrVirtualPointerV1Destroy(ZwlrVirtualPointerV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::WlrVirtualPointer(WlrVirtualPointerObjectInteface::ZwlrVirtualPointerManagerV1{..})=>match opcode {
+ObjectInteface::WlrVirtualPointer(WlrVirtualPointerObjectInteface::ZwlrVirtualPointerManagerV1)=>match opcode {
 ZwlrVirtualPointerManagerV1CreateVirtualPointerRequest::OPCODE=>Ok(Self::ZwlrVirtualPointerManagerV1CreateVirtualPointer(ZwlrVirtualPointerManagerV1CreateVirtualPointerRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ZwlrVirtualPointerManagerV1DestroyRequest::OPCODE=>Ok(Self::ZwlrVirtualPointerManagerV1Destroy(ZwlrVirtualPointerManagerV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ZwlrVirtualPointerManagerV1CreateVirtualPointerWithOutputRequest::OPCODE=>Ok(Self::ZwlrVirtualPointerManagerV1CreateVirtualPointerWithOutput(ZwlrVirtualPointerManagerV1CreateVirtualPointerWithOutputRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),

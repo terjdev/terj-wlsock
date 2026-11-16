@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::image_copy_capture::ObjectInteface as ImageCopyCaptureObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -56,14 +57,14 @@ impl InterfaceReader for ExtImageCopyCaptureCursorSessionV1GetCaptureSessionRequ
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::ImageCopyCapture(
-                ImageCopyCaptureObjectInteface::ExtImageCopyCaptureCursorSessionV1 { .. }
+                ImageCopyCaptureObjectInteface::ExtImageCopyCaptureCursorSessionV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
@@ -75,7 +76,7 @@ impl InterfaceReader for ExtImageCopyCaptureCursorSessionV1GetCaptureSessionRequ
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::from_name(
+            let new_interface = ObjectIntefaceData::from_name(
                 "ext_image_copy_capture_session_v1",
                 interface.version().min(1),
             )
@@ -112,7 +113,7 @@ impl CommandWriter for ExtImageCopyCaptureCursorSessionV1GetCaptureSessionReques
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::from_name(
+            let new_interface = ObjectIntefaceData::from_name(
                 "ext_image_copy_capture_session_v1",
                 interface.version().min(1),
             )

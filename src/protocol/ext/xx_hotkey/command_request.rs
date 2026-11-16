@@ -5,6 +5,7 @@ use super::{
     XxHotkeyV1SetButtonTriggerRequest, XxHotkeyV1SetDescriptionRequest,
     XxHotkeyV1SetKeyTriggerRequest, XxHotkeyV1SetSeatRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -50,39 +51,35 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::XxHotkey(XxHotkeyObjectInteface::XxHotkeyManagerV1 { .. }) => {
-                match opcode {
-                    XxHotkeyManagerV1DestroyRequest::OPCODE => Ok(Self::XxHotkeyManagerV1Destroy(
-                        XxHotkeyManagerV1DestroyRequest::read_with_interface(
+        match interface.interface_type() {
+            ObjectInteface::XxHotkey(XxHotkeyObjectInteface::XxHotkeyManagerV1) => match opcode {
+                XxHotkeyManagerV1DestroyRequest::OPCODE => Ok(Self::XxHotkeyManagerV1Destroy(
+                    XxHotkeyManagerV1DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxHotkeyManagerV1SetAppIdRequest::OPCODE => Ok(Self::XxHotkeyManagerV1SetAppId(
+                    XxHotkeyManagerV1SetAppIdRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxHotkeyManagerV1CreateHotkeyRequest::OPCODE => {
+                    Ok(Self::XxHotkeyManagerV1CreateHotkey(
+                        XxHotkeyManagerV1CreateHotkeyRequest::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    )),
-                    XxHotkeyManagerV1SetAppIdRequest::OPCODE => {
-                        Ok(Self::XxHotkeyManagerV1SetAppId(
-                            XxHotkeyManagerV1SetAppIdRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    XxHotkeyManagerV1CreateHotkeyRequest::OPCODE => {
-                        Ok(Self::XxHotkeyManagerV1CreateHotkey(
-                            XxHotkeyManagerV1CreateHotkeyRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
+                    ))
                 }
-            }
-            ObjectInteface::XxHotkey(XxHotkeyObjectInteface::XxHotkeyV1 { .. }) => match opcode {
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::XxHotkey(XxHotkeyObjectInteface::XxHotkeyV1) => match opcode {
                 XxHotkeyV1DestroyRequest::OPCODE => Ok(Self::XxHotkeyV1Destroy(
                     XxHotkeyV1DestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,

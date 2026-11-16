@@ -2,6 +2,7 @@ use super::{
     WpCommitTimerV1DestroyRequest, WpCommitTimerV1SetTimestampRequest,
     WpCommitTimingManagerV1DestroyRequest, WpCommitTimingManagerV1GetTimerRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::commit_timing::ObjectInteface as CommitTimingObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -38,51 +39,51 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::CommitTiming(CommitTimingObjectInteface::WpCommitTimingManagerV1 {
-                ..
-            }) => match opcode {
-                WpCommitTimingManagerV1DestroyRequest::OPCODE => {
-                    Ok(Self::WpCommitTimingManagerV1Destroy(
-                        WpCommitTimingManagerV1DestroyRequest::read_with_interface(
+        match interface.interface_type() {
+            ObjectInteface::CommitTiming(CommitTimingObjectInteface::WpCommitTimingManagerV1) => {
+                match opcode {
+                    WpCommitTimingManagerV1DestroyRequest::OPCODE => {
+                        Ok(Self::WpCommitTimingManagerV1Destroy(
+                            WpCommitTimingManagerV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    WpCommitTimingManagerV1GetTimerRequest::OPCODE => {
+                        Ok(Self::WpCommitTimingManagerV1GetTimer(
+                            WpCommitTimingManagerV1GetTimerRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
+                }
+            }
+            ObjectInteface::CommitTiming(CommitTimingObjectInteface::WpCommitTimerV1) => {
+                match opcode {
+                    WpCommitTimerV1SetTimestampRequest::OPCODE => {
+                        Ok(Self::WpCommitTimerV1SetTimestamp(
+                            WpCommitTimerV1SetTimestampRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    WpCommitTimerV1DestroyRequest::OPCODE => Ok(Self::WpCommitTimerV1Destroy(
+                        WpCommitTimerV1DestroyRequest::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    ))
+                    )),
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                WpCommitTimingManagerV1GetTimerRequest::OPCODE => {
-                    Ok(Self::WpCommitTimingManagerV1GetTimer(
-                        WpCommitTimingManagerV1GetTimerRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::CommitTiming(CommitTimingObjectInteface::WpCommitTimerV1 {
-                ..
-            }) => match opcode {
-                WpCommitTimerV1SetTimestampRequest::OPCODE => {
-                    Ok(Self::WpCommitTimerV1SetTimestamp(
-                        WpCommitTimerV1SetTimestampRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                WpCommitTimerV1DestroyRequest::OPCODE => Ok(Self::WpCommitTimerV1Destroy(
-                    WpCommitTimerV1DestroyRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

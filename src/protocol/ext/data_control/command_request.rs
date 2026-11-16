@@ -5,6 +5,7 @@ use super::{
     ExtDataControlOfferV1DestroyRequest, ExtDataControlOfferV1ReceiveRequest,
     ExtDataControlSourceV1DestroyRequest, ExtDataControlSourceV1OfferRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::data_control::ObjectInteface as DataControlObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -53,111 +54,111 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlManagerV1 {
-                ..
-            }) => match opcode {
-                ExtDataControlManagerV1CreateDataSourceRequest::OPCODE => {
-                    Ok(Self::ExtDataControlManagerV1CreateDataSource(
-                        ExtDataControlManagerV1CreateDataSourceRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+        match interface.interface_type() {
+            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlManagerV1) => {
+                match opcode {
+                    ExtDataControlManagerV1CreateDataSourceRequest::OPCODE => {
+                        Ok(Self::ExtDataControlManagerV1CreateDataSource(
+                            ExtDataControlManagerV1CreateDataSourceRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtDataControlManagerV1GetDataDeviceRequest::OPCODE => {
+                        Ok(Self::ExtDataControlManagerV1GetDataDevice(
+                            ExtDataControlManagerV1GetDataDeviceRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtDataControlManagerV1DestroyRequest::OPCODE => {
+                        Ok(Self::ExtDataControlManagerV1Destroy(
+                            ExtDataControlManagerV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ExtDataControlManagerV1GetDataDeviceRequest::OPCODE => {
-                    Ok(Self::ExtDataControlManagerV1GetDataDevice(
-                        ExtDataControlManagerV1GetDataDeviceRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            }
+            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlDeviceV1) => {
+                match opcode {
+                    ExtDataControlDeviceV1SetSelectionRequest::OPCODE => {
+                        Ok(Self::ExtDataControlDeviceV1SetSelection(
+                            ExtDataControlDeviceV1SetSelectionRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtDataControlDeviceV1DestroyRequest::OPCODE => {
+                        Ok(Self::ExtDataControlDeviceV1Destroy(
+                            ExtDataControlDeviceV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtDataControlDeviceV1SetPrimarySelectionRequest::OPCODE => {
+                        Ok(Self::ExtDataControlDeviceV1SetPrimarySelection(
+                            ExtDataControlDeviceV1SetPrimarySelectionRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ExtDataControlManagerV1DestroyRequest::OPCODE => {
-                    Ok(Self::ExtDataControlManagerV1Destroy(
-                        ExtDataControlManagerV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            }
+            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlSourceV1) => {
+                match opcode {
+                    ExtDataControlSourceV1OfferRequest::OPCODE => {
+                        Ok(Self::ExtDataControlSourceV1Offer(
+                            ExtDataControlSourceV1OfferRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtDataControlSourceV1DestroyRequest::OPCODE => {
+                        Ok(Self::ExtDataControlSourceV1Destroy(
+                            ExtDataControlSourceV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlDeviceV1 {
-                ..
-            }) => match opcode {
-                ExtDataControlDeviceV1SetSelectionRequest::OPCODE => {
-                    Ok(Self::ExtDataControlDeviceV1SetSelection(
-                        ExtDataControlDeviceV1SetSelectionRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            }
+            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlOfferV1) => {
+                match opcode {
+                    ExtDataControlOfferV1ReceiveRequest::OPCODE => {
+                        Ok(Self::ExtDataControlOfferV1Receive(
+                            ExtDataControlOfferV1ReceiveRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtDataControlOfferV1DestroyRequest::OPCODE => {
+                        Ok(Self::ExtDataControlOfferV1Destroy(
+                            ExtDataControlOfferV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ExtDataControlDeviceV1DestroyRequest::OPCODE => {
-                    Ok(Self::ExtDataControlDeviceV1Destroy(
-                        ExtDataControlDeviceV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ExtDataControlDeviceV1SetPrimarySelectionRequest::OPCODE => {
-                    Ok(Self::ExtDataControlDeviceV1SetPrimarySelection(
-                        ExtDataControlDeviceV1SetPrimarySelectionRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlSourceV1 {
-                ..
-            }) => match opcode {
-                ExtDataControlSourceV1OfferRequest::OPCODE => {
-                    Ok(Self::ExtDataControlSourceV1Offer(
-                        ExtDataControlSourceV1OfferRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ExtDataControlSourceV1DestroyRequest::OPCODE => {
-                    Ok(Self::ExtDataControlSourceV1Destroy(
-                        ExtDataControlSourceV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlOfferV1 {
-                ..
-            }) => match opcode {
-                ExtDataControlOfferV1ReceiveRequest::OPCODE => {
-                    Ok(Self::ExtDataControlOfferV1Receive(
-                        ExtDataControlOfferV1ReceiveRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ExtDataControlOfferV1DestroyRequest::OPCODE => {
-                    Ok(Self::ExtDataControlOfferV1Destroy(
-                        ExtDataControlOfferV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

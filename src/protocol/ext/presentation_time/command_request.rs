@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::presentation_time::ObjectInteface as PresentationTimeObjectInteface;
 use crate::protocol::ext::presentation_time::{
     WpPresentationDestroyRequest, WpPresentationFeedbackRequest,
@@ -35,28 +36,28 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::PresentationTime(PresentationTimeObjectInteface::WpPresentation {
-                ..
-            }) => match opcode {
-                WpPresentationDestroyRequest::OPCODE => Ok(Self::WpPresentationDestroy(
-                    WpPresentationDestroyRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                WpPresentationFeedbackRequest::OPCODE => Ok(Self::WpPresentationFeedback(
-                    WpPresentationFeedbackRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+        match interface.interface_type() {
+            ObjectInteface::PresentationTime(PresentationTimeObjectInteface::WpPresentation) => {
+                match opcode {
+                    WpPresentationDestroyRequest::OPCODE => Ok(Self::WpPresentationDestroy(
+                        WpPresentationDestroyRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    WpPresentationFeedbackRequest::OPCODE => Ok(Self::WpPresentationFeedback(
+                        WpPresentationFeedbackRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    _ => Err(FdReaderError::InvalidProtocol),
+                }
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

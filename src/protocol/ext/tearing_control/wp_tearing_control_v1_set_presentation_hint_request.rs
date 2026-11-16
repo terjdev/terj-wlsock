@@ -1,4 +1,5 @@
 use super::WpTearingControlV1PresentationHint;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::tearing_control::ObjectInteface as TearingControlObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -55,13 +56,13 @@ impl InterfaceReader for WpTearingControlV1SetPresentationHintRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         _state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::TearingControl(TearingControlObjectInteface::WpTearingControlV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::TearingControl(TearingControlObjectInteface::WpTearingControlV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {

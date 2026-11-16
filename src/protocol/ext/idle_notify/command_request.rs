@@ -2,6 +2,7 @@ use super::{
     ExtIdleNotificationV1DestroyRequest, ExtIdleNotifierV1DestroyRequest,
     ExtIdleNotifierV1GetIdleNotificationRequest, ExtIdleNotifierV1GetInputIdleNotificationRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::idle_notify::ObjectInteface as IdleNotifyObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -38,30 +39,42 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::IdleNotify(IdleNotifyObjectInteface::ExtIdleNotifierV1 { .. }) => {
-                match opcode {
-                    ExtIdleNotifierV1DestroyRequest::OPCODE => Ok(Self::ExtIdleNotifierV1Destroy(
-                        ExtIdleNotifierV1DestroyRequest::read_with_interface(
+        match interface.interface_type() {
+            ObjectInteface::IdleNotify(IdleNotifyObjectInteface::ExtIdleNotifierV1) => match opcode
+            {
+                ExtIdleNotifierV1DestroyRequest::OPCODE => Ok(Self::ExtIdleNotifierV1Destroy(
+                    ExtIdleNotifierV1DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ExtIdleNotifierV1GetIdleNotificationRequest::OPCODE => {
+                    Ok(Self::ExtIdleNotifierV1GetIdleNotification(
+                        ExtIdleNotifierV1GetIdleNotificationRequest::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    )),
-                    ExtIdleNotifierV1GetIdleNotificationRequest::OPCODE => {
-                        Ok(Self::ExtIdleNotifierV1GetIdleNotification(
-                            ExtIdleNotifierV1GetIdleNotificationRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ExtIdleNotifierV1GetInputIdleNotificationRequest::OPCODE => {
-                        Ok(Self::ExtIdleNotifierV1GetInputIdleNotification(
-                            ExtIdleNotifierV1GetInputIdleNotificationRequest::read_with_interface(
+                    ))
+                }
+                ExtIdleNotifierV1GetInputIdleNotificationRequest::OPCODE => {
+                    Ok(Self::ExtIdleNotifierV1GetInputIdleNotification(
+                        ExtIdleNotifierV1GetInputIdleNotificationRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::IdleNotify(IdleNotifyObjectInteface::ExtIdleNotificationV1) => {
+                match opcode {
+                    ExtIdleNotificationV1DestroyRequest::OPCODE => {
+                        Ok(Self::ExtIdleNotificationV1Destroy(
+                            ExtIdleNotificationV1DestroyRequest::read_with_interface(
                                 object_id, opcode, interface, reader, state,
                             )
                             .await?,
@@ -70,19 +83,6 @@ impl InterfaceReader for CommandRequest {
                     _ => Err(FdReaderError::InvalidProtocol),
                 }
             }
-            ObjectInteface::IdleNotify(IdleNotifyObjectInteface::ExtIdleNotificationV1 {
-                ..
-            }) => match opcode {
-                ExtIdleNotificationV1DestroyRequest::OPCODE => {
-                    Ok(Self::ExtIdleNotificationV1Destroy(
-                        ExtIdleNotificationV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

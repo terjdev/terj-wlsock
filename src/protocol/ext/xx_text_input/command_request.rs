@@ -7,6 +7,7 @@ use super::{
     XxTextInputV3SetCursorRectangleRequest, XxTextInputV3SetSurroundingTextRequest,
     XxTextInputV3SetTextChangeCauseRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -58,80 +59,99 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::XxTextInput(XxTextInputObjectInteface::XxTextInputV3 { .. }) => {
+        match interface.interface_type() {
+            ObjectInteface::XxTextInput(XxTextInputObjectInteface::XxTextInputV3) => match opcode {
+                XxTextInputV3DestroyRequest::OPCODE => Ok(Self::XxTextInputV3Destroy(
+                    XxTextInputV3DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxTextInputV3EnableRequest::OPCODE => Ok(Self::XxTextInputV3Enable(
+                    XxTextInputV3EnableRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxTextInputV3DisableRequest::OPCODE => Ok(Self::XxTextInputV3Disable(
+                    XxTextInputV3DisableRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxTextInputV3SetSurroundingTextRequest::OPCODE => {
+                    Ok(Self::XxTextInputV3SetSurroundingText(
+                        XxTextInputV3SetSurroundingTextRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                XxTextInputV3SetTextChangeCauseRequest::OPCODE => {
+                    Ok(Self::XxTextInputV3SetTextChangeCause(
+                        XxTextInputV3SetTextChangeCauseRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                XxTextInputV3SetContentTypeRequest::OPCODE => {
+                    Ok(Self::XxTextInputV3SetContentType(
+                        XxTextInputV3SetContentTypeRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                XxTextInputV3SetCursorRectangleRequest::OPCODE => {
+                    Ok(Self::XxTextInputV3SetCursorRectangle(
+                        XxTextInputV3SetCursorRectangleRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                XxTextInputV3CommitRequest::OPCODE => Ok(Self::XxTextInputV3Commit(
+                    XxTextInputV3CommitRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxTextInputV3SetAvailableActionsRequest::OPCODE => {
+                    Ok(Self::XxTextInputV3SetAvailableActions(
+                        XxTextInputV3SetAvailableActionsRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                XxTextInputV3AnnounceSupportedFeaturesRequest::OPCODE => {
+                    Ok(Self::XxTextInputV3AnnounceSupportedFeatures(
+                        XxTextInputV3AnnounceSupportedFeaturesRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::XxTextInput(XxTextInputObjectInteface::XxTextInputManagerV3) => {
                 match opcode {
-                    XxTextInputV3DestroyRequest::OPCODE => Ok(Self::XxTextInputV3Destroy(
-                        XxTextInputV3DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XxTextInputV3EnableRequest::OPCODE => Ok(Self::XxTextInputV3Enable(
-                        XxTextInputV3EnableRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XxTextInputV3DisableRequest::OPCODE => Ok(Self::XxTextInputV3Disable(
-                        XxTextInputV3DisableRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XxTextInputV3SetSurroundingTextRequest::OPCODE => {
-                        Ok(Self::XxTextInputV3SetSurroundingText(
-                            XxTextInputV3SetSurroundingTextRequest::read_with_interface(
+                    XxTextInputManagerV3DestroyRequest::OPCODE => {
+                        Ok(Self::XxTextInputManagerV3Destroy(
+                            XxTextInputManagerV3DestroyRequest::read_with_interface(
                                 object_id, opcode, interface, reader, state,
                             )
                             .await?,
                         ))
                     }
-                    XxTextInputV3SetTextChangeCauseRequest::OPCODE => {
-                        Ok(Self::XxTextInputV3SetTextChangeCause(
-                            XxTextInputV3SetTextChangeCauseRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    XxTextInputV3SetContentTypeRequest::OPCODE => {
-                        Ok(Self::XxTextInputV3SetContentType(
-                            XxTextInputV3SetContentTypeRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    XxTextInputV3SetCursorRectangleRequest::OPCODE => {
-                        Ok(Self::XxTextInputV3SetCursorRectangle(
-                            XxTextInputV3SetCursorRectangleRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    XxTextInputV3CommitRequest::OPCODE => Ok(Self::XxTextInputV3Commit(
-                        XxTextInputV3CommitRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XxTextInputV3SetAvailableActionsRequest::OPCODE => {
-                        Ok(Self::XxTextInputV3SetAvailableActions(
-                            XxTextInputV3SetAvailableActionsRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    XxTextInputV3AnnounceSupportedFeaturesRequest::OPCODE => {
-                        Ok(Self::XxTextInputV3AnnounceSupportedFeatures(
-                            XxTextInputV3AnnounceSupportedFeaturesRequest::read_with_interface(
+                    XxTextInputManagerV3GetTextInputRequest::OPCODE => {
+                        Ok(Self::XxTextInputManagerV3GetTextInput(
+                            XxTextInputManagerV3GetTextInputRequest::read_with_interface(
                                 object_id, opcode, interface, reader, state,
                             )
                             .await?,
@@ -140,27 +160,6 @@ impl InterfaceReader for CommandRequest {
                     _ => Err(FdReaderError::InvalidProtocol),
                 }
             }
-            ObjectInteface::XxTextInput(XxTextInputObjectInteface::XxTextInputManagerV3 {
-                ..
-            }) => match opcode {
-                XxTextInputManagerV3DestroyRequest::OPCODE => {
-                    Ok(Self::XxTextInputManagerV3Destroy(
-                        XxTextInputManagerV3DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                XxTextInputManagerV3GetTextInputRequest::OPCODE => {
-                    Ok(Self::XxTextInputManagerV3GetTextInput(
-                        XxTextInputManagerV3GetTextInputRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

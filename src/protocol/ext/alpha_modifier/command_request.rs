@@ -2,6 +2,7 @@ use super::{
     WpAlphaModifierSurfaceV1DestroyRequest, WpAlphaModifierSurfaceV1SetMultiplierRequest,
     WpAlphaModifierV1DestroyRequest, WpAlphaModifierV1GetSurfaceRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::alpha_modifier::ObjectInteface as AlphaModifierObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -38,32 +39,32 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::AlphaModifier(AlphaModifierObjectInteface::WpAlphaModifierV1 {
-                ..
-            }) => match opcode {
-                WpAlphaModifierV1DestroyRequest::OPCODE => Ok(Self::WpAlphaModifierV1Destroy(
-                    WpAlphaModifierV1DestroyRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                WpAlphaModifierV1GetSurfaceRequest::OPCODE => {
-                    Ok(Self::WpAlphaModifierV1GetSurface(
-                        WpAlphaModifierV1GetSurfaceRequest::read_with_interface(
+        match interface.interface_type() {
+            ObjectInteface::AlphaModifier(AlphaModifierObjectInteface::WpAlphaModifierV1) => {
+                match opcode {
+                    WpAlphaModifierV1DestroyRequest::OPCODE => Ok(Self::WpAlphaModifierV1Destroy(
+                        WpAlphaModifierV1DestroyRequest::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    ))
+                    )),
+                    WpAlphaModifierV1GetSurfaceRequest::OPCODE => {
+                        Ok(Self::WpAlphaModifierV1GetSurface(
+                            WpAlphaModifierV1GetSurfaceRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             ObjectInteface::AlphaModifier(
-                AlphaModifierObjectInteface::WpAlphaModifierSurfaceV1 { .. },
+                AlphaModifierObjectInteface::WpAlphaModifierSurfaceV1,
             ) => match opcode {
                 WpAlphaModifierSurfaceV1DestroyRequest::OPCODE => {
                     Ok(Self::WpAlphaModifierSurfaceV1Destroy(

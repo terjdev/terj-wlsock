@@ -2,6 +2,7 @@ use super::{
     WpColorRepresentationManagerV1DoneEvent, WpColorRepresentationManagerV1SupportedAlphaModeEvent,
     WpColorRepresentationManagerV1SupportedCoefficientsAndRangesEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::color_representation::ObjectInteface as ColorRepresentationObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -40,12 +41,12 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-ObjectInteface::ColorRepresentation(ColorRepresentationObjectInteface::WpColorRepresentationManagerV1{..})=>match opcode {
+        match interface.interface_type() {
+ObjectInteface::ColorRepresentation(ColorRepresentationObjectInteface::WpColorRepresentationManagerV1)=>match opcode {
 WpColorRepresentationManagerV1SupportedAlphaModeEvent::OPCODE=>Ok(Self::WpColorRepresentationManagerV1SupportedAlphaMode(WpColorRepresentationManagerV1SupportedAlphaModeEvent::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpColorRepresentationManagerV1SupportedCoefficientsAndRangesEvent::OPCODE=>Ok(Self::WpColorRepresentationManagerV1SupportedCoefficientsAndRanges(WpColorRepresentationManagerV1SupportedCoefficientsAndRangesEvent::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpColorRepresentationManagerV1DoneEvent::OPCODE=>Ok(Self::WpColorRepresentationManagerV1Done(WpColorRepresentationManagerV1DoneEvent::read_with_interface(object_id,opcode,interface,reader,state).await?)),

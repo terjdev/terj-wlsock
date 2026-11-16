@@ -1,44 +1,36 @@
-//! Defines Presentation time object interfaces and their negotiated versions.
+//! Defines Presentation time object interface types.
 
-/// Identifies a client object interface and its negotiated protocol version.
+/// Identifies a client object interface independently of its version.
 ///
-/// Object registration validates the negotiated version.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ObjectInteface {
     /// Object of interface `wp_presentation`; maximum supported version: 3.
-    WpPresentation { version: u32 },
+    WpPresentation,
     /// Object of interface `wp_presentation_feedback`; maximum supported version: 3.
-    WpPresentationFeedback { version: u32 },
+    WpPresentationFeedback,
 }
 impl ObjectInteface {
     /// Returns the interface name defined in XML.
     pub fn name(self) -> &'static str {
         match self {
-            Self::WpPresentationFeedback { .. } => "wp_presentation_feedback",
-            Self::WpPresentation { .. } => "wp_presentation",
-        }
-    }
-    /// Returns the negotiated object version.
-    pub fn version(self) -> u32 {
-        match self {
-            Self::WpPresentationFeedback { version } => version,
-            Self::WpPresentation { version } => version,
+            Self::WpPresentationFeedback => "wp_presentation_feedback",
+            Self::WpPresentation => "wp_presentation",
         }
     }
     /// Returns the highest supported version of this interface.
     pub fn max_version(self) -> u32 {
         match self {
-            Self::WpPresentationFeedback { .. } => 3,
-            Self::WpPresentation { .. } => 3,
+            Self::WpPresentationFeedback => 3,
+            Self::WpPresentation => 3,
         }
     }
-    /// Creates a known interface, rejecting zero or unsupported versions.
-    pub fn from_name(name: &str, version: u32) -> Option<Self> {
+    /// Resolves a known interface by its wire name.
+    pub fn from_name(name: &str) -> Option<Self> {
         let interface = match name {
-            "wp_presentation_feedback" => Self::WpPresentationFeedback { version },
-            "wp_presentation" => Self::WpPresentation { version },
+            "wp_presentation_feedback" => Self::WpPresentationFeedback,
+            "wp_presentation" => Self::WpPresentation,
             _ => return None,
         };
-        (version > 0 && version <= interface.max_version()).then_some(interface)
+        Some(interface)
     }
 }

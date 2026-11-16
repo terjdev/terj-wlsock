@@ -1,4 +1,5 @@
 use super::ObjectInteface as XxTextInputObjectInteface;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
     ObjectInteface,
@@ -45,13 +46,13 @@ impl InterfaceReader for XxTextInputManagerV3DestroyRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::XxTextInput(XxTextInputObjectInteface::XxTextInputManagerV3 { .. })
+            interface.interface_type(),
+            ObjectInteface::XxTextInput(XxTextInputObjectInteface::XxTextInputManagerV3)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -86,8 +87,8 @@ impl CommandWriter for XxTextInputManagerV3DestroyRequest {
             Self::SINCE,
         )?;
         if !matches!(
-            interface,
-            ObjectInteface::XxTextInput(XxTextInputObjectInteface::XxTextInputManagerV3 { .. })
+            interface.interface_type(),
+            ObjectInteface::XxTextInput(XxTextInputObjectInteface::XxTextInputManagerV3)
         ) || self.payload_size() != writer.remaining_quota()
         {
             return Err(FdWriterError::InvalidProtocol);

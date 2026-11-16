@@ -2,6 +2,7 @@ use super::{
     ExtTransientSeatManagerV1CreateRequest, ExtTransientSeatManagerV1DestroyRequest,
     ExtTransientSeatV1DestroyRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::transient_seat::ObjectInteface as TransientSeatObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -36,13 +37,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::TransientSeat(
-                TransientSeatObjectInteface::ExtTransientSeatManagerV1 { .. },
+                TransientSeatObjectInteface::ExtTransientSeatManagerV1,
             ) => match opcode {
                 ExtTransientSeatManagerV1CreateRequest::OPCODE => {
                     Ok(Self::ExtTransientSeatManagerV1Create(
@@ -62,17 +63,19 @@ impl InterfaceReader for CommandRequest {
                 }
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::TransientSeat(TransientSeatObjectInteface::ExtTransientSeatV1 {
-                ..
-            }) => match opcode {
-                ExtTransientSeatV1DestroyRequest::OPCODE => Ok(Self::ExtTransientSeatV1Destroy(
-                    ExtTransientSeatV1DestroyRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            ObjectInteface::TransientSeat(TransientSeatObjectInteface::ExtTransientSeatV1) => {
+                match opcode {
+                    ExtTransientSeatV1DestroyRequest::OPCODE => {
+                        Ok(Self::ExtTransientSeatV1Destroy(
+                            ExtTransientSeatV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
+                }
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

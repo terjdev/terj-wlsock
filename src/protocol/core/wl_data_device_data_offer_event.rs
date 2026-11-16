@@ -1,5 +1,6 @@
 use crate::protocol::ClientState;
 use crate::protocol::InterfaceReader;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::core::ObjectInteface as CoreObjectInteface;
 use crate::protocol::{CommandReader, CommandReaderExt};
 use crate::protocol::{CommandWriter, CommandWriterExt, ObjectInteface};
@@ -64,8 +65,9 @@ impl CommandWriter for WlDataDeviceDataOfferEvent {
         writer.next_u32(self.id).await?;
         {
             let mut state = Self::writer_state(state)?;
-            let new_interface = ObjectInteface::from_name("wl_data_offer", parent.version().min(4))
-                .ok_or(FdWriterError::InvalidProtocol)?;
+            let new_interface =
+                ObjectIntefaceData::from_name("wl_data_offer", parent.version().min(4))
+                    .ok_or(FdWriterError::InvalidProtocol)?;
             state
                 .register_object(self.id, new_interface, true)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;
@@ -92,13 +94,13 @@ impl InterfaceReader for WlDataDeviceDataOfferEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::Core(CoreObjectInteface::WlDataDevice { .. })
+            interface.interface_type(),
+            ObjectInteface::Core(CoreObjectInteface::WlDataDevice)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -110,7 +112,7 @@ impl InterfaceReader for WlDataDeviceDataOfferEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let interface = ObjectInteface::from_name("wl_data_offer", parent.version().min(4))
+            let interface = ObjectIntefaceData::from_name("wl_data_offer", parent.version().min(4))
                 .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, interface, true)

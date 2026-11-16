@@ -3,6 +3,7 @@ use super::{
     ZwpFullscreenShellV1PresentSurfaceForModeRequest, ZwpFullscreenShellV1PresentSurfaceRequest,
     ZwpFullscreenShellV1ReleaseRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -36,13 +37,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::FullscreenShell(
-                FullscreenShellObjectInteface::ZwpFullscreenShellV1 { .. },
+                FullscreenShellObjectInteface::ZwpFullscreenShellV1,
             ) => match opcode {
                 ZwpFullscreenShellV1ReleaseRequest::OPCODE => {
                     Ok(Self::ZwpFullscreenShellV1Release(

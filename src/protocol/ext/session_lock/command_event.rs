@@ -2,6 +2,7 @@ use super::{
     ExtSessionLockSurfaceV1ConfigureEvent, ExtSessionLockV1FinishedEvent,
     ExtSessionLockV1LockedEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::session_lock::ObjectInteface as SessionLockObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -36,12 +37,12 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::SessionLock(SessionLockObjectInteface::ExtSessionLockV1 { .. }) => {
+        match interface.interface_type() {
+            ObjectInteface::SessionLock(SessionLockObjectInteface::ExtSessionLockV1) => {
                 match opcode {
                     ExtSessionLockV1LockedEvent::OPCODE => Ok(Self::ExtSessionLockV1Locked(
                         ExtSessionLockV1LockedEvent::read_with_interface(
@@ -58,19 +59,19 @@ impl InterfaceReader for CommandEvent {
                     _ => Err(FdReaderError::InvalidProtocol),
                 }
             }
-            ObjectInteface::SessionLock(SessionLockObjectInteface::ExtSessionLockSurfaceV1 {
-                ..
-            }) => match opcode {
-                ExtSessionLockSurfaceV1ConfigureEvent::OPCODE => {
-                    Ok(Self::ExtSessionLockSurfaceV1Configure(
-                        ExtSessionLockSurfaceV1ConfigureEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            ObjectInteface::SessionLock(SessionLockObjectInteface::ExtSessionLockSurfaceV1) => {
+                match opcode {
+                    ExtSessionLockSurfaceV1ConfigureEvent::OPCODE => {
+                        Ok(Self::ExtSessionLockSurfaceV1Configure(
+                            ExtSessionLockSurfaceV1ConfigureEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

@@ -3,6 +3,7 @@ use super::{
     ZwlrScreencopyFrameV1DestroyRequest, ZwlrScreencopyManagerV1CaptureOutputRegionRequest,
     ZwlrScreencopyManagerV1CaptureOutputRequest, ZwlrScreencopyManagerV1DestroyRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::screencopy::ObjectInteface as WlrScreencopyObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -43,67 +44,69 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::WlrScreencopy(
-                WlrScreencopyObjectInteface::ZwlrScreencopyManagerV1 { .. },
-            ) => match opcode {
-                ZwlrScreencopyManagerV1CaptureOutputRequest::OPCODE => {
-                    Ok(Self::ZwlrScreencopyManagerV1CaptureOutput(
-                        ZwlrScreencopyManagerV1CaptureOutputRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+        match interface.interface_type() {
+            ObjectInteface::WlrScreencopy(WlrScreencopyObjectInteface::ZwlrScreencopyManagerV1) => {
+                match opcode {
+                    ZwlrScreencopyManagerV1CaptureOutputRequest::OPCODE => {
+                        Ok(Self::ZwlrScreencopyManagerV1CaptureOutput(
+                            ZwlrScreencopyManagerV1CaptureOutputRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrScreencopyManagerV1CaptureOutputRegionRequest::OPCODE => {
+                        Ok(Self::ZwlrScreencopyManagerV1CaptureOutputRegion(
+                            ZwlrScreencopyManagerV1CaptureOutputRegionRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrScreencopyManagerV1DestroyRequest::OPCODE => {
+                        Ok(Self::ZwlrScreencopyManagerV1Destroy(
+                            ZwlrScreencopyManagerV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ZwlrScreencopyManagerV1CaptureOutputRegionRequest::OPCODE => {
-                    Ok(Self::ZwlrScreencopyManagerV1CaptureOutputRegion(
-                        ZwlrScreencopyManagerV1CaptureOutputRegionRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            }
+            ObjectInteface::WlrScreencopy(WlrScreencopyObjectInteface::ZwlrScreencopyFrameV1) => {
+                match opcode {
+                    ZwlrScreencopyFrameV1CopyRequest::OPCODE => {
+                        Ok(Self::ZwlrScreencopyFrameV1Copy(
+                            ZwlrScreencopyFrameV1CopyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrScreencopyFrameV1DestroyRequest::OPCODE => {
+                        Ok(Self::ZwlrScreencopyFrameV1Destroy(
+                            ZwlrScreencopyFrameV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrScreencopyFrameV1CopyWithDamageRequest::OPCODE => {
+                        Ok(Self::ZwlrScreencopyFrameV1CopyWithDamage(
+                            ZwlrScreencopyFrameV1CopyWithDamageRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ZwlrScreencopyManagerV1DestroyRequest::OPCODE => {
-                    Ok(Self::ZwlrScreencopyManagerV1Destroy(
-                        ZwlrScreencopyManagerV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::WlrScreencopy(WlrScreencopyObjectInteface::ZwlrScreencopyFrameV1 {
-                ..
-            }) => match opcode {
-                ZwlrScreencopyFrameV1CopyRequest::OPCODE => Ok(Self::ZwlrScreencopyFrameV1Copy(
-                    ZwlrScreencopyFrameV1CopyRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ZwlrScreencopyFrameV1DestroyRequest::OPCODE => {
-                    Ok(Self::ZwlrScreencopyFrameV1Destroy(
-                        ZwlrScreencopyFrameV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ZwlrScreencopyFrameV1CopyWithDamageRequest::OPCODE => {
-                    Ok(Self::ZwlrScreencopyFrameV1CopyWithDamage(
-                        ZwlrScreencopyFrameV1CopyWithDamageRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

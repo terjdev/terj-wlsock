@@ -18,6 +18,7 @@ use super::{
     ZwpTabletV2BustypeEvent, ZwpTabletV2DoneEvent, ZwpTabletV2IdEvent, ZwpTabletV2NameEvent,
     ZwpTabletV2PathEvent, ZwpTabletV2RemovedEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::tablet::ObjectInteface as TabletObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -152,12 +153,12 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletSeatV2 { .. }) => match opcode {
+        match interface.interface_type() {
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletSeatV2) => match opcode {
                 ZwpTabletSeatV2TabletAddedEvent::OPCODE => Ok(Self::ZwpTabletSeatV2TabletAdded(
                     ZwpTabletSeatV2TabletAddedEvent::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -178,7 +179,7 @@ impl InterfaceReader for CommandEvent {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletToolV2 { .. }) => match opcode {
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletToolV2) => match opcode {
                 ZwpTabletToolV2TypeEvent::OPCODE => Ok(Self::ZwpTabletToolV2Type(
                     ZwpTabletToolV2TypeEvent::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -299,7 +300,7 @@ impl InterfaceReader for CommandEvent {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletV2 { .. }) => match opcode {
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletV2) => match opcode {
                 ZwpTabletV2NameEvent::OPCODE => Ok(Self::ZwpTabletV2Name(
                     ZwpTabletV2NameEvent::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -338,8 +339,7 @@ impl InterfaceReader for CommandEvent {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadRingV2 { .. }) => match opcode
-            {
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadRingV2) => match opcode {
                 ZwpTabletPadRingV2SourceEvent::OPCODE => Ok(Self::ZwpTabletPadRingV2Source(
                     ZwpTabletPadRingV2SourceEvent::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -366,89 +366,81 @@ impl InterfaceReader for CommandEvent {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadStripV2 { .. }) => {
-                match opcode {
-                    ZwpTabletPadStripV2SourceEvent::OPCODE => Ok(Self::ZwpTabletPadStripV2Source(
-                        ZwpTabletPadStripV2SourceEvent::read_with_interface(
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadStripV2) => match opcode {
+                ZwpTabletPadStripV2SourceEvent::OPCODE => Ok(Self::ZwpTabletPadStripV2Source(
+                    ZwpTabletPadStripV2SourceEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTabletPadStripV2PositionEvent::OPCODE => Ok(Self::ZwpTabletPadStripV2Position(
+                    ZwpTabletPadStripV2PositionEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTabletPadStripV2StopEvent::OPCODE => Ok(Self::ZwpTabletPadStripV2Stop(
+                    ZwpTabletPadStripV2StopEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTabletPadStripV2FrameEvent::OPCODE => Ok(Self::ZwpTabletPadStripV2Frame(
+                    ZwpTabletPadStripV2FrameEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadGroupV2) => match opcode {
+                ZwpTabletPadGroupV2ButtonsEvent::OPCODE => Ok(Self::ZwpTabletPadGroupV2Buttons(
+                    ZwpTabletPadGroupV2ButtonsEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTabletPadGroupV2RingEvent::OPCODE => Ok(Self::ZwpTabletPadGroupV2Ring(
+                    ZwpTabletPadGroupV2RingEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTabletPadGroupV2StripEvent::OPCODE => Ok(Self::ZwpTabletPadGroupV2Strip(
+                    ZwpTabletPadGroupV2StripEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTabletPadGroupV2ModesEvent::OPCODE => Ok(Self::ZwpTabletPadGroupV2Modes(
+                    ZwpTabletPadGroupV2ModesEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTabletPadGroupV2DoneEvent::OPCODE => Ok(Self::ZwpTabletPadGroupV2Done(
+                    ZwpTabletPadGroupV2DoneEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTabletPadGroupV2ModeSwitchEvent::OPCODE => {
+                    Ok(Self::ZwpTabletPadGroupV2ModeSwitch(
+                        ZwpTabletPadGroupV2ModeSwitchEvent::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    )),
-                    ZwpTabletPadStripV2PositionEvent::OPCODE => {
-                        Ok(Self::ZwpTabletPadStripV2Position(
-                            ZwpTabletPadStripV2PositionEvent::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTabletPadStripV2StopEvent::OPCODE => Ok(Self::ZwpTabletPadStripV2Stop(
-                        ZwpTabletPadStripV2StopEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZwpTabletPadStripV2FrameEvent::OPCODE => Ok(Self::ZwpTabletPadStripV2Frame(
-                        ZwpTabletPadStripV2FrameEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    _ => Err(FdReaderError::InvalidProtocol),
+                    ))
                 }
-            }
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadGroupV2 { .. }) => {
-                match opcode {
-                    ZwpTabletPadGroupV2ButtonsEvent::OPCODE => {
-                        Ok(Self::ZwpTabletPadGroupV2Buttons(
-                            ZwpTabletPadGroupV2ButtonsEvent::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTabletPadGroupV2RingEvent::OPCODE => Ok(Self::ZwpTabletPadGroupV2Ring(
-                        ZwpTabletPadGroupV2RingEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZwpTabletPadGroupV2StripEvent::OPCODE => Ok(Self::ZwpTabletPadGroupV2Strip(
-                        ZwpTabletPadGroupV2StripEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZwpTabletPadGroupV2ModesEvent::OPCODE => Ok(Self::ZwpTabletPadGroupV2Modes(
-                        ZwpTabletPadGroupV2ModesEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZwpTabletPadGroupV2DoneEvent::OPCODE => Ok(Self::ZwpTabletPadGroupV2Done(
-                        ZwpTabletPadGroupV2DoneEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZwpTabletPadGroupV2ModeSwitchEvent::OPCODE => {
-                        Ok(Self::ZwpTabletPadGroupV2ModeSwitch(
-                            ZwpTabletPadGroupV2ModeSwitchEvent::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTabletPadGroupV2DialEvent::OPCODE => Ok(Self::ZwpTabletPadGroupV2Dial(
-                        ZwpTabletPadGroupV2DialEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    _ => Err(FdReaderError::InvalidProtocol),
-                }
-            }
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadV2 { .. }) => match opcode {
+                ZwpTabletPadGroupV2DialEvent::OPCODE => Ok(Self::ZwpTabletPadGroupV2Dial(
+                    ZwpTabletPadGroupV2DialEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadV2) => match opcode {
                 ZwpTabletPadV2GroupEvent::OPCODE => Ok(Self::ZwpTabletPadV2Group(
                     ZwpTabletPadV2GroupEvent::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -499,8 +491,7 @@ impl InterfaceReader for CommandEvent {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadDialV2 { .. }) => match opcode
-            {
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadDialV2) => match opcode {
                 ZwpTabletPadDialV2DeltaEvent::OPCODE => Ok(Self::ZwpTabletPadDialV2Delta(
                     ZwpTabletPadDialV2DeltaEvent::read_with_interface(
                         object_id, opcode, interface, reader, state,

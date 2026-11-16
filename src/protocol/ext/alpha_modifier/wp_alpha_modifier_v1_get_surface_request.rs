@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::alpha_modifier::ObjectInteface as AlphaModifierObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -55,13 +56,13 @@ impl InterfaceReader for WpAlphaModifierV1GetSurfaceRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::AlphaModifier(AlphaModifierObjectInteface::WpAlphaModifierV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::AlphaModifier(AlphaModifierObjectInteface::WpAlphaModifierV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -73,7 +74,7 @@ impl InterfaceReader for WpAlphaModifierV1GetSurfaceRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::from_name(
+            let new_interface = ObjectIntefaceData::from_name(
                 "wp_alpha_modifier_surface_v1",
                 interface.version().min(1),
             )
@@ -114,7 +115,7 @@ impl CommandWriter for WpAlphaModifierV1GetSurfaceRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::from_name(
+            let new_interface = ObjectIntefaceData::from_name(
                 "wp_alpha_modifier_surface_v1",
                 interface.version().min(1),
             )

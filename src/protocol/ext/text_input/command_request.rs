@@ -13,6 +13,7 @@ use super::{
     ZwpTextInputV3SetCursorRectangleRequest, ZwpTextInputV3SetSurroundingTextRequest,
     ZwpTextInputV3SetTextChangeCauseRequest, ZwpTextInputV3ShowInputPanelRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -90,90 +91,97 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::TextInput(TextInputObjectInteface::ZwpTextInputV1 { .. }) => {
+        match interface.interface_type() {
+            ObjectInteface::TextInput(TextInputObjectInteface::ZwpTextInputV1) => match opcode {
+                ZwpTextInputV1ActivateRequest::OPCODE => Ok(Self::ZwpTextInputV1Activate(
+                    ZwpTextInputV1ActivateRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTextInputV1DeactivateRequest::OPCODE => Ok(Self::ZwpTextInputV1Deactivate(
+                    ZwpTextInputV1DeactivateRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTextInputV1ShowInputPanelRequest::OPCODE => {
+                    Ok(Self::ZwpTextInputV1ShowInputPanel(
+                        ZwpTextInputV1ShowInputPanelRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                ZwpTextInputV1HideInputPanelRequest::OPCODE => {
+                    Ok(Self::ZwpTextInputV1HideInputPanel(
+                        ZwpTextInputV1HideInputPanelRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                ZwpTextInputV1ResetRequest::OPCODE => Ok(Self::ZwpTextInputV1Reset(
+                    ZwpTextInputV1ResetRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTextInputV1SetSurroundingTextRequest::OPCODE => {
+                    Ok(Self::ZwpTextInputV1SetSurroundingText(
+                        ZwpTextInputV1SetSurroundingTextRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                ZwpTextInputV1SetContentTypeRequest::OPCODE => {
+                    Ok(Self::ZwpTextInputV1SetContentType(
+                        ZwpTextInputV1SetContentTypeRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                ZwpTextInputV1SetCursorRectangleRequest::OPCODE => {
+                    Ok(Self::ZwpTextInputV1SetCursorRectangle(
+                        ZwpTextInputV1SetCursorRectangleRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                ZwpTextInputV1SetPreferredLanguageRequest::OPCODE => {
+                    Ok(Self::ZwpTextInputV1SetPreferredLanguage(
+                        ZwpTextInputV1SetPreferredLanguageRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                ZwpTextInputV1CommitStateRequest::OPCODE => Ok(Self::ZwpTextInputV1CommitState(
+                    ZwpTextInputV1CommitStateRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTextInputV1InvokeActionRequest::OPCODE => Ok(Self::ZwpTextInputV1InvokeAction(
+                    ZwpTextInputV1InvokeActionRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::TextInput(TextInputObjectInteface::ZwpTextInputManagerV1) => {
                 match opcode {
-                    ZwpTextInputV1ActivateRequest::OPCODE => Ok(Self::ZwpTextInputV1Activate(
-                        ZwpTextInputV1ActivateRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZwpTextInputV1DeactivateRequest::OPCODE => Ok(Self::ZwpTextInputV1Deactivate(
-                        ZwpTextInputV1DeactivateRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZwpTextInputV1ShowInputPanelRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV1ShowInputPanel(
-                            ZwpTextInputV1ShowInputPanelRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTextInputV1HideInputPanelRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV1HideInputPanel(
-                            ZwpTextInputV1HideInputPanelRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTextInputV1ResetRequest::OPCODE => Ok(Self::ZwpTextInputV1Reset(
-                        ZwpTextInputV1ResetRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZwpTextInputV1SetSurroundingTextRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV1SetSurroundingText(
-                            ZwpTextInputV1SetSurroundingTextRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTextInputV1SetContentTypeRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV1SetContentType(
-                            ZwpTextInputV1SetContentTypeRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTextInputV1SetCursorRectangleRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV1SetCursorRectangle(
-                            ZwpTextInputV1SetCursorRectangleRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTextInputV1SetPreferredLanguageRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV1SetPreferredLanguage(
-                            ZwpTextInputV1SetPreferredLanguageRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTextInputV1CommitStateRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV1CommitState(
-                            ZwpTextInputV1CommitStateRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTextInputV1InvokeActionRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV1InvokeAction(
-                            ZwpTextInputV1InvokeActionRequest::read_with_interface(
+                    ZwpTextInputManagerV1CreateTextInputRequest::OPCODE => {
+                        Ok(Self::ZwpTextInputManagerV1CreateTextInput(
+                            ZwpTextInputManagerV1CreateTextInputRequest::read_with_interface(
                                 object_id, opcode, interface, reader, state,
                             )
                             .await?,
@@ -182,12 +190,82 @@ impl InterfaceReader for CommandRequest {
                     _ => Err(FdReaderError::InvalidProtocol),
                 }
             }
-            ObjectInteface::TextInput(TextInputObjectInteface::ZwpTextInputManagerV1 {
-                ..
-            }) => match opcode {
-                ZwpTextInputManagerV1CreateTextInputRequest::OPCODE => {
-                    Ok(Self::ZwpTextInputManagerV1CreateTextInput(
-                        ZwpTextInputManagerV1CreateTextInputRequest::read_with_interface(
+            ObjectInteface::TextInput(TextInputObjectInteface::ZwpTextInputV3) => match opcode {
+                ZwpTextInputV3DestroyRequest::OPCODE => Ok(Self::ZwpTextInputV3Destroy(
+                    ZwpTextInputV3DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTextInputV3EnableRequest::OPCODE => Ok(Self::ZwpTextInputV3Enable(
+                    ZwpTextInputV3EnableRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTextInputV3DisableRequest::OPCODE => Ok(Self::ZwpTextInputV3Disable(
+                    ZwpTextInputV3DisableRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTextInputV3SetSurroundingTextRequest::OPCODE => {
+                    Ok(Self::ZwpTextInputV3SetSurroundingText(
+                        ZwpTextInputV3SetSurroundingTextRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                ZwpTextInputV3SetTextChangeCauseRequest::OPCODE => {
+                    Ok(Self::ZwpTextInputV3SetTextChangeCause(
+                        ZwpTextInputV3SetTextChangeCauseRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                ZwpTextInputV3SetContentTypeRequest::OPCODE => {
+                    Ok(Self::ZwpTextInputV3SetContentType(
+                        ZwpTextInputV3SetContentTypeRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                ZwpTextInputV3SetCursorRectangleRequest::OPCODE => {
+                    Ok(Self::ZwpTextInputV3SetCursorRectangle(
+                        ZwpTextInputV3SetCursorRectangleRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                ZwpTextInputV3CommitRequest::OPCODE => Ok(Self::ZwpTextInputV3Commit(
+                    ZwpTextInputV3CommitRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpTextInputV3SetAvailableActionsRequest::OPCODE => {
+                    Ok(Self::ZwpTextInputV3SetAvailableActions(
+                        ZwpTextInputV3SetAvailableActionsRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                ZwpTextInputV3ShowInputPanelRequest::OPCODE => {
+                    Ok(Self::ZwpTextInputV3ShowInputPanel(
+                        ZwpTextInputV3ShowInputPanelRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                ZwpTextInputV3HideInputPanelRequest::OPCODE => {
+                    Ok(Self::ZwpTextInputV3HideInputPanel(
+                        ZwpTextInputV3HideInputPanelRequest::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
@@ -195,83 +273,19 @@ impl InterfaceReader for CommandRequest {
                 }
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::TextInput(TextInputObjectInteface::ZwpTextInputV3 { .. }) => {
+            ObjectInteface::TextInput(TextInputObjectInteface::ZwpTextInputManagerV3) => {
                 match opcode {
-                    ZwpTextInputV3DestroyRequest::OPCODE => Ok(Self::ZwpTextInputV3Destroy(
-                        ZwpTextInputV3DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZwpTextInputV3EnableRequest::OPCODE => Ok(Self::ZwpTextInputV3Enable(
-                        ZwpTextInputV3EnableRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZwpTextInputV3DisableRequest::OPCODE => Ok(Self::ZwpTextInputV3Disable(
-                        ZwpTextInputV3DisableRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZwpTextInputV3SetSurroundingTextRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV3SetSurroundingText(
-                            ZwpTextInputV3SetSurroundingTextRequest::read_with_interface(
+                    ZwpTextInputManagerV3DestroyRequest::OPCODE => {
+                        Ok(Self::ZwpTextInputManagerV3Destroy(
+                            ZwpTextInputManagerV3DestroyRequest::read_with_interface(
                                 object_id, opcode, interface, reader, state,
                             )
                             .await?,
                         ))
                     }
-                    ZwpTextInputV3SetTextChangeCauseRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV3SetTextChangeCause(
-                            ZwpTextInputV3SetTextChangeCauseRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTextInputV3SetContentTypeRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV3SetContentType(
-                            ZwpTextInputV3SetContentTypeRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTextInputV3SetCursorRectangleRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV3SetCursorRectangle(
-                            ZwpTextInputV3SetCursorRectangleRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTextInputV3CommitRequest::OPCODE => Ok(Self::ZwpTextInputV3Commit(
-                        ZwpTextInputV3CommitRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZwpTextInputV3SetAvailableActionsRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV3SetAvailableActions(
-                            ZwpTextInputV3SetAvailableActionsRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTextInputV3ShowInputPanelRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV3ShowInputPanel(
-                            ZwpTextInputV3ShowInputPanelRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTextInputV3HideInputPanelRequest::OPCODE => {
-                        Ok(Self::ZwpTextInputV3HideInputPanel(
-                            ZwpTextInputV3HideInputPanelRequest::read_with_interface(
+                    ZwpTextInputManagerV3GetTextInputRequest::OPCODE => {
+                        Ok(Self::ZwpTextInputManagerV3GetTextInput(
+                            ZwpTextInputManagerV3GetTextInputRequest::read_with_interface(
                                 object_id, opcode, interface, reader, state,
                             )
                             .await?,
@@ -280,27 +294,6 @@ impl InterfaceReader for CommandRequest {
                     _ => Err(FdReaderError::InvalidProtocol),
                 }
             }
-            ObjectInteface::TextInput(TextInputObjectInteface::ZwpTextInputManagerV3 {
-                ..
-            }) => match opcode {
-                ZwpTextInputManagerV3DestroyRequest::OPCODE => {
-                    Ok(Self::ZwpTextInputManagerV3Destroy(
-                        ZwpTextInputManagerV3DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                ZwpTextInputManagerV3GetTextInputRequest::OPCODE => {
-                    Ok(Self::ZwpTextInputManagerV3GetTextInput(
-                        ZwpTextInputManagerV3GetTextInputRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

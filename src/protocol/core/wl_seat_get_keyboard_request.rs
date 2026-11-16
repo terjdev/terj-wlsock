@@ -1,5 +1,6 @@
 use crate::protocol::ClientState;
 use crate::protocol::InterfaceReader;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::core::ObjectInteface as CoreObjectInteface;
 use crate::protocol::{CommandReader, CommandReaderExt, ObjectInteface};
 use crate::protocol::{CommandWriter, CommandWriterExt};
@@ -62,13 +63,13 @@ impl InterfaceReader for WlSeatGetKeyboardRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::Core(CoreObjectInteface::WlSeat { .. })
+            interface.interface_type(),
+            ObjectInteface::Core(CoreObjectInteface::WlSeat)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -82,7 +83,7 @@ impl InterfaceReader for WlSeatGetKeyboardRequest {
         {
             let mut state = Self::reader_state(state)?;
             let new_interface =
-                ObjectInteface::from_name("wl_keyboard", receiver_interface.version().min(11))
+                ObjectIntefaceData::from_name("wl_keyboard", receiver_interface.version().min(11))
                     .ok_or(FdReaderError::InvalidProtocol)?;
             state
                 .register_object(id, new_interface, false)
@@ -115,7 +116,7 @@ impl CommandWriter for WlSeatGetKeyboardRequest {
         {
             let mut state = Self::writer_state(state)?;
             let new_interface =
-                ObjectInteface::from_name("wl_keyboard", receiver_interface.version().min(11))
+                ObjectIntefaceData::from_name("wl_keyboard", receiver_interface.version().min(11))
                     .ok_or(FdWriterError::InvalidProtocol)?;
             state
                 .register_object(self.id, new_interface, false)

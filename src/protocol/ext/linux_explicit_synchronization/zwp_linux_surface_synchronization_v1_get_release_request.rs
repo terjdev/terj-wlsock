@@ -1,4 +1,5 @@
 use super::ObjectInteface as LinuxExplicitSynchronizationObjectInteface;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
     ObjectInteface,
@@ -65,14 +66,14 @@ impl InterfaceReader for ZwpLinuxSurfaceSynchronizationV1GetReleaseRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::LinuxExplicitSynchronization(
-                LinuxExplicitSynchronizationObjectInteface::ZwpLinuxSurfaceSynchronizationV1 { .. }
+                LinuxExplicitSynchronizationObjectInteface::ZwpLinuxSurfaceSynchronizationV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
@@ -84,11 +85,13 @@ impl InterfaceReader for ZwpLinuxSurfaceSynchronizationV1GetReleaseRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::LinuxExplicitSynchronization(
-                LinuxExplicitSynchronizationObjectInteface::ZwpLinuxBufferReleaseV1 {
-                    version: interface.version().min(1),
-                },
-            );
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::LinuxExplicitSynchronization(
+                    LinuxExplicitSynchronizationObjectInteface::ZwpLinuxBufferReleaseV1,
+                ),
+                interface.version().min(1),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(release, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -118,20 +121,22 @@ impl CommandWriter for ZwpLinuxSurfaceSynchronizationV1GetReleaseRequest {
             Self::SINCE,
         )?;
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::LinuxExplicitSynchronization(
-                LinuxExplicitSynchronizationObjectInteface::ZwpLinuxSurfaceSynchronizationV1 { .. }
+                LinuxExplicitSynchronizationObjectInteface::ZwpLinuxSurfaceSynchronizationV1
             )
         ) || self.payload_size() != writer.remaining_quota()
         {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::LinuxExplicitSynchronization(
-                LinuxExplicitSynchronizationObjectInteface::ZwpLinuxBufferReleaseV1 {
-                    version: interface.version().min(1),
-                },
-            );
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::LinuxExplicitSynchronization(
+                    LinuxExplicitSynchronizationObjectInteface::ZwpLinuxBufferReleaseV1,
+                ),
+                interface.version().min(1),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.release, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

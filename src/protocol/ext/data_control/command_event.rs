@@ -4,6 +4,7 @@ use super::{
     ExtDataControlOfferV1OfferEvent, ExtDataControlSourceV1CancelledEvent,
     ExtDataControlSourceV1SendEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::data_control::ObjectInteface as DataControlObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -46,78 +47,82 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlDeviceV1 {
-                ..
-            }) => match opcode {
-                ExtDataControlDeviceV1DataOfferEvent::OPCODE => {
-                    Ok(Self::ExtDataControlDeviceV1DataOffer(
-                        ExtDataControlDeviceV1DataOfferEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+        match interface.interface_type() {
+            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlDeviceV1) => {
+                match opcode {
+                    ExtDataControlDeviceV1DataOfferEvent::OPCODE => {
+                        Ok(Self::ExtDataControlDeviceV1DataOffer(
+                            ExtDataControlDeviceV1DataOfferEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtDataControlDeviceV1SelectionEvent::OPCODE => {
+                        Ok(Self::ExtDataControlDeviceV1Selection(
+                            ExtDataControlDeviceV1SelectionEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtDataControlDeviceV1FinishedEvent::OPCODE => {
+                        Ok(Self::ExtDataControlDeviceV1Finished(
+                            ExtDataControlDeviceV1FinishedEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtDataControlDeviceV1PrimarySelectionEvent::OPCODE => {
+                        Ok(Self::ExtDataControlDeviceV1PrimarySelection(
+                            ExtDataControlDeviceV1PrimarySelectionEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ExtDataControlDeviceV1SelectionEvent::OPCODE => {
-                    Ok(Self::ExtDataControlDeviceV1Selection(
-                        ExtDataControlDeviceV1SelectionEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            }
+            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlSourceV1) => {
+                match opcode {
+                    ExtDataControlSourceV1SendEvent::OPCODE => {
+                        Ok(Self::ExtDataControlSourceV1Send(
+                            ExtDataControlSourceV1SendEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtDataControlSourceV1CancelledEvent::OPCODE => {
+                        Ok(Self::ExtDataControlSourceV1Cancelled(
+                            ExtDataControlSourceV1CancelledEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ExtDataControlDeviceV1FinishedEvent::OPCODE => {
-                    Ok(Self::ExtDataControlDeviceV1Finished(
-                        ExtDataControlDeviceV1FinishedEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            }
+            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlOfferV1) => {
+                match opcode {
+                    ExtDataControlOfferV1OfferEvent::OPCODE => {
+                        Ok(Self::ExtDataControlOfferV1Offer(
+                            ExtDataControlOfferV1OfferEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ExtDataControlDeviceV1PrimarySelectionEvent::OPCODE => {
-                    Ok(Self::ExtDataControlDeviceV1PrimarySelection(
-                        ExtDataControlDeviceV1PrimarySelectionEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlSourceV1 {
-                ..
-            }) => match opcode {
-                ExtDataControlSourceV1SendEvent::OPCODE => Ok(Self::ExtDataControlSourceV1Send(
-                    ExtDataControlSourceV1SendEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ExtDataControlSourceV1CancelledEvent::OPCODE => {
-                    Ok(Self::ExtDataControlSourceV1Cancelled(
-                        ExtDataControlSourceV1CancelledEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlOfferV1 {
-                ..
-            }) => match opcode {
-                ExtDataControlOfferV1OfferEvent::OPCODE => Ok(Self::ExtDataControlOfferV1Offer(
-                    ExtDataControlOfferV1OfferEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

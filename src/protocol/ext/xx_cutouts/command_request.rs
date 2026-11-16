@@ -3,6 +3,7 @@ use super::{
     XxCutoutsManagerV1DestroyRequest, XxCutoutsManagerV1GetCutoutsRequest,
     XxCutoutsV1DestroyRequest, XxCutoutsV1SetUnhandledRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -38,12 +39,12 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::XxCutouts(XxCutoutsObjectInteface::XxCutoutsManagerV1 { .. }) => {
+        match interface.interface_type() {
+            ObjectInteface::XxCutouts(XxCutoutsObjectInteface::XxCutoutsManagerV1) => {
                 match opcode {
                     XxCutoutsManagerV1DestroyRequest::OPCODE => {
                         Ok(Self::XxCutoutsManagerV1Destroy(
@@ -64,23 +65,21 @@ impl InterfaceReader for CommandRequest {
                     _ => Err(FdReaderError::InvalidProtocol),
                 }
             }
-            ObjectInteface::XxCutouts(XxCutoutsObjectInteface::XxCutoutsV1 { .. }) => {
-                match opcode {
-                    XxCutoutsV1DestroyRequest::OPCODE => Ok(Self::XxCutoutsV1Destroy(
-                        XxCutoutsV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XxCutoutsV1SetUnhandledRequest::OPCODE => Ok(Self::XxCutoutsV1SetUnhandled(
-                        XxCutoutsV1SetUnhandledRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    _ => Err(FdReaderError::InvalidProtocol),
-                }
-            }
+            ObjectInteface::XxCutouts(XxCutoutsObjectInteface::XxCutoutsV1) => match opcode {
+                XxCutoutsV1DestroyRequest::OPCODE => Ok(Self::XxCutoutsV1Destroy(
+                    XxCutoutsV1DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxCutoutsV1SetUnhandledRequest::OPCODE => Ok(Self::XxCutoutsV1SetUnhandled(
+                    XxCutoutsV1SetUnhandledRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

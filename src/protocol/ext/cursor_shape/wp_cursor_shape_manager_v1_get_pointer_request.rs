@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::cursor_shape::ObjectInteface as CursorShapeObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -56,13 +57,13 @@ impl InterfaceReader for WpCursorShapeManagerV1GetPointerRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::CursorShape(CursorShapeObjectInteface::WpCursorShapeManagerV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::CursorShape(CursorShapeObjectInteface::WpCursorShapeManagerV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -74,9 +75,11 @@ impl InterfaceReader for WpCursorShapeManagerV1GetPointerRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectInteface::from_name("wp_cursor_shape_device_v1", interface.version().min(2))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let new_interface = ObjectIntefaceData::from_name(
+                "wp_cursor_shape_device_v1",
+                interface.version().min(2),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(cursor_shape_device, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -113,9 +116,11 @@ impl CommandWriter for WpCursorShapeManagerV1GetPointerRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectInteface::from_name("wp_cursor_shape_device_v1", interface.version().min(2))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let new_interface = ObjectIntefaceData::from_name(
+                "wp_cursor_shape_device_v1",
+                interface.version().min(2),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.cursor_shape_device, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

@@ -7,6 +7,7 @@ use super::{
     XxInputMethodV1TextChangeCauseEvent, XxInputMethodV1UnavailableEvent,
     XxInputPopupSurfaceV2RepositionedEvent, XxInputPopupSurfaceV2StartConfigureEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -58,107 +59,111 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::XxInputMethod(XxInputMethodObjectInteface::XxInputMethodV1 {
-                ..
-            }) => match opcode {
-                XxInputMethodV1ActivateEvent::OPCODE => Ok(Self::XxInputMethodV1Activate(
-                    XxInputMethodV1ActivateEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                XxInputMethodV1DeactivateEvent::OPCODE => Ok(Self::XxInputMethodV1Deactivate(
-                    XxInputMethodV1DeactivateEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                XxInputMethodV1SurroundingTextEvent::OPCODE => {
-                    Ok(Self::XxInputMethodV1SurroundingText(
-                        XxInputMethodV1SurroundingTextEvent::read_with_interface(
+        match interface.interface_type() {
+            ObjectInteface::XxInputMethod(XxInputMethodObjectInteface::XxInputMethodV1) => {
+                match opcode {
+                    XxInputMethodV1ActivateEvent::OPCODE => Ok(Self::XxInputMethodV1Activate(
+                        XxInputMethodV1ActivateEvent::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    ))
-                }
-                XxInputMethodV1TextChangeCauseEvent::OPCODE => {
-                    Ok(Self::XxInputMethodV1TextChangeCause(
-                        XxInputMethodV1TextChangeCauseEvent::read_with_interface(
+                    )),
+                    XxInputMethodV1DeactivateEvent::OPCODE => Ok(Self::XxInputMethodV1Deactivate(
+                        XxInputMethodV1DeactivateEvent::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    ))
-                }
-                XxInputMethodV1ContentTypeEvent::OPCODE => Ok(Self::XxInputMethodV1ContentType(
-                    XxInputMethodV1ContentTypeEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                XxInputMethodV1SetAvailableActionsEvent::OPCODE => {
-                    Ok(Self::XxInputMethodV1SetAvailableActions(
-                        XxInputMethodV1SetAvailableActionsEvent::read_with_interface(
+                    )),
+                    XxInputMethodV1SurroundingTextEvent::OPCODE => {
+                        Ok(Self::XxInputMethodV1SurroundingText(
+                            XxInputMethodV1SurroundingTextEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    XxInputMethodV1TextChangeCauseEvent::OPCODE => {
+                        Ok(Self::XxInputMethodV1TextChangeCause(
+                            XxInputMethodV1TextChangeCauseEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    XxInputMethodV1ContentTypeEvent::OPCODE => {
+                        Ok(Self::XxInputMethodV1ContentType(
+                            XxInputMethodV1ContentTypeEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    XxInputMethodV1SetAvailableActionsEvent::OPCODE => {
+                        Ok(Self::XxInputMethodV1SetAvailableActions(
+                            XxInputMethodV1SetAvailableActionsEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    XxInputMethodV1AnnounceSupportedFeaturesEvent::OPCODE => {
+                        Ok(Self::XxInputMethodV1AnnounceSupportedFeatures(
+                            XxInputMethodV1AnnounceSupportedFeaturesEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    XxInputMethodV1AnnounceProtocolCompatEvent::OPCODE => {
+                        Ok(Self::XxInputMethodV1AnnounceProtocolCompat(
+                            XxInputMethodV1AnnounceProtocolCompatEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    XxInputMethodV1DoneEvent::OPCODE => Ok(Self::XxInputMethodV1Done(
+                        XxInputMethodV1DoneEvent::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    ))
+                    )),
+                    XxInputMethodV1UnavailableEvent::OPCODE => {
+                        Ok(Self::XxInputMethodV1Unavailable(
+                            XxInputMethodV1UnavailableEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                XxInputMethodV1AnnounceSupportedFeaturesEvent::OPCODE => {
-                    Ok(Self::XxInputMethodV1AnnounceSupportedFeatures(
-                        XxInputMethodV1AnnounceSupportedFeaturesEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            }
+            ObjectInteface::XxInputMethod(XxInputMethodObjectInteface::XxInputPopupSurfaceV2) => {
+                match opcode {
+                    XxInputPopupSurfaceV2StartConfigureEvent::OPCODE => {
+                        Ok(Self::XxInputPopupSurfaceV2StartConfigure(
+                            XxInputPopupSurfaceV2StartConfigureEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    XxInputPopupSurfaceV2RepositionedEvent::OPCODE => {
+                        Ok(Self::XxInputPopupSurfaceV2Repositioned(
+                            XxInputPopupSurfaceV2RepositionedEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                XxInputMethodV1AnnounceProtocolCompatEvent::OPCODE => {
-                    Ok(Self::XxInputMethodV1AnnounceProtocolCompat(
-                        XxInputMethodV1AnnounceProtocolCompatEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                XxInputMethodV1DoneEvent::OPCODE => Ok(Self::XxInputMethodV1Done(
-                    XxInputMethodV1DoneEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                XxInputMethodV1UnavailableEvent::OPCODE => Ok(Self::XxInputMethodV1Unavailable(
-                    XxInputMethodV1UnavailableEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::XxInputMethod(XxInputMethodObjectInteface::XxInputPopupSurfaceV2 {
-                ..
-            }) => match opcode {
-                XxInputPopupSurfaceV2StartConfigureEvent::OPCODE => {
-                    Ok(Self::XxInputPopupSurfaceV2StartConfigure(
-                        XxInputPopupSurfaceV2StartConfigureEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                XxInputPopupSurfaceV2RepositionedEvent::OPCODE => {
-                    Ok(Self::XxInputPopupSurfaceV2Repositioned(
-                        XxInputPopupSurfaceV2RepositionedEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

@@ -1,5 +1,6 @@
 use super::ObjectInteface as WlrGammaControlObjectInteface;
 use super::{ZwlrGammaControlV1FailedEvent, ZwlrGammaControlV1GammaSizeEvent};
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -31,28 +32,30 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::WlrGammaControl(
-                WlrGammaControlObjectInteface::ZwlrGammaControlV1 { .. },
-            ) => match opcode {
-                ZwlrGammaControlV1GammaSizeEvent::OPCODE => Ok(Self::ZwlrGammaControlV1GammaSize(
-                    ZwlrGammaControlV1GammaSizeEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ZwlrGammaControlV1FailedEvent::OPCODE => Ok(Self::ZwlrGammaControlV1Failed(
-                    ZwlrGammaControlV1FailedEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+        match interface.interface_type() {
+            ObjectInteface::WlrGammaControl(WlrGammaControlObjectInteface::ZwlrGammaControlV1) => {
+                match opcode {
+                    ZwlrGammaControlV1GammaSizeEvent::OPCODE => {
+                        Ok(Self::ZwlrGammaControlV1GammaSize(
+                            ZwlrGammaControlV1GammaSizeEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrGammaControlV1FailedEvent::OPCODE => Ok(Self::ZwlrGammaControlV1Failed(
+                        ZwlrGammaControlV1FailedEvent::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    _ => Err(FdReaderError::InvalidProtocol),
+                }
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

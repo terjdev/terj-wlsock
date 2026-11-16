@@ -4,6 +4,7 @@ use super::{
     XxTextInputV3DoneEvent, XxTextInputV3EnterEvent, XxTextInputV3LeaveEvent,
     XxTextInputV3MoveCursorEvent, XxTextInputV3PerformActionEvent, XxTextInputV3PreeditStringEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -47,70 +48,64 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::XxTextInput(XxTextInputObjectInteface::XxTextInputV3 { .. }) => {
-                match opcode {
-                    XxTextInputV3EnterEvent::OPCODE => Ok(Self::XxTextInputV3Enter(
-                        XxTextInputV3EnterEvent::read_with_interface(
+        match interface.interface_type() {
+            ObjectInteface::XxTextInput(XxTextInputObjectInteface::XxTextInputV3) => match opcode {
+                XxTextInputV3EnterEvent::OPCODE => Ok(Self::XxTextInputV3Enter(
+                    XxTextInputV3EnterEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxTextInputV3LeaveEvent::OPCODE => Ok(Self::XxTextInputV3Leave(
+                    XxTextInputV3LeaveEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxTextInputV3PreeditStringEvent::OPCODE => Ok(Self::XxTextInputV3PreeditString(
+                    XxTextInputV3PreeditStringEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxTextInputV3CommitStringEvent::OPCODE => Ok(Self::XxTextInputV3CommitString(
+                    XxTextInputV3CommitStringEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxTextInputV3DeleteSurroundingTextEvent::OPCODE => {
+                    Ok(Self::XxTextInputV3DeleteSurroundingText(
+                        XxTextInputV3DeleteSurroundingTextEvent::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    )),
-                    XxTextInputV3LeaveEvent::OPCODE => Ok(Self::XxTextInputV3Leave(
-                        XxTextInputV3LeaveEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XxTextInputV3PreeditStringEvent::OPCODE => {
-                        Ok(Self::XxTextInputV3PreeditString(
-                            XxTextInputV3PreeditStringEvent::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    XxTextInputV3CommitStringEvent::OPCODE => Ok(Self::XxTextInputV3CommitString(
-                        XxTextInputV3CommitStringEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XxTextInputV3DeleteSurroundingTextEvent::OPCODE => {
-                        Ok(Self::XxTextInputV3DeleteSurroundingText(
-                            XxTextInputV3DeleteSurroundingTextEvent::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    XxTextInputV3MoveCursorEvent::OPCODE => Ok(Self::XxTextInputV3MoveCursor(
-                        XxTextInputV3MoveCursorEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XxTextInputV3DoneEvent::OPCODE => Ok(Self::XxTextInputV3Done(
-                        XxTextInputV3DoneEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XxTextInputV3PerformActionEvent::OPCODE => {
-                        Ok(Self::XxTextInputV3PerformAction(
-                            XxTextInputV3PerformActionEvent::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
+                    ))
                 }
-            }
+                XxTextInputV3MoveCursorEvent::OPCODE => Ok(Self::XxTextInputV3MoveCursor(
+                    XxTextInputV3MoveCursorEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxTextInputV3DoneEvent::OPCODE => Ok(Self::XxTextInputV3Done(
+                    XxTextInputV3DoneEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxTextInputV3PerformActionEvent::OPCODE => Ok(Self::XxTextInputV3PerformAction(
+                    XxTextInputV3PerformActionEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

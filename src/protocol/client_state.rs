@@ -1,7 +1,6 @@
 //! Stores the interface metadata needed to encode and decode one connection's messages.
 
-use crate::protocol::ObjectInteface;
-use crate::protocol::core::ObjectInteface as CoreObjectInteface;
+use crate::protocol::ObjectIntefaceData;
 use std::collections::{HashMap, hash_map::Entry};
 use thiserror::Error;
 
@@ -54,23 +53,20 @@ pub enum RegisterObjectError {
 /// ```
 #[derive(Debug)]
 pub struct ClientState {
-    data: HashMap<u32, ObjectInteface>,
+    data: HashMap<u32, ObjectIntefaceData>,
 }
 
 impl Default for ClientState {
     fn default() -> Self {
         let mut data = HashMap::with_capacity(1);
-        data.insert(
-            1,
-            ObjectInteface::Core(CoreObjectInteface::WlDisplay { version: 1 }),
-        );
+        data.insert(1, ObjectIntefaceData::DISPLAY);
         Self { data }
     }
 }
 
 impl ClientState {
     /// Returns receiver metadata without judging whether its resource is alive.
-    pub(crate) fn object_interface(&self, id: u32) -> Option<ObjectInteface> {
+    pub(crate) fn object_interface(&self, id: u32) -> Option<ObjectIntefaceData> {
         self.data.get(&id).copied()
     }
 
@@ -84,7 +80,7 @@ impl ClientState {
     pub(crate) fn register_object(
         &mut self,
         id: u32,
-        ifc: ObjectInteface,
+        ifc: ObjectIntefaceData,
         server: bool,
     ) -> Result<(), RegisterObjectError> {
         if id <= 1

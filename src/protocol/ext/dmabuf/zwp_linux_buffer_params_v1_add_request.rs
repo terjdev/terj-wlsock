@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::dmabuf::ObjectInteface as DmabufObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -82,13 +83,13 @@ impl InterfaceReader for ZwpLinuxBufferParamsV1AddRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         _state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::Dmabuf(DmabufObjectInteface::ZwpLinuxBufferParamsV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::Dmabuf(DmabufObjectInteface::ZwpLinuxBufferParamsV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {

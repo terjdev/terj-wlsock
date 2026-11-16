@@ -2,6 +2,7 @@ use super::{
     WpContentTypeManagerV1DestroyRequest, WpContentTypeManagerV1GetSurfaceContentTypeRequest,
     WpContentTypeV1DestroyRequest, WpContentTypeV1SetContentTypeRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::content_type::ObjectInteface as ContentTypeObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -38,14 +39,12 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::ContentType(ContentTypeObjectInteface::WpContentTypeManagerV1 {
-                ..
-            }) => match opcode {
+        match interface.interface_type() {
+            ObjectInteface::ContentType(ContentTypeObjectInteface::WpContentTypeManagerV1) => match opcode {
                 WpContentTypeManagerV1DestroyRequest::OPCODE => {
                     Ok(Self::WpContentTypeManagerV1Destroy(
                         WpContentTypeManagerV1DestroyRequest::read_with_interface(
@@ -64,25 +63,24 @@ impl InterfaceReader for CommandRequest {
                 }
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::ContentType(ContentTypeObjectInteface::WpContentTypeV1 { .. }) => {
-                match opcode {
-                    WpContentTypeV1DestroyRequest::OPCODE => Ok(Self::WpContentTypeV1Destroy(
-                        WpContentTypeV1DestroyRequest::read_with_interface(
+            ObjectInteface::ContentType(ContentTypeObjectInteface::WpContentTypeV1) => match opcode
+            {
+                WpContentTypeV1DestroyRequest::OPCODE => Ok(Self::WpContentTypeV1Destroy(
+                    WpContentTypeV1DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                WpContentTypeV1SetContentTypeRequest::OPCODE => {
+                    Ok(Self::WpContentTypeV1SetContentType(
+                        WpContentTypeV1SetContentTypeRequest::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    )),
-                    WpContentTypeV1SetContentTypeRequest::OPCODE => {
-                        Ok(Self::WpContentTypeV1SetContentType(
-                            WpContentTypeV1SetContentTypeRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
+                    ))
                 }
-            }
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

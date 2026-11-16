@@ -1,4 +1,5 @@
 use super::ObjectInteface as XxHotkeyObjectInteface;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
     ObjectInteface,
@@ -46,13 +47,13 @@ impl InterfaceReader for XxHotkeyV1DestroyRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::XxHotkey(XxHotkeyObjectInteface::XxHotkeyV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::XxHotkey(XxHotkeyObjectInteface::XxHotkeyV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -83,8 +84,8 @@ impl CommandWriter for XxHotkeyV1DestroyRequest {
         let interface =
             Self::writer_request_interface(state, self.object_id, "xx_hotkey_v1", Self::SINCE)?;
         if !matches!(
-            interface,
-            ObjectInteface::XxHotkey(XxHotkeyObjectInteface::XxHotkeyV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::XxHotkey(XxHotkeyObjectInteface::XxHotkeyV1)
         ) || self.payload_size() != writer.remaining_quota()
         {
             return Err(FdWriterError::InvalidProtocol);

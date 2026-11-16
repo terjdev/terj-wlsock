@@ -4,6 +4,7 @@ use super::{
     XxKeyboardFilterV1DestroyRequest, XxKeyboardFilterV1FilterRequest,
     XxKeyboardFilterV1UnbindRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -41,13 +42,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::XxKeyboardFilter(
-                XxKeyboardFilterObjectInteface::XxKeyboardFilterV1 { .. },
+                XxKeyboardFilterObjectInteface::XxKeyboardFilterV1,
             ) => match opcode {
                 XxKeyboardFilterV1UnbindRequest::OPCODE => Ok(Self::XxKeyboardFilterV1Unbind(
                     XxKeyboardFilterV1UnbindRequest::read_with_interface(
@@ -70,7 +71,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::XxKeyboardFilter(
-                XxKeyboardFilterObjectInteface::XxKeyboardFilterManagerV1 { .. },
+                XxKeyboardFilterObjectInteface::XxKeyboardFilterManagerV1,
             ) => match opcode {
                 XxKeyboardFilterManagerV1BindToInputMethodRequest::OPCODE => {
                     Ok(Self::XxKeyboardFilterManagerV1BindToInputMethod(

@@ -5,6 +5,7 @@ use super::{
     ExtWorkspaceHandleV1RemoveRequest, ExtWorkspaceManagerV1CommitRequest,
     ExtWorkspaceManagerV1StopRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::workspace::ObjectInteface as WorkspaceObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -51,52 +52,54 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::Workspace(WorkspaceObjectInteface::ExtWorkspaceManagerV1 {
-                ..
-            }) => match opcode {
-                ExtWorkspaceManagerV1CommitRequest::OPCODE => {
-                    Ok(Self::ExtWorkspaceManagerV1Commit(
-                        ExtWorkspaceManagerV1CommitRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+        match interface.interface_type() {
+            ObjectInteface::Workspace(WorkspaceObjectInteface::ExtWorkspaceManagerV1) => {
+                match opcode {
+                    ExtWorkspaceManagerV1CommitRequest::OPCODE => {
+                        Ok(Self::ExtWorkspaceManagerV1Commit(
+                            ExtWorkspaceManagerV1CommitRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtWorkspaceManagerV1StopRequest::OPCODE => {
+                        Ok(Self::ExtWorkspaceManagerV1Stop(
+                            ExtWorkspaceManagerV1StopRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ExtWorkspaceManagerV1StopRequest::OPCODE => Ok(Self::ExtWorkspaceManagerV1Stop(
-                    ExtWorkspaceManagerV1StopRequest::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::Workspace(WorkspaceObjectInteface::ExtWorkspaceGroupHandleV1 {
-                ..
-            }) => match opcode {
-                ExtWorkspaceGroupHandleV1CreateWorkspaceRequest::OPCODE => {
-                    Ok(Self::ExtWorkspaceGroupHandleV1CreateWorkspace(
-                        ExtWorkspaceGroupHandleV1CreateWorkspaceRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
+            }
+            ObjectInteface::Workspace(WorkspaceObjectInteface::ExtWorkspaceGroupHandleV1) => {
+                match opcode {
+                    ExtWorkspaceGroupHandleV1CreateWorkspaceRequest::OPCODE => {
+                        Ok(Self::ExtWorkspaceGroupHandleV1CreateWorkspace(
+                            ExtWorkspaceGroupHandleV1CreateWorkspaceRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ExtWorkspaceGroupHandleV1DestroyRequest::OPCODE => {
+                        Ok(Self::ExtWorkspaceGroupHandleV1Destroy(
+                            ExtWorkspaceGroupHandleV1DestroyRequest::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    _ => Err(FdReaderError::InvalidProtocol),
                 }
-                ExtWorkspaceGroupHandleV1DestroyRequest::OPCODE => {
-                    Ok(Self::ExtWorkspaceGroupHandleV1Destroy(
-                        ExtWorkspaceGroupHandleV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    ))
-                }
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
-            ObjectInteface::Workspace(WorkspaceObjectInteface::ExtWorkspaceHandleV1 { .. }) => {
+            }
+            ObjectInteface::Workspace(WorkspaceObjectInteface::ExtWorkspaceHandleV1) => {
                 match opcode {
                     ExtWorkspaceHandleV1DestroyRequest::OPCODE => {
                         Ok(Self::ExtWorkspaceHandleV1Destroy(

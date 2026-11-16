@@ -2,6 +2,7 @@ use super::{
     XdgToplevelTagManagerV1DestroyRequest, XdgToplevelTagManagerV1SetToplevelDescriptionRequest,
     XdgToplevelTagManagerV1SetToplevelTagRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_toplevel_tag::ObjectInteface as XdgToplevelTagObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -38,13 +39,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::XdgToplevelTag(
-                XdgToplevelTagObjectInteface::XdgToplevelTagManagerV1 { .. },
+                XdgToplevelTagObjectInteface::XdgToplevelTagManagerV1,
             ) => match opcode {
                 XdgToplevelTagManagerV1DestroyRequest::OPCODE => {
                     Ok(Self::XdgToplevelTagManagerV1Destroy(

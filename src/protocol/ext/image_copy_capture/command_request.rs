@@ -7,6 +7,7 @@ use super::{
     ExtImageCopyCaptureManagerV1CreateSessionRequest, ExtImageCopyCaptureManagerV1DestroyRequest,
     ExtImageCopyCaptureSessionV1CreateFrameRequest, ExtImageCopyCaptureSessionV1DestroyRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::image_copy_capture::ObjectInteface as ImageCopyCaptureObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -61,27 +62,27 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-ObjectInteface::ImageCopyCapture(ImageCopyCaptureObjectInteface::ExtImageCopyCaptureManagerV1{..})=>match opcode {
+        match interface.interface_type() {
+ObjectInteface::ImageCopyCapture(ImageCopyCaptureObjectInteface::ExtImageCopyCaptureManagerV1)=>match opcode {
 ExtImageCopyCaptureManagerV1CreateSessionRequest::OPCODE=>Ok(Self::ExtImageCopyCaptureManagerV1CreateSession(ExtImageCopyCaptureManagerV1CreateSessionRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ExtImageCopyCaptureManagerV1CreatePointerCursorSessionRequest::OPCODE=>Ok(Self::ExtImageCopyCaptureManagerV1CreatePointerCursorSession(ExtImageCopyCaptureManagerV1CreatePointerCursorSessionRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ExtImageCopyCaptureManagerV1DestroyRequest::OPCODE=>Ok(Self::ExtImageCopyCaptureManagerV1Destroy(ExtImageCopyCaptureManagerV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::ImageCopyCapture(ImageCopyCaptureObjectInteface::ExtImageCopyCaptureSessionV1{..})=>match opcode {
+ObjectInteface::ImageCopyCapture(ImageCopyCaptureObjectInteface::ExtImageCopyCaptureSessionV1)=>match opcode {
 ExtImageCopyCaptureSessionV1CreateFrameRequest::OPCODE=>Ok(Self::ExtImageCopyCaptureSessionV1CreateFrame(ExtImageCopyCaptureSessionV1CreateFrameRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ExtImageCopyCaptureSessionV1DestroyRequest::OPCODE=>Ok(Self::ExtImageCopyCaptureSessionV1Destroy(ExtImageCopyCaptureSessionV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::ImageCopyCapture(ImageCopyCaptureObjectInteface::ExtImageCopyCaptureFrameV1{..})=>match opcode {
+ObjectInteface::ImageCopyCapture(ImageCopyCaptureObjectInteface::ExtImageCopyCaptureFrameV1)=>match opcode {
 ExtImageCopyCaptureFrameV1DestroyRequest::OPCODE=>Ok(Self::ExtImageCopyCaptureFrameV1Destroy(ExtImageCopyCaptureFrameV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ExtImageCopyCaptureFrameV1AttachBufferRequest::OPCODE=>Ok(Self::ExtImageCopyCaptureFrameV1AttachBuffer(ExtImageCopyCaptureFrameV1AttachBufferRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ExtImageCopyCaptureFrameV1DamageBufferRequest::OPCODE=>Ok(Self::ExtImageCopyCaptureFrameV1DamageBuffer(ExtImageCopyCaptureFrameV1DamageBufferRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ExtImageCopyCaptureFrameV1CaptureRequest::OPCODE=>Ok(Self::ExtImageCopyCaptureFrameV1Capture(ExtImageCopyCaptureFrameV1CaptureRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::ImageCopyCapture(ImageCopyCaptureObjectInteface::ExtImageCopyCaptureCursorSessionV1{..})=>match opcode {
+ObjectInteface::ImageCopyCapture(ImageCopyCaptureObjectInteface::ExtImageCopyCaptureCursorSessionV1)=>match opcode {
 ExtImageCopyCaptureCursorSessionV1DestroyRequest::OPCODE=>Ok(Self::ExtImageCopyCaptureCursorSessionV1Destroy(ExtImageCopyCaptureCursorSessionV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 ExtImageCopyCaptureCursorSessionV1GetCaptureSessionRequest::OPCODE=>Ok(Self::ExtImageCopyCaptureCursorSessionV1GetCaptureSession(ExtImageCopyCaptureCursorSessionV1GetCaptureSessionRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},

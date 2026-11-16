@@ -5,6 +5,7 @@ use super::{
     ZwpLockedPointerV1SetRegionRequest, ZwpPointerConstraintsV1ConfinePointerRequest,
     ZwpPointerConstraintsV1DestroyRequest, ZwpPointerConstraintsV1LockPointerRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -48,13 +49,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::PointerConstraints(
-                PointerConstraintsObjectInteface::ZwpPointerConstraintsV1 { .. },
+                PointerConstraintsObjectInteface::ZwpPointerConstraintsV1,
             ) => match opcode {
                 ZwpPointerConstraintsV1DestroyRequest::OPCODE => {
                     Ok(Self::ZwpPointerConstraintsV1Destroy(
@@ -83,7 +84,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::PointerConstraints(
-                PointerConstraintsObjectInteface::ZwpLockedPointerV1 { .. },
+                PointerConstraintsObjectInteface::ZwpLockedPointerV1,
             ) => match opcode {
                 ZwpLockedPointerV1DestroyRequest::OPCODE => Ok(Self::ZwpLockedPointerV1Destroy(
                     ZwpLockedPointerV1DestroyRequest::read_with_interface(
@@ -110,7 +111,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::PointerConstraints(
-                PointerConstraintsObjectInteface::ZwpConfinedPointerV1 { .. },
+                PointerConstraintsObjectInteface::ZwpConfinedPointerV1,
             ) => match opcode {
                 ZwpConfinedPointerV1DestroyRequest::OPCODE => {
                     Ok(Self::ZwpConfinedPointerV1Destroy(

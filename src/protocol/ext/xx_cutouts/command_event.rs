@@ -1,5 +1,6 @@
 use super::ObjectInteface as XxCutoutsObjectInteface;
 use super::{XxCutoutsV1ConfigureEvent, XxCutoutsV1CutoutBoxEvent, XxCutoutsV1CutoutCornerEvent};
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -33,34 +34,32 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::XxCutouts(XxCutoutsObjectInteface::XxCutoutsV1 { .. }) => {
-                match opcode {
-                    XxCutoutsV1CutoutBoxEvent::OPCODE => Ok(Self::XxCutoutsV1CutoutBox(
-                        XxCutoutsV1CutoutBoxEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XxCutoutsV1CutoutCornerEvent::OPCODE => Ok(Self::XxCutoutsV1CutoutCorner(
-                        XxCutoutsV1CutoutCornerEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XxCutoutsV1ConfigureEvent::OPCODE => Ok(Self::XxCutoutsV1Configure(
-                        XxCutoutsV1ConfigureEvent::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    _ => Err(FdReaderError::InvalidProtocol),
-                }
-            }
+        match interface.interface_type() {
+            ObjectInteface::XxCutouts(XxCutoutsObjectInteface::XxCutoutsV1) => match opcode {
+                XxCutoutsV1CutoutBoxEvent::OPCODE => Ok(Self::XxCutoutsV1CutoutBox(
+                    XxCutoutsV1CutoutBoxEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxCutoutsV1CutoutCornerEvent::OPCODE => Ok(Self::XxCutoutsV1CutoutCorner(
+                    XxCutoutsV1CutoutCornerEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxCutoutsV1ConfigureEvent::OPCODE => Ok(Self::XxCutoutsV1Configure(
+                    XxCutoutsV1ConfigureEvent::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

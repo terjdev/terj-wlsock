@@ -7,6 +7,7 @@ use super::{
     ZwpTabletPadV2SetFeedbackRequest, ZwpTabletSeatV2DestroyRequest, ZwpTabletToolV2DestroyRequest,
     ZwpTabletToolV2SetCursorRequest, ZwpTabletV2DestroyRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::tablet::ObjectInteface as TabletObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -65,13 +66,12 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletManagerV2 { .. }) => match opcode
-            {
+        match interface.interface_type() {
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletManagerV2) => match opcode {
                 ZwpTabletManagerV2GetTabletSeatRequest::OPCODE => {
                     Ok(Self::ZwpTabletManagerV2GetTabletSeat(
                         ZwpTabletManagerV2GetTabletSeatRequest::read_with_interface(
@@ -88,7 +88,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletSeatV2 { .. }) => match opcode {
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletSeatV2) => match opcode {
                 ZwpTabletSeatV2DestroyRequest::OPCODE => Ok(Self::ZwpTabletSeatV2Destroy(
                     ZwpTabletSeatV2DestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -97,7 +97,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletToolV2 { .. }) => match opcode {
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletToolV2) => match opcode {
                 ZwpTabletToolV2SetCursorRequest::OPCODE => Ok(Self::ZwpTabletToolV2SetCursor(
                     ZwpTabletToolV2SetCursorRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -112,7 +112,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletV2 { .. }) => match opcode {
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletV2) => match opcode {
                 ZwpTabletV2DestroyRequest::OPCODE => Ok(Self::ZwpTabletV2Destroy(
                     ZwpTabletV2DestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -121,8 +121,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadRingV2 { .. }) => match opcode
-            {
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadRingV2) => match opcode {
                 ZwpTabletPadRingV2SetFeedbackRequest::OPCODE => {
                     Ok(Self::ZwpTabletPadRingV2SetFeedback(
                         ZwpTabletPadRingV2SetFeedbackRequest::read_with_interface(
@@ -139,41 +138,33 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadStripV2 { .. }) => {
-                match opcode {
-                    ZwpTabletPadStripV2SetFeedbackRequest::OPCODE => {
-                        Ok(Self::ZwpTabletPadStripV2SetFeedback(
-                            ZwpTabletPadStripV2SetFeedbackRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpTabletPadStripV2DestroyRequest::OPCODE => {
-                        Ok(Self::ZwpTabletPadStripV2Destroy(
-                            ZwpTabletPadStripV2DestroyRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadStripV2) => match opcode {
+                ZwpTabletPadStripV2SetFeedbackRequest::OPCODE => {
+                    Ok(Self::ZwpTabletPadStripV2SetFeedback(
+                        ZwpTabletPadStripV2SetFeedbackRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
                 }
-            }
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadGroupV2 { .. }) => {
-                match opcode {
-                    ZwpTabletPadGroupV2DestroyRequest::OPCODE => {
-                        Ok(Self::ZwpTabletPadGroupV2Destroy(
-                            ZwpTabletPadGroupV2DestroyRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
-                }
-            }
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadV2 { .. }) => match opcode {
+                ZwpTabletPadStripV2DestroyRequest::OPCODE => Ok(Self::ZwpTabletPadStripV2Destroy(
+                    ZwpTabletPadStripV2DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadGroupV2) => match opcode {
+                ZwpTabletPadGroupV2DestroyRequest::OPCODE => Ok(Self::ZwpTabletPadGroupV2Destroy(
+                    ZwpTabletPadGroupV2DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadV2) => match opcode {
                 ZwpTabletPadV2SetFeedbackRequest::OPCODE => Ok(Self::ZwpTabletPadV2SetFeedback(
                     ZwpTabletPadV2SetFeedbackRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -188,8 +179,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadDialV2 { .. }) => match opcode
-            {
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletPadDialV2) => match opcode {
                 ZwpTabletPadDialV2SetFeedbackRequest::OPCODE => {
                     Ok(Self::ZwpTabletPadDialV2SetFeedback(
                         ZwpTabletPadDialV2SetFeedbackRequest::read_with_interface(

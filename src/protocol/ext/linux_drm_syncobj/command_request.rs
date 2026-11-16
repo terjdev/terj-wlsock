@@ -4,6 +4,7 @@ use super::{
     WpLinuxDrmSyncobjSurfaceV1SetAcquirePointRequest,
     WpLinuxDrmSyncobjSurfaceV1SetReleasePointRequest, WpLinuxDrmSyncobjTimelineV1DestroyRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::linux_drm_syncobj::ObjectInteface as LinuxDrmSyncobjObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -46,13 +47,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::LinuxDrmSyncobj(
-                LinuxDrmSyncobjObjectInteface::WpLinuxDrmSyncobjManagerV1 { .. },
+                LinuxDrmSyncobjObjectInteface::WpLinuxDrmSyncobjManagerV1,
             ) => match opcode {
                 WpLinuxDrmSyncobjManagerV1DestroyRequest::OPCODE => {
                     Ok(Self::WpLinuxDrmSyncobjManagerV1Destroy(
@@ -81,7 +82,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::LinuxDrmSyncobj(
-                LinuxDrmSyncobjObjectInteface::WpLinuxDrmSyncobjTimelineV1 { .. },
+                LinuxDrmSyncobjObjectInteface::WpLinuxDrmSyncobjTimelineV1,
             ) => match opcode {
                 WpLinuxDrmSyncobjTimelineV1DestroyRequest::OPCODE => {
                     Ok(Self::WpLinuxDrmSyncobjTimelineV1Destroy(
@@ -94,7 +95,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::LinuxDrmSyncobj(
-                LinuxDrmSyncobjObjectInteface::WpLinuxDrmSyncobjSurfaceV1 { .. },
+                LinuxDrmSyncobjObjectInteface::WpLinuxDrmSyncobjSurfaceV1,
             ) => match opcode {
                 WpLinuxDrmSyncobjSurfaceV1DestroyRequest::OPCODE => {
                     Ok(Self::WpLinuxDrmSyncobjSurfaceV1Destroy(

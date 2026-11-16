@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::core;
 #[cfg(feature = "ext-alpha-modifier")]
 use crate::protocol::ext::alpha_modifier;
@@ -381,11 +382,11 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             #[cfg(feature = "ext-dmabuf")]
             ObjectInteface::Dmabuf(_) => Ok(Self::Dmabuf(
                 dmabuf::CommandRequest::read_with_interface(

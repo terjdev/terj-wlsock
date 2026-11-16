@@ -5,6 +5,7 @@ use super::{
     WpColorRepresentationSurfaceV1SetChromaLocationRequest,
     WpColorRepresentationSurfaceV1SetCoefficientsAndRangeRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::color_representation::ObjectInteface as ColorRepresentationObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -49,16 +50,16 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-ObjectInteface::ColorRepresentation(ColorRepresentationObjectInteface::WpColorRepresentationManagerV1{..})=>match opcode {
+        match interface.interface_type() {
+ObjectInteface::ColorRepresentation(ColorRepresentationObjectInteface::WpColorRepresentationManagerV1)=>match opcode {
 WpColorRepresentationManagerV1DestroyRequest::OPCODE=>Ok(Self::WpColorRepresentationManagerV1Destroy(WpColorRepresentationManagerV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpColorRepresentationManagerV1GetSurfaceRequest::OPCODE=>Ok(Self::WpColorRepresentationManagerV1GetSurface(WpColorRepresentationManagerV1GetSurfaceRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 _=>Err(FdReaderError::InvalidProtocol),},
-ObjectInteface::ColorRepresentation(ColorRepresentationObjectInteface::WpColorRepresentationSurfaceV1{..})=>match opcode {
+ObjectInteface::ColorRepresentation(ColorRepresentationObjectInteface::WpColorRepresentationSurfaceV1)=>match opcode {
 WpColorRepresentationSurfaceV1DestroyRequest::OPCODE=>Ok(Self::WpColorRepresentationSurfaceV1Destroy(WpColorRepresentationSurfaceV1DestroyRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpColorRepresentationSurfaceV1SetAlphaModeRequest::OPCODE=>Ok(Self::WpColorRepresentationSurfaceV1SetAlphaMode(WpColorRepresentationSurfaceV1SetAlphaModeRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),
 WpColorRepresentationSurfaceV1SetCoefficientsAndRangeRequest::OPCODE=>Ok(Self::WpColorRepresentationSurfaceV1SetCoefficientsAndRange(WpColorRepresentationSurfaceV1SetCoefficientsAndRangeRequest::read_with_interface(object_id,opcode,interface,reader,state).await?)),

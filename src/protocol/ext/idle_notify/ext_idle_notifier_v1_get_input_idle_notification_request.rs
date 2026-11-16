@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::idle_notify::ObjectInteface as IdleNotifyObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -65,13 +66,13 @@ impl InterfaceReader for ExtIdleNotifierV1GetInputIdleNotificationRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::IdleNotify(IdleNotifyObjectInteface::ExtIdleNotifierV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::IdleNotify(IdleNotifyObjectInteface::ExtIdleNotifierV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -84,9 +85,11 @@ impl InterfaceReader for ExtIdleNotifierV1GetInputIdleNotificationRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectInteface::from_name("ext_idle_notification_v1", interface.version().min(2))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let new_interface = ObjectIntefaceData::from_name(
+                "ext_idle_notification_v1",
+                interface.version().min(2),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -124,9 +127,11 @@ impl CommandWriter for ExtIdleNotifierV1GetInputIdleNotificationRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectInteface::from_name("ext_idle_notification_v1", interface.version().min(2))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let new_interface = ObjectIntefaceData::from_name(
+                "ext_idle_notification_v1",
+                interface.version().min(2),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

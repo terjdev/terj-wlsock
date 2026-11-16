@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::transient_seat::ObjectInteface as TransientSeatObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -54,15 +55,13 @@ impl InterfaceReader for ExtTransientSeatManagerV1CreateRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::TransientSeat(
-                TransientSeatObjectInteface::ExtTransientSeatManagerV1 { .. }
-            )
+            interface.interface_type(),
+            ObjectInteface::TransientSeat(TransientSeatObjectInteface::ExtTransientSeatManagerV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -74,7 +73,7 @@ impl InterfaceReader for ExtTransientSeatManagerV1CreateRequest {
         }
         {
             let new_interface =
-                ObjectInteface::from_name("ext_transient_seat_v1", interface.version().min(1))
+                ObjectIntefaceData::from_name("ext_transient_seat_v1", interface.version().min(1))
                     .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(seat, new_interface, false)
@@ -109,7 +108,7 @@ impl CommandWriter for ExtTransientSeatManagerV1CreateRequest {
         }
         {
             let new_interface =
-                ObjectInteface::from_name("ext_transient_seat_v1", interface.version().min(1))
+                ObjectIntefaceData::from_name("ext_transient_seat_v1", interface.version().min(1))
                     .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.seat, new_interface, false)

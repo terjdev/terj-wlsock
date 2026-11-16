@@ -4,6 +4,7 @@ use super::{
     ZwlrDataControlOfferV1OfferEvent, ZwlrDataControlSourceV1CancelledEvent,
     ZwlrDataControlSourceV1SendEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::data_control::ObjectInteface as WlrDataControlObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -46,13 +47,13 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::WlrDataControl(
-                WlrDataControlObjectInteface::ZwlrDataControlDeviceV1 { .. },
+                WlrDataControlObjectInteface::ZwlrDataControlDeviceV1,
             ) => match opcode {
                 ZwlrDataControlDeviceV1DataOfferEvent::OPCODE => {
                     Ok(Self::ZwlrDataControlDeviceV1DataOffer(
@@ -89,7 +90,7 @@ impl InterfaceReader for CommandEvent {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrDataControl(
-                WlrDataControlObjectInteface::ZwlrDataControlSourceV1 { .. },
+                WlrDataControlObjectInteface::ZwlrDataControlSourceV1,
             ) => match opcode {
                 ZwlrDataControlSourceV1SendEvent::OPCODE => Ok(Self::ZwlrDataControlSourceV1Send(
                     ZwlrDataControlSourceV1SendEvent::read_with_interface(
@@ -108,7 +109,7 @@ impl InterfaceReader for CommandEvent {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrDataControl(
-                WlrDataControlObjectInteface::ZwlrDataControlOfferV1 { .. },
+                WlrDataControlObjectInteface::ZwlrDataControlOfferV1,
             ) => match opcode {
                 ZwlrDataControlOfferV1OfferEvent::OPCODE => Ok(Self::ZwlrDataControlOfferV1Offer(
                     ZwlrDataControlOfferV1OfferEvent::read_with_interface(

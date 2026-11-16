@@ -14,6 +14,7 @@ use super::{
     XdgWmBaseCreatePositionerRequest, XdgWmBaseDestroyRequest, XdgWmBaseGetXdgSurfaceRequest,
     XdgWmBasePongRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_shell::ObjectInteface as XdgShellObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -114,12 +115,12 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgWmBase { .. }) => match opcode {
+        match interface.interface_type() {
+            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgWmBase) => match opcode {
                 XdgWmBaseDestroyRequest::OPCODE => Ok(Self::XdgWmBaseDestroy(
                     XdgWmBaseDestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -146,80 +147,74 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgPositioner { .. }) => {
-                match opcode {
-                    XdgPositionerDestroyRequest::OPCODE => Ok(Self::XdgPositionerDestroy(
-                        XdgPositionerDestroyRequest::read_with_interface(
+            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgPositioner) => match opcode {
+                XdgPositionerDestroyRequest::OPCODE => Ok(Self::XdgPositionerDestroy(
+                    XdgPositionerDestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XdgPositionerSetSizeRequest::OPCODE => Ok(Self::XdgPositionerSetSize(
+                    XdgPositionerSetSizeRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XdgPositionerSetAnchorRectRequest::OPCODE => Ok(Self::XdgPositionerSetAnchorRect(
+                    XdgPositionerSetAnchorRectRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XdgPositionerSetAnchorRequest::OPCODE => Ok(Self::XdgPositionerSetAnchor(
+                    XdgPositionerSetAnchorRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XdgPositionerSetGravityRequest::OPCODE => Ok(Self::XdgPositionerSetGravity(
+                    XdgPositionerSetGravityRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XdgPositionerSetConstraintAdjustmentRequest::OPCODE => {
+                    Ok(Self::XdgPositionerSetConstraintAdjustment(
+                        XdgPositionerSetConstraintAdjustmentRequest::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    )),
-                    XdgPositionerSetSizeRequest::OPCODE => Ok(Self::XdgPositionerSetSize(
-                        XdgPositionerSetSizeRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XdgPositionerSetAnchorRectRequest::OPCODE => {
-                        Ok(Self::XdgPositionerSetAnchorRect(
-                            XdgPositionerSetAnchorRectRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    XdgPositionerSetAnchorRequest::OPCODE => Ok(Self::XdgPositionerSetAnchor(
-                        XdgPositionerSetAnchorRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XdgPositionerSetGravityRequest::OPCODE => Ok(Self::XdgPositionerSetGravity(
-                        XdgPositionerSetGravityRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XdgPositionerSetConstraintAdjustmentRequest::OPCODE => {
-                        Ok(Self::XdgPositionerSetConstraintAdjustment(
-                            XdgPositionerSetConstraintAdjustmentRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    XdgPositionerSetOffsetRequest::OPCODE => Ok(Self::XdgPositionerSetOffset(
-                        XdgPositionerSetOffsetRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XdgPositionerSetReactiveRequest::OPCODE => Ok(Self::XdgPositionerSetReactive(
-                        XdgPositionerSetReactiveRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XdgPositionerSetParentSizeRequest::OPCODE => {
-                        Ok(Self::XdgPositionerSetParentSize(
-                            XdgPositionerSetParentSizeRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    XdgPositionerSetParentConfigureRequest::OPCODE => {
-                        Ok(Self::XdgPositionerSetParentConfigure(
-                            XdgPositionerSetParentConfigureRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
+                    ))
                 }
-            }
-            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgSurface { .. }) => match opcode {
+                XdgPositionerSetOffsetRequest::OPCODE => Ok(Self::XdgPositionerSetOffset(
+                    XdgPositionerSetOffsetRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XdgPositionerSetReactiveRequest::OPCODE => Ok(Self::XdgPositionerSetReactive(
+                    XdgPositionerSetReactiveRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XdgPositionerSetParentSizeRequest::OPCODE => Ok(Self::XdgPositionerSetParentSize(
+                    XdgPositionerSetParentSizeRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XdgPositionerSetParentConfigureRequest::OPCODE => {
+                    Ok(Self::XdgPositionerSetParentConfigure(
+                        XdgPositionerSetParentConfigureRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgSurface) => match opcode {
                 XdgSurfaceDestroyRequest::OPCODE => Ok(Self::XdgSurfaceDestroy(
                     XdgSurfaceDestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -254,7 +249,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgToplevel { .. }) => match opcode {
+            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgToplevel) => match opcode {
                 XdgToplevelDestroyRequest::OPCODE => Ok(Self::XdgToplevelDestroy(
                     XdgToplevelDestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -341,7 +336,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgPopup { .. }) => match opcode {
+            ObjectInteface::XdgShell(XdgShellObjectInteface::XdgPopup) => match opcode {
                 XdgPopupDestroyRequest::OPCODE => Ok(Self::XdgPopupDestroy(
                     XdgPopupDestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,

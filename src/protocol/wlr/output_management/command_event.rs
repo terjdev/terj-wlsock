@@ -11,6 +11,7 @@ use super::{
     ZwlrOutputModeV1FinishedEvent, ZwlrOutputModeV1PreferredEvent, ZwlrOutputModeV1RefreshEvent,
     ZwlrOutputModeV1SizeEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -86,13 +87,13 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::WlrOutputManagement(
-                WlrOutputManagementObjectInteface::ZwlrOutputManagerV1 { .. },
+                WlrOutputManagementObjectInteface::ZwlrOutputManagerV1,
             ) => match opcode {
                 ZwlrOutputManagerV1HeadEvent::OPCODE => Ok(Self::ZwlrOutputManagerV1Head(
                     ZwlrOutputManagerV1HeadEvent::read_with_interface(
@@ -115,7 +116,7 @@ impl InterfaceReader for CommandEvent {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrOutputManagement(
-                WlrOutputManagementObjectInteface::ZwlrOutputHeadV1 { .. },
+                WlrOutputManagementObjectInteface::ZwlrOutputHeadV1,
             ) => match opcode {
                 ZwlrOutputHeadV1NameEvent::OPCODE => Ok(Self::ZwlrOutputHeadV1Name(
                     ZwlrOutputHeadV1NameEvent::read_with_interface(
@@ -210,7 +211,7 @@ impl InterfaceReader for CommandEvent {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrOutputManagement(
-                WlrOutputManagementObjectInteface::ZwlrOutputModeV1 { .. },
+                WlrOutputManagementObjectInteface::ZwlrOutputModeV1,
             ) => match opcode {
                 ZwlrOutputModeV1SizeEvent::OPCODE => Ok(Self::ZwlrOutputModeV1Size(
                     ZwlrOutputModeV1SizeEvent::read_with_interface(
@@ -239,7 +240,7 @@ impl InterfaceReader for CommandEvent {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrOutputManagement(
-                WlrOutputManagementObjectInteface::ZwlrOutputConfigurationV1 { .. },
+                WlrOutputManagementObjectInteface::ZwlrOutputConfigurationV1,
             ) => match opcode {
                 ZwlrOutputConfigurationV1SucceededEvent::OPCODE => {
                     Ok(Self::ZwlrOutputConfigurationV1Succeeded(

@@ -1,4 +1,5 @@
 use crate::protocol::ClientState;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::presentation_time::ObjectInteface as PresentationTimeObjectInteface;
 use crate::protocol::{CommandReader, CommandReaderExt};
 use crate::protocol::{CommandWriter, CommandWriterExt};
@@ -65,13 +66,13 @@ impl InterfaceReader for WpPresentationFeedbackRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::PresentationTime(PresentationTimeObjectInteface::WpPresentation { .. })
+            interface.interface_type(),
+            ObjectInteface::PresentationTime(PresentationTimeObjectInteface::WpPresentation)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -85,7 +86,7 @@ impl InterfaceReader for WpPresentationFeedbackRequest {
         {
             let mut state = Self::reader_state(state)?;
             let new_interface =
-                ObjectInteface::from_name("wp_presentation_feedback", interface.version())
+                ObjectIntefaceData::from_name("wp_presentation_feedback", interface.version())
                     .ok_or(FdReaderError::InvalidProtocol)?;
             state
                 .register_object(callback, new_interface, false)
@@ -121,9 +122,11 @@ impl CommandWriter for WpPresentationFeedbackRequest {
         }
         {
             let mut state = Self::writer_state(state)?;
-            let new_interface =
-                ObjectInteface::from_name("wp_presentation_feedback", receiver_interface.version())
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let new_interface = ObjectIntefaceData::from_name(
+                "wp_presentation_feedback",
+                receiver_interface.version(),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             state
                 .register_object(self.callback, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

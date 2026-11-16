@@ -4,6 +4,7 @@ use super::{
     XdgSessionV1RemoveToplevelRequest, XdgSessionV1RestoreToplevelRequest,
     XdgToplevelSessionV1DestroyRequest, XdgToplevelSessionV1RenameRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_session_management::ObjectInteface as XdgXxSessionManagementObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -50,13 +51,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::XdgSessionManagement(
-                XdgXxSessionManagementObjectInteface::XdgSessionManagerV1 { .. },
+                XdgXxSessionManagementObjectInteface::XdgSessionManagerV1,
             ) => match opcode {
                 XdgSessionManagerV1DestroyRequest::OPCODE => Ok(Self::XdgSessionManagerV1Destroy(
                     XdgSessionManagerV1DestroyRequest::read_with_interface(
@@ -75,7 +76,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::XdgSessionManagement(
-                XdgXxSessionManagementObjectInteface::XdgSessionV1 { .. },
+                XdgXxSessionManagementObjectInteface::XdgSessionV1,
             ) => match opcode {
                 XdgSessionV1DestroyRequest::OPCODE => Ok(Self::XdgSessionV1Destroy(
                     XdgSessionV1DestroyRequest::read_with_interface(
@@ -112,7 +113,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::XdgSessionManagement(
-                XdgXxSessionManagementObjectInteface::XdgToplevelSessionV1 { .. },
+                XdgXxSessionManagementObjectInteface::XdgToplevelSessionV1,
             ) => match opcode {
                 XdgToplevelSessionV1DestroyRequest::OPCODE => {
                     Ok(Self::XdgToplevelSessionV1Destroy(

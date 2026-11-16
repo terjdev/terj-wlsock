@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_toplevel_drag::ObjectInteface as XdgToplevelDragObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -49,15 +50,13 @@ impl InterfaceReader for XdgToplevelDragV1DestroyRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::XdgToplevelDrag(
-                XdgToplevelDragObjectInteface::XdgToplevelDragV1 { .. }
-            )
+            interface.interface_type(),
+            ObjectInteface::XdgToplevelDrag(XdgToplevelDragObjectInteface::XdgToplevelDragV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {

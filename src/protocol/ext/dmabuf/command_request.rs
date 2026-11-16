@@ -5,6 +5,7 @@ use super::{
     ZwpLinuxDmabufV1CreateParamsRequest, ZwpLinuxDmabufV1DestroyRequest,
     ZwpLinuxDmabufV1GetDefaultFeedbackRequest, ZwpLinuxDmabufV1GetSurfaceFeedbackRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::dmabuf::ObjectInteface as DmabufObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -53,12 +54,12 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::Dmabuf(DmabufObjectInteface::ZwpLinuxDmabufV1 { .. }) => match opcode {
+        match interface.interface_type() {
+            ObjectInteface::Dmabuf(DmabufObjectInteface::ZwpLinuxDmabufV1) => match opcode {
                 ZwpLinuxDmabufV1DestroyRequest::OPCODE => Ok(Self::ZwpLinuxDmabufV1Destroy(
                     ZwpLinuxDmabufV1DestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -91,52 +92,48 @@ impl InterfaceReader for CommandRequest {
                 }
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Dmabuf(DmabufObjectInteface::ZwpLinuxBufferParamsV1 { .. }) => {
-                match opcode {
-                    ZwpLinuxBufferParamsV1DestroyRequest::OPCODE => {
-                        Ok(Self::ZwpLinuxBufferParamsV1Destroy(
-                            ZwpLinuxBufferParamsV1DestroyRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpLinuxBufferParamsV1AddRequest::OPCODE => {
-                        Ok(Self::ZwpLinuxBufferParamsV1Add(
-                            ZwpLinuxBufferParamsV1AddRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpLinuxBufferParamsV1CreateRequest::OPCODE => {
-                        Ok(Self::ZwpLinuxBufferParamsV1Create(
-                            ZwpLinuxBufferParamsV1CreateRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpLinuxBufferParamsV1CreateImmedRequest::OPCODE => {
-                        Ok(Self::ZwpLinuxBufferParamsV1CreateImmed(
-                            ZwpLinuxBufferParamsV1CreateImmedRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    ZwpLinuxBufferParamsV1SetSamplingDeviceRequest::OPCODE => {
-                        Ok(Self::ZwpLinuxBufferParamsV1SetSamplingDevice(
-                            ZwpLinuxBufferParamsV1SetSamplingDeviceRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
+            ObjectInteface::Dmabuf(DmabufObjectInteface::ZwpLinuxBufferParamsV1) => match opcode {
+                ZwpLinuxBufferParamsV1DestroyRequest::OPCODE => {
+                    Ok(Self::ZwpLinuxBufferParamsV1Destroy(
+                        ZwpLinuxBufferParamsV1DestroyRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
                 }
-            }
-            ObjectInteface::Dmabuf(DmabufObjectInteface::ZwpLinuxDmabufFeedbackV1 { .. }) => {
+                ZwpLinuxBufferParamsV1AddRequest::OPCODE => Ok(Self::ZwpLinuxBufferParamsV1Add(
+                    ZwpLinuxBufferParamsV1AddRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZwpLinuxBufferParamsV1CreateRequest::OPCODE => {
+                    Ok(Self::ZwpLinuxBufferParamsV1Create(
+                        ZwpLinuxBufferParamsV1CreateRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                ZwpLinuxBufferParamsV1CreateImmedRequest::OPCODE => {
+                    Ok(Self::ZwpLinuxBufferParamsV1CreateImmed(
+                        ZwpLinuxBufferParamsV1CreateImmedRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                ZwpLinuxBufferParamsV1SetSamplingDeviceRequest::OPCODE => {
+                    Ok(Self::ZwpLinuxBufferParamsV1SetSamplingDevice(
+                        ZwpLinuxBufferParamsV1SetSamplingDeviceRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
+                }
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::Dmabuf(DmabufObjectInteface::ZwpLinuxDmabufFeedbackV1) => {
                 match opcode {
                     ZwpLinuxDmabufFeedbackV1DestroyRequest::OPCODE => {
                         Ok(Self::ZwpLinuxDmabufFeedbackV1Destroy(

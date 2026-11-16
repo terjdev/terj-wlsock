@@ -3,6 +3,7 @@ use super::{
     WpDrmLeaseDeviceV1ReleaseRequest, WpDrmLeaseRequestV1RequestConnectorRequest,
     WpDrmLeaseRequestV1SubmitRequest, WpDrmLeaseV1DestroyRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::drm_lease::ObjectInteface as DrmLeaseObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -43,67 +44,58 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseDeviceV1 { .. }) => {
-                match opcode {
-                    WpDrmLeaseDeviceV1CreateLeaseRequestRequest::OPCODE => {
-                        Ok(Self::WpDrmLeaseDeviceV1CreateLeaseRequest(
-                            WpDrmLeaseDeviceV1CreateLeaseRequestRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    WpDrmLeaseDeviceV1ReleaseRequest::OPCODE => {
-                        Ok(Self::WpDrmLeaseDeviceV1Release(
-                            WpDrmLeaseDeviceV1ReleaseRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
+        match interface.interface_type() {
+            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseDeviceV1) => match opcode {
+                WpDrmLeaseDeviceV1CreateLeaseRequestRequest::OPCODE => {
+                    Ok(Self::WpDrmLeaseDeviceV1CreateLeaseRequest(
+                        WpDrmLeaseDeviceV1CreateLeaseRequestRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
                 }
-            }
-            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseConnectorV1 { .. }) => {
-                match opcode {
-                    WpDrmLeaseConnectorV1DestroyRequest::OPCODE => {
-                        Ok(Self::WpDrmLeaseConnectorV1Destroy(
-                            WpDrmLeaseConnectorV1DestroyRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
+                WpDrmLeaseDeviceV1ReleaseRequest::OPCODE => Ok(Self::WpDrmLeaseDeviceV1Release(
+                    WpDrmLeaseDeviceV1ReleaseRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseConnectorV1) => match opcode
+            {
+                WpDrmLeaseConnectorV1DestroyRequest::OPCODE => {
+                    Ok(Self::WpDrmLeaseConnectorV1Destroy(
+                        WpDrmLeaseConnectorV1DestroyRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
                 }
-            }
-            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseRequestV1 { .. }) => {
-                match opcode {
-                    WpDrmLeaseRequestV1RequestConnectorRequest::OPCODE => {
-                        Ok(Self::WpDrmLeaseRequestV1RequestConnector(
-                            WpDrmLeaseRequestV1RequestConnectorRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    WpDrmLeaseRequestV1SubmitRequest::OPCODE => {
-                        Ok(Self::WpDrmLeaseRequestV1Submit(
-                            WpDrmLeaseRequestV1SubmitRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseRequestV1) => match opcode {
+                WpDrmLeaseRequestV1RequestConnectorRequest::OPCODE => {
+                    Ok(Self::WpDrmLeaseRequestV1RequestConnector(
+                        WpDrmLeaseRequestV1RequestConnectorRequest::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    ))
                 }
-            }
-            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseV1 { .. }) => match opcode {
+                WpDrmLeaseRequestV1SubmitRequest::OPCODE => Ok(Self::WpDrmLeaseRequestV1Submit(
+                    WpDrmLeaseRequestV1SubmitRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseV1) => match opcode {
                 WpDrmLeaseV1DestroyRequest::OPCODE => Ok(Self::WpDrmLeaseV1Destroy(
                     WpDrmLeaseV1DestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,

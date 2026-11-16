@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::pointer_warp::ObjectInteface as PointerWarpObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -46,13 +47,13 @@ impl InterfaceReader for WpPointerWarpV1DestroyRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::PointerWarp(PointerWarpObjectInteface::WpPointerWarpV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::PointerWarp(PointerWarpObjectInteface::WpPointerWarpV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {

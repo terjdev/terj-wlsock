@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::core::WlShmFormat;
 use crate::protocol::wlr::screencopy::ObjectInteface as WlrScreencopyObjectInteface;
 use crate::protocol::{
@@ -61,15 +62,13 @@ impl InterfaceReader for ZwlrScreencopyFrameV1BufferEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         _state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::WlrScreencopy(
-                WlrScreencopyObjectInteface::ZwlrScreencopyFrameV1 { .. }
-            )
+            interface.interface_type(),
+            ObjectInteface::WlrScreencopy(WlrScreencopyObjectInteface::ZwlrScreencopyFrameV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {

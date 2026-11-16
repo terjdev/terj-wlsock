@@ -2,6 +2,7 @@ use super::ObjectInteface as LinuxExplicitSynchronizationObjectInteface;
 use super::{
     ZwpLinuxBufferReleaseV1FencedReleaseEvent, ZwpLinuxBufferReleaseV1ImmediateReleaseEvent,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -33,13 +34,13 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::LinuxExplicitSynchronization(
-                LinuxExplicitSynchronizationObjectInteface::ZwpLinuxBufferReleaseV1 { .. },
+                LinuxExplicitSynchronizationObjectInteface::ZwpLinuxBufferReleaseV1,
             ) => match opcode {
                 ZwpLinuxBufferReleaseV1FencedReleaseEvent::OPCODE => {
                     Ok(Self::ZwpLinuxBufferReleaseV1FencedRelease(

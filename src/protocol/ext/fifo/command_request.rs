@@ -2,6 +2,7 @@ use super::{
     WpFifoManagerV1DestroyRequest, WpFifoManagerV1GetFifoRequest, WpFifoV1DestroyRequest,
     WpFifoV1SetBarrierRequest, WpFifoV1WaitBarrierRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::fifo::ObjectInteface as FifoObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -40,12 +41,12 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::Fifo(FifoObjectInteface::WpFifoManagerV1 { .. }) => match opcode {
+        match interface.interface_type() {
+            ObjectInteface::Fifo(FifoObjectInteface::WpFifoManagerV1) => match opcode {
                 WpFifoManagerV1DestroyRequest::OPCODE => Ok(Self::WpFifoManagerV1Destroy(
                     WpFifoManagerV1DestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -60,7 +61,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::Fifo(FifoObjectInteface::WpFifoV1 { .. }) => match opcode {
+            ObjectInteface::Fifo(FifoObjectInteface::WpFifoV1) => match opcode {
                 WpFifoV1SetBarrierRequest::OPCODE => Ok(Self::WpFifoV1SetBarrier(
                     WpFifoV1SetBarrierRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,

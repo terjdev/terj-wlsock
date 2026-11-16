@@ -5,6 +5,7 @@ use super::{
     XxZoneManagerV1GetZoneRequest, XxZoneV1AddItemRequest, XxZoneV1DestroyRequest,
     XxZoneV1RemoveItemRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -50,45 +51,41 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::XxZones(XxZonesObjectInteface::XxZoneManagerV1 { .. }) => {
-                match opcode {
-                    XxZoneManagerV1DestroyRequest::OPCODE => Ok(Self::XxZoneManagerV1Destroy(
-                        XxZoneManagerV1DestroyRequest::read_with_interface(
+        match interface.interface_type() {
+            ObjectInteface::XxZones(XxZonesObjectInteface::XxZoneManagerV1) => match opcode {
+                XxZoneManagerV1DestroyRequest::OPCODE => Ok(Self::XxZoneManagerV1Destroy(
+                    XxZoneManagerV1DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxZoneManagerV1GetZoneItemRequest::OPCODE => Ok(Self::XxZoneManagerV1GetZoneItem(
+                    XxZoneManagerV1GetZoneItemRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxZoneManagerV1GetZoneRequest::OPCODE => Ok(Self::XxZoneManagerV1GetZone(
+                    XxZoneManagerV1GetZoneRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                XxZoneManagerV1GetZoneFromHandleRequest::OPCODE => {
+                    Ok(Self::XxZoneManagerV1GetZoneFromHandle(
+                        XxZoneManagerV1GetZoneFromHandleRequest::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    )),
-                    XxZoneManagerV1GetZoneItemRequest::OPCODE => {
-                        Ok(Self::XxZoneManagerV1GetZoneItem(
-                            XxZoneManagerV1GetZoneItemRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    XxZoneManagerV1GetZoneRequest::OPCODE => Ok(Self::XxZoneManagerV1GetZone(
-                        XxZoneManagerV1GetZoneRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    XxZoneManagerV1GetZoneFromHandleRequest::OPCODE => {
-                        Ok(Self::XxZoneManagerV1GetZoneFromHandle(
-                            XxZoneManagerV1GetZoneFromHandleRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
+                    ))
                 }
-            }
-            ObjectInteface::XxZones(XxZonesObjectInteface::XxZoneItemV1 { .. }) => match opcode {
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::XxZones(XxZonesObjectInteface::XxZoneItemV1) => match opcode {
                 XxZoneItemV1DestroyRequest::OPCODE => Ok(Self::XxZoneItemV1Destroy(
                     XxZoneItemV1DestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,
@@ -103,7 +100,7 @@ impl InterfaceReader for CommandRequest {
                 )),
                 _ => Err(FdReaderError::InvalidProtocol),
             },
-            ObjectInteface::XxZones(XxZonesObjectInteface::XxZoneV1 { .. }) => match opcode {
+            ObjectInteface::XxZones(XxZonesObjectInteface::XxZoneV1) => match opcode {
                 XxZoneV1DestroyRequest::OPCODE => Ok(Self::XxZoneV1Destroy(
                     XxZoneV1DestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,

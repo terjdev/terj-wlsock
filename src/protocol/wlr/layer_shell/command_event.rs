@@ -1,4 +1,5 @@
 use super::{ZwlrLayerSurfaceV1ClosedEvent, ZwlrLayerSurfaceV1ConfigureEvent};
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::wlr::layer_shell::ObjectInteface as WlrLayerShellObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -31,28 +32,30 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::WlrLayerShell(WlrLayerShellObjectInteface::ZwlrLayerSurfaceV1 {
-                ..
-            }) => match opcode {
-                ZwlrLayerSurfaceV1ConfigureEvent::OPCODE => Ok(Self::ZwlrLayerSurfaceV1Configure(
-                    ZwlrLayerSurfaceV1ConfigureEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ZwlrLayerSurfaceV1ClosedEvent::OPCODE => Ok(Self::ZwlrLayerSurfaceV1Closed(
-                    ZwlrLayerSurfaceV1ClosedEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+        match interface.interface_type() {
+            ObjectInteface::WlrLayerShell(WlrLayerShellObjectInteface::ZwlrLayerSurfaceV1) => {
+                match opcode {
+                    ZwlrLayerSurfaceV1ConfigureEvent::OPCODE => {
+                        Ok(Self::ZwlrLayerSurfaceV1Configure(
+                            ZwlrLayerSurfaceV1ConfigureEvent::read_with_interface(
+                                object_id, opcode, interface, reader, state,
+                            )
+                            .await?,
+                        ))
+                    }
+                    ZwlrLayerSurfaceV1ClosedEvent::OPCODE => Ok(Self::ZwlrLayerSurfaceV1Closed(
+                        ZwlrLayerSurfaceV1ClosedEvent::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    _ => Err(FdReaderError::InvalidProtocol),
+                }
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

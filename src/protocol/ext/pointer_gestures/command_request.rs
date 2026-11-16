@@ -5,6 +5,7 @@ use super::{
     ZwpPointerGesturesV1GetPinchGestureRequest, ZwpPointerGesturesV1GetSwipeGestureRequest,
     ZwpPointerGesturesV1ReleaseRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -46,13 +47,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::PointerGestures(
-                PointerGesturesObjectInteface::ZwpPointerGesturesV1 { .. },
+                PointerGesturesObjectInteface::ZwpPointerGesturesV1,
             ) => match opcode {
                 ZwpPointerGesturesV1GetSwipeGestureRequest::OPCODE => {
                     Ok(Self::ZwpPointerGesturesV1GetSwipeGesture(
@@ -89,7 +90,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::PointerGestures(
-                PointerGesturesObjectInteface::ZwpPointerGestureSwipeV1 { .. },
+                PointerGesturesObjectInteface::ZwpPointerGestureSwipeV1,
             ) => match opcode {
                 ZwpPointerGestureSwipeV1DestroyRequest::OPCODE => {
                     Ok(Self::ZwpPointerGestureSwipeV1Destroy(
@@ -102,7 +103,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::PointerGestures(
-                PointerGesturesObjectInteface::ZwpPointerGesturePinchV1 { .. },
+                PointerGesturesObjectInteface::ZwpPointerGesturePinchV1,
             ) => match opcode {
                 ZwpPointerGesturePinchV1DestroyRequest::OPCODE => {
                     Ok(Self::ZwpPointerGesturePinchV1Destroy(
@@ -115,7 +116,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::PointerGestures(
-                PointerGesturesObjectInteface::ZwpPointerGestureHoldV1 { .. },
+                PointerGesturesObjectInteface::ZwpPointerGestureHoldV1,
             ) => match opcode {
                 ZwpPointerGestureHoldV1DestroyRequest::OPCODE => {
                     Ok(Self::ZwpPointerGestureHoldV1Destroy(

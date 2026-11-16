@@ -1,4 +1,5 @@
-use crate::protocol::{ClientState, CommandWriter, CommandWriterExt, ObjectInteface};
+use crate::protocol::ObjectIntefaceData;
+use crate::protocol::{ClientState, CommandWriter, CommandWriterExt};
 use crate::utils::writer::{FdPayloadWriter, FdWriter, FdWriterError};
 use std::sync::{Arc, Mutex};
 
@@ -42,7 +43,7 @@ impl CommandWriter for WlRegistryBindId {
     ) -> Result<(), FdWriterError> {
         if self.payload_size() != writer.remaining_quota()
             || !FdWriter::is_valid_string(&self.interface)
-            || ObjectInteface::from_name(&self.interface, self.version).is_none()
+            || ObjectIntefaceData::from_name(&self.interface, self.version).is_none()
             || !(2..0xff000000).contains(&self.id)
         {
             return Err(FdWriterError::InvalidProtocol);

@@ -1,4 +1,5 @@
 use super::ObjectInteface as WlrOutputManagementObjectInteface;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
     ObjectInteface,
@@ -51,14 +52,14 @@ impl InterfaceReader for ZwlrOutputManagerV1HeadEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::WlrOutputManagement(
-                WlrOutputManagementObjectInteface::ZwlrOutputManagerV1 { .. }
+                WlrOutputManagementObjectInteface::ZwlrOutputManagerV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
@@ -70,11 +71,13 @@ impl InterfaceReader for ZwlrOutputManagerV1HeadEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::WlrOutputManagement(
-                WlrOutputManagementObjectInteface::ZwlrOutputHeadV1 {
-                    version: interface.version().min(4),
-                },
-            );
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::WlrOutputManagement(
+                    WlrOutputManagementObjectInteface::ZwlrOutputHeadV1,
+                ),
+                interface.version().min(4),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(head, new_interface, true)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -104,20 +107,22 @@ impl CommandWriter for ZwlrOutputManagerV1HeadEvent {
             Self::SINCE,
         )?;
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::WlrOutputManagement(
-                WlrOutputManagementObjectInteface::ZwlrOutputManagerV1 { .. }
+                WlrOutputManagementObjectInteface::ZwlrOutputManagerV1
             )
         ) || self.payload_size() != writer.remaining_quota()
         {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::WlrOutputManagement(
-                WlrOutputManagementObjectInteface::ZwlrOutputHeadV1 {
-                    version: interface.version().min(4),
-                },
-            );
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::WlrOutputManagement(
+                    WlrOutputManagementObjectInteface::ZwlrOutputHeadV1,
+                ),
+                interface.version().min(4),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.head, new_interface, true)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

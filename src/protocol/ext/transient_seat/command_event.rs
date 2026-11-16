@@ -1,4 +1,5 @@
 use super::{ExtTransientSeatV1DeniedEvent, ExtTransientSeatV1ReadyEvent};
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::transient_seat::ObjectInteface as TransientSeatObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -31,28 +32,28 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::TransientSeat(TransientSeatObjectInteface::ExtTransientSeatV1 {
-                ..
-            }) => match opcode {
-                ExtTransientSeatV1ReadyEvent::OPCODE => Ok(Self::ExtTransientSeatV1Ready(
-                    ExtTransientSeatV1ReadyEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                ExtTransientSeatV1DeniedEvent::OPCODE => Ok(Self::ExtTransientSeatV1Denied(
-                    ExtTransientSeatV1DeniedEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+        match interface.interface_type() {
+            ObjectInteface::TransientSeat(TransientSeatObjectInteface::ExtTransientSeatV1) => {
+                match opcode {
+                    ExtTransientSeatV1ReadyEvent::OPCODE => Ok(Self::ExtTransientSeatV1Ready(
+                        ExtTransientSeatV1ReadyEvent::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    ExtTransientSeatV1DeniedEvent::OPCODE => Ok(Self::ExtTransientSeatV1Denied(
+                        ExtTransientSeatV1DeniedEvent::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    _ => Err(FdReaderError::InvalidProtocol),
+                }
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

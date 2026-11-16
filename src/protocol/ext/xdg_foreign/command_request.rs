@@ -6,6 +6,7 @@ use super::{
     ZxdgImportedV2SetParentOfRequest, ZxdgImporterV1DestroyRequest, ZxdgImporterV1ImportRequest,
     ZxdgImporterV2DestroyRequest, ZxdgImporterV2ImportToplevelRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -61,143 +62,123 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExporterV1 { .. }) => {
-                match opcode {
-                    ZxdgExporterV1DestroyRequest::OPCODE => Ok(Self::ZxdgExporterV1Destroy(
-                        ZxdgExporterV1DestroyRequest::read_with_interface(
+        match interface.interface_type() {
+            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExporterV1) => match opcode {
+                ZxdgExporterV1DestroyRequest::OPCODE => Ok(Self::ZxdgExporterV1Destroy(
+                    ZxdgExporterV1DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZxdgExporterV1ExportRequest::OPCODE => Ok(Self::ZxdgExporterV1Export(
+                    ZxdgExporterV1ExportRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgImporterV1) => match opcode {
+                ZxdgImporterV1DestroyRequest::OPCODE => Ok(Self::ZxdgImporterV1Destroy(
+                    ZxdgImporterV1DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZxdgImporterV1ImportRequest::OPCODE => Ok(Self::ZxdgImporterV1Import(
+                    ZxdgImporterV1ImportRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExportedV1) => match opcode {
+                ZxdgExportedV1DestroyRequest::OPCODE => Ok(Self::ZxdgExportedV1Destroy(
+                    ZxdgExportedV1DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgImportedV1) => match opcode {
+                ZxdgImportedV1DestroyRequest::OPCODE => Ok(Self::ZxdgImportedV1Destroy(
+                    ZxdgImportedV1DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZxdgImportedV1SetParentOfRequest::OPCODE => Ok(Self::ZxdgImportedV1SetParentOf(
+                    ZxdgImportedV1SetParentOfRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExporterV2) => match opcode {
+                ZxdgExporterV2DestroyRequest::OPCODE => Ok(Self::ZxdgExporterV2Destroy(
+                    ZxdgExporterV2DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZxdgExporterV2ExportToplevelRequest::OPCODE => {
+                    Ok(Self::ZxdgExporterV2ExportToplevel(
+                        ZxdgExporterV2ExportToplevelRequest::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    )),
-                    ZxdgExporterV1ExportRequest::OPCODE => Ok(Self::ZxdgExporterV1Export(
-                        ZxdgExporterV1ExportRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    _ => Err(FdReaderError::InvalidProtocol),
+                    ))
                 }
-            }
-            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgImporterV1 { .. }) => {
-                match opcode {
-                    ZxdgImporterV1DestroyRequest::OPCODE => Ok(Self::ZxdgImporterV1Destroy(
-                        ZxdgImporterV1DestroyRequest::read_with_interface(
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgImporterV2) => match opcode {
+                ZxdgImporterV2DestroyRequest::OPCODE => Ok(Self::ZxdgImporterV2Destroy(
+                    ZxdgImporterV2DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZxdgImporterV2ImportToplevelRequest::OPCODE => {
+                    Ok(Self::ZxdgImporterV2ImportToplevel(
+                        ZxdgImporterV2ImportToplevelRequest::read_with_interface(
                             object_id, opcode, interface, reader, state,
                         )
                         .await?,
-                    )),
-                    ZxdgImporterV1ImportRequest::OPCODE => Ok(Self::ZxdgImporterV1Import(
-                        ZxdgImporterV1ImportRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    _ => Err(FdReaderError::InvalidProtocol),
+                    ))
                 }
-            }
-            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExportedV1 { .. }) => {
-                match opcode {
-                    ZxdgExportedV1DestroyRequest::OPCODE => Ok(Self::ZxdgExportedV1Destroy(
-                        ZxdgExportedV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    _ => Err(FdReaderError::InvalidProtocol),
-                }
-            }
-            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgImportedV1 { .. }) => {
-                match opcode {
-                    ZxdgImportedV1DestroyRequest::OPCODE => Ok(Self::ZxdgImportedV1Destroy(
-                        ZxdgImportedV1DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZxdgImportedV1SetParentOfRequest::OPCODE => {
-                        Ok(Self::ZxdgImportedV1SetParentOf(
-                            ZxdgImportedV1SetParentOfRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
-                }
-            }
-            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExporterV2 { .. }) => {
-                match opcode {
-                    ZxdgExporterV2DestroyRequest::OPCODE => Ok(Self::ZxdgExporterV2Destroy(
-                        ZxdgExporterV2DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZxdgExporterV2ExportToplevelRequest::OPCODE => {
-                        Ok(Self::ZxdgExporterV2ExportToplevel(
-                            ZxdgExporterV2ExportToplevelRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
-                }
-            }
-            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgImporterV2 { .. }) => {
-                match opcode {
-                    ZxdgImporterV2DestroyRequest::OPCODE => Ok(Self::ZxdgImporterV2Destroy(
-                        ZxdgImporterV2DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZxdgImporterV2ImportToplevelRequest::OPCODE => {
-                        Ok(Self::ZxdgImporterV2ImportToplevel(
-                            ZxdgImporterV2ImportToplevelRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
-                }
-            }
-            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExportedV2 { .. }) => {
-                match opcode {
-                    ZxdgExportedV2DestroyRequest::OPCODE => Ok(Self::ZxdgExportedV2Destroy(
-                        ZxdgExportedV2DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    _ => Err(FdReaderError::InvalidProtocol),
-                }
-            }
-            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgImportedV2 { .. }) => {
-                match opcode {
-                    ZxdgImportedV2DestroyRequest::OPCODE => Ok(Self::ZxdgImportedV2Destroy(
-                        ZxdgImportedV2DestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    ZxdgImportedV2SetParentOfRequest::OPCODE => {
-                        Ok(Self::ZxdgImportedV2SetParentOf(
-                            ZxdgImportedV2SetParentOfRequest::read_with_interface(
-                                object_id, opcode, interface, reader, state,
-                            )
-                            .await?,
-                        ))
-                    }
-                    _ => Err(FdReaderError::InvalidProtocol),
-                }
-            }
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgExportedV2) => match opcode {
+                ZxdgExportedV2DestroyRequest::OPCODE => Ok(Self::ZxdgExportedV2Destroy(
+                    ZxdgExportedV2DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::XdgForeign(XdgForeignObjectInteface::ZxdgImportedV2) => match opcode {
+                ZxdgImportedV2DestroyRequest::OPCODE => Ok(Self::ZxdgImportedV2Destroy(
+                    ZxdgImportedV2DestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                ZxdgImportedV2SetParentOfRequest::OPCODE => Ok(Self::ZxdgImportedV2SetParentOf(
+                    ZxdgImportedV2SetParentOfRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

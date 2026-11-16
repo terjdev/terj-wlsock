@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::data_control::ObjectInteface as DataControlObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -54,13 +55,13 @@ impl InterfaceReader for ExtDataControlSourceV1SendEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         _state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlSourceV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::DataControl(DataControlObjectInteface::ExtDataControlSourceV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {

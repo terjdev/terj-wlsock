@@ -1,4 +1,5 @@
 use crate::protocol::ClientState;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::viewporter::ObjectInteface as ViewporterObjectInteface;
 use crate::protocol::{CommandReader, CommandReaderExt};
 use crate::protocol::{CommandWriter, CommandWriterExt};
@@ -63,13 +64,13 @@ impl InterfaceReader for WpViewportSetDestinationRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         _state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::Viewporter(ViewporterObjectInteface::WpViewport { .. })
+            interface.interface_type(),
+            ObjectInteface::Viewporter(ViewporterObjectInteface::WpViewport)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {

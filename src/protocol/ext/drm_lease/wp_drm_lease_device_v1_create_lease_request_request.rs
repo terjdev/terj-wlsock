@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::drm_lease::ObjectInteface as DrmLeaseObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -52,13 +53,13 @@ impl InterfaceReader for WpDrmLeaseDeviceV1CreateLeaseRequestRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseDeviceV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::DrmLease(DrmLeaseObjectInteface::WpDrmLeaseDeviceV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -69,9 +70,11 @@ impl InterfaceReader for WpDrmLeaseDeviceV1CreateLeaseRequestRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectInteface::from_name("wp_drm_lease_request_v1", interface.version().min(1))
-                    .ok_or(FdReaderError::InvalidProtocol)?;
+            let new_interface = ObjectIntefaceData::from_name(
+                "wp_drm_lease_request_v1",
+                interface.version().min(1),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(id, new_interface, false)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -104,9 +107,11 @@ impl CommandWriter for WpDrmLeaseDeviceV1CreateLeaseRequestRequest {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface =
-                ObjectInteface::from_name("wp_drm_lease_request_v1", interface.version().min(1))
-                    .ok_or(FdWriterError::InvalidProtocol)?;
+            let new_interface = ObjectIntefaceData::from_name(
+                "wp_drm_lease_request_v1",
+                interface.version().min(1),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.id, new_interface, false)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

@@ -1,4 +1,5 @@
 use super::ObjectInteface as PrimarySelectionObjectInteface;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
     ObjectInteface,
@@ -45,14 +46,14 @@ impl InterfaceReader for ZwpPrimarySelectionDeviceV1DestroyRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::PrimarySelection(
-                PrimarySelectionObjectInteface::ZwpPrimarySelectionDeviceV1 { .. }
+                PrimarySelectionObjectInteface::ZwpPrimarySelectionDeviceV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
@@ -88,9 +89,9 @@ impl CommandWriter for ZwpPrimarySelectionDeviceV1DestroyRequest {
             Self::SINCE,
         )?;
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::PrimarySelection(
-                PrimarySelectionObjectInteface::ZwpPrimarySelectionDeviceV1 { .. }
+                PrimarySelectionObjectInteface::ZwpPrimarySelectionDeviceV1
             )
         ) || self.payload_size() != writer.remaining_quota()
         {

@@ -3,6 +3,7 @@ use super::{
     ZwlrOutputPowerManagerV1DestroyRequest, ZwlrOutputPowerManagerV1GetOutputPowerRequest,
     ZwlrOutputPowerV1DestroyRequest, ZwlrOutputPowerV1SetModeRequest,
 };
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
 };
@@ -38,13 +39,13 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
+        match interface.interface_type() {
             ObjectInteface::WlrOutputPowerManagement(
-                WlrOutputPowerManagementObjectInteface::ZwlrOutputPowerManagerV1 { .. },
+                WlrOutputPowerManagementObjectInteface::ZwlrOutputPowerManagerV1,
             ) => match opcode {
                 ZwlrOutputPowerManagerV1GetOutputPowerRequest::OPCODE => {
                     Ok(Self::ZwlrOutputPowerManagerV1GetOutputPower(
@@ -65,7 +66,7 @@ impl InterfaceReader for CommandRequest {
                 _ => Err(FdReaderError::InvalidProtocol),
             },
             ObjectInteface::WlrOutputPowerManagement(
-                WlrOutputPowerManagementObjectInteface::ZwlrOutputPowerV1 { .. },
+                WlrOutputPowerManagementObjectInteface::ZwlrOutputPowerV1,
             ) => match opcode {
                 ZwlrOutputPowerV1SetModeRequest::OPCODE => Ok(Self::ZwlrOutputPowerV1SetMode(
                     ZwlrOutputPowerV1SetModeRequest::read_with_interface(

@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::tablet::ObjectInteface as TabletObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -54,13 +55,13 @@ impl InterfaceReader for ZwpTabletManagerV2GetTabletSeatRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletManagerV2 { .. })
+            interface.interface_type(),
+            ObjectInteface::Tablet(TabletObjectInteface::ZwpTabletManagerV2)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
@@ -73,7 +74,7 @@ impl InterfaceReader for ZwpTabletManagerV2GetTabletSeatRequest {
         }
         {
             let new_interface =
-                ObjectInteface::from_name("zwp_tablet_seat_v2", interface.version())
+                ObjectIntefaceData::from_name("zwp_tablet_seat_v2", interface.version())
                     .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(tablet_seat, new_interface, false)
@@ -112,7 +113,7 @@ impl CommandWriter for ZwpTabletManagerV2GetTabletSeatRequest {
         }
         {
             let new_interface =
-                ObjectInteface::from_name("zwp_tablet_seat_v2", interface.version())
+                ObjectIntefaceData::from_name("zwp_tablet_seat_v2", interface.version())
                     .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.tablet_seat, new_interface, false)

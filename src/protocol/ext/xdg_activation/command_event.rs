@@ -1,4 +1,5 @@
 use super::XdgActivationTokenV1DoneEvent;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_activation::ObjectInteface as XdgActivationObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, InterfaceReader, ObjectInteface,
@@ -29,22 +30,22 @@ impl InterfaceReader for CommandEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::XdgActivation(XdgActivationObjectInteface::XdgActivationTokenV1 {
-                ..
-            }) => match opcode {
-                XdgActivationTokenV1DoneEvent::OPCODE => Ok(Self::XdgActivationTokenV1Done(
-                    XdgActivationTokenV1DoneEvent::read_with_interface(
-                        object_id, opcode, interface, reader, state,
-                    )
-                    .await?,
-                )),
-                _ => Err(FdReaderError::InvalidProtocol),
-            },
+        match interface.interface_type() {
+            ObjectInteface::XdgActivation(XdgActivationObjectInteface::XdgActivationTokenV1) => {
+                match opcode {
+                    XdgActivationTokenV1DoneEvent::OPCODE => Ok(Self::XdgActivationTokenV1Done(
+                        XdgActivationTokenV1DoneEvent::read_with_interface(
+                            object_id, opcode, interface, reader, state,
+                        )
+                        .await?,
+                    )),
+                    _ => Err(FdReaderError::InvalidProtocol),
+                }
+            }
             _ => Err(FdReaderError::InvalidProtocol),
         }
     }

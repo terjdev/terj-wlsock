@@ -1,4 +1,5 @@
 use super::ObjectInteface as PrimarySelectionObjectInteface;
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
     ObjectInteface,
@@ -53,14 +54,14 @@ impl InterfaceReader for ZwpPrimarySelectionDeviceV1DataOfferEvent {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::PrimarySelection(
-                PrimarySelectionObjectInteface::ZwpPrimarySelectionDeviceV1 { .. }
+                PrimarySelectionObjectInteface::ZwpPrimarySelectionDeviceV1
             )
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
@@ -72,11 +73,13 @@ impl InterfaceReader for ZwpPrimarySelectionDeviceV1DataOfferEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::PrimarySelection(
-                PrimarySelectionObjectInteface::ZwpPrimarySelectionOfferV1 {
-                    version: interface.version().min(1),
-                },
-            );
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::PrimarySelection(
+                    PrimarySelectionObjectInteface::ZwpPrimarySelectionOfferV1,
+                ),
+                interface.version().min(1),
+            )
+            .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
                 .register_object(offer, new_interface, true)
                 .map_err(|_| FdReaderError::InvalidProtocol)?;
@@ -106,20 +109,22 @@ impl CommandWriter for ZwpPrimarySelectionDeviceV1DataOfferEvent {
             Self::SINCE,
         )?;
         if !matches!(
-            interface,
+            interface.interface_type(),
             ObjectInteface::PrimarySelection(
-                PrimarySelectionObjectInteface::ZwpPrimarySelectionDeviceV1 { .. }
+                PrimarySelectionObjectInteface::ZwpPrimarySelectionDeviceV1
             )
         ) || self.payload_size() != writer.remaining_quota()
         {
             return Err(FdWriterError::InvalidProtocol);
         }
         {
-            let new_interface = ObjectInteface::PrimarySelection(
-                PrimarySelectionObjectInteface::ZwpPrimarySelectionOfferV1 {
-                    version: interface.version().min(1),
-                },
-            );
+            let new_interface = ObjectIntefaceData::new(
+                ObjectInteface::PrimarySelection(
+                    PrimarySelectionObjectInteface::ZwpPrimarySelectionOfferV1,
+                ),
+                interface.version().min(1),
+            )
+            .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?
                 .register_object(self.offer, new_interface, true)
                 .map_err(|_| FdWriterError::InvalidProtocol)?;

@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::viewporter::ObjectInteface as ViewporterObjectInteface;
 use crate::protocol::ext::viewporter::{
     WpViewportDestroyRequest, WpViewportSetDestinationRequest, WpViewportSetSourceRequest,
@@ -43,30 +44,27 @@ impl InterfaceReader for CommandRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
-        match interface {
-            ObjectInteface::Viewporter(ViewporterObjectInteface::WpViewporter { .. }) => {
-                match opcode {
-                    WpViewporterDestroyRequest::OPCODE => Ok(Self::WpViewporterDestroy(
-                        WpViewporterDestroyRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    WpViewporterGetViewportRequest::OPCODE => Ok(Self::WpViewporterGetViewport(
-                        WpViewporterGetViewportRequest::read_with_interface(
-                            object_id, opcode, interface, reader, state,
-                        )
-                        .await?,
-                    )),
-                    _ => Err(FdReaderError::InvalidProtocol),
-                }
-            }
-            ObjectInteface::Viewporter(ViewporterObjectInteface::WpViewport { .. }) => match opcode
-            {
+        match interface.interface_type() {
+            ObjectInteface::Viewporter(ViewporterObjectInteface::WpViewporter) => match opcode {
+                WpViewporterDestroyRequest::OPCODE => Ok(Self::WpViewporterDestroy(
+                    WpViewporterDestroyRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                WpViewporterGetViewportRequest::OPCODE => Ok(Self::WpViewporterGetViewport(
+                    WpViewporterGetViewportRequest::read_with_interface(
+                        object_id, opcode, interface, reader, state,
+                    )
+                    .await?,
+                )),
+                _ => Err(FdReaderError::InvalidProtocol),
+            },
+            ObjectInteface::Viewporter(ViewporterObjectInteface::WpViewport) => match opcode {
                 WpViewportDestroyRequest::OPCODE => Ok(Self::WpViewportDestroy(
                     WpViewportDestroyRequest::read_with_interface(
                         object_id, opcode, interface, reader, state,

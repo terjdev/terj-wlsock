@@ -1,3 +1,4 @@
+use crate::protocol::ObjectIntefaceData;
 use crate::protocol::ext::xdg_system_bell::ObjectInteface as XdgSystemBellObjectInteface;
 use crate::protocol::{
     ClientState, CommandReader, CommandReaderExt, CommandWriter, CommandWriterExt, InterfaceReader,
@@ -46,13 +47,13 @@ impl InterfaceReader for XdgSystemBellV1DestroyRequest {
     async fn read_with_interface(
         object_id: u32,
         opcode: u16,
-        interface: ObjectInteface,
+        interface: ObjectIntefaceData,
         reader: &mut FdPayloadReader<'_>,
         state: &Arc<Mutex<ClientState>>,
     ) -> Result<Self, FdReaderError> {
         if !matches!(
-            interface,
-            ObjectInteface::XdgSystemBell(XdgSystemBellObjectInteface::XdgSystemBellV1 { .. })
+            interface.interface_type(),
+            ObjectInteface::XdgSystemBell(XdgSystemBellObjectInteface::XdgSystemBellV1)
         ) || opcode != Self::OPCODE
             || interface.version() < Self::SINCE
         {
