@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::XX_HOTKEY_V1_NAME;
 
 use super::ObjectInteface as XxHotkeyObjectInteface;
@@ -32,7 +34,8 @@ pub struct XxHotkeyV1RevokedEvent {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// optional human-readable detail for display (may be empty).
-    pub message: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub message: Cow<'static, str>,
 }
 impl XxHotkeyV1RevokedEvent {
     /// Opcode in the event namespace.
@@ -69,7 +72,7 @@ impl InterfaceReader for XxHotkeyV1RevokedEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let message = reader.next_string().await?;
+        let message = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

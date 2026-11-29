@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::ZWP_TEXT_INPUT_V1_NAME;
 
 use super::ObjectInteface as TextInputObjectInteface;
@@ -31,7 +33,8 @@ pub struct ZwpTextInputV1LanguageEvent {
     /// serial of the latest known text input state.
     pub serial: u32,
     /// Wire argument `language`.
-    pub language: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub language: Cow<'static, str>,
 }
 impl ZwpTextInputV1LanguageEvent {
     /// Opcode in the event namespace.
@@ -69,7 +72,7 @@ impl InterfaceReader for ZwpTextInputV1LanguageEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         let serial = reader.next_u32().await?;
-        let language = reader.next_string().await?;
+        let language = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

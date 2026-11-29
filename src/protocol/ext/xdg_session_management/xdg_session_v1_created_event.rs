@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::XDG_SESSION_V1_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -31,7 +33,8 @@ pub struct XdgSessionV1CreatedEvent {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// Wire argument `session_id`.
-    pub session_id: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub session_id: Cow<'static, str>,
 }
 impl XdgSessionV1CreatedEvent {
     /// Opcode in the event namespace.
@@ -70,7 +73,7 @@ impl InterfaceReader for XdgSessionV1CreatedEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let session_id = reader.next_string().await?;
+        let session_id = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

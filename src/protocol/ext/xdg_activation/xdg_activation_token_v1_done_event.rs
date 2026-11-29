@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::XDG_ACTIVATION_TOKEN_V1_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -29,7 +31,8 @@ pub struct XdgActivationTokenV1DoneEvent {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// the exported activation token.
-    pub token: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub token: Cow<'static, str>,
 }
 impl XdgActivationTokenV1DoneEvent {
     /// Opcode in the event namespace.
@@ -66,7 +69,7 @@ impl InterfaceReader for XdgActivationTokenV1DoneEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let token = reader.next_string().await?;
+        let token = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

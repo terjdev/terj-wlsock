@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::EXT_WORKSPACE_GROUP_HANDLE_V1_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -32,7 +34,8 @@ pub struct ExtWorkspaceGroupHandleV1CreateWorkspaceRequest {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// Wire argument `workspace`.
-    pub workspace: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub workspace: Cow<'static, str>,
 }
 impl ExtWorkspaceGroupHandleV1CreateWorkspaceRequest {
     /// Opcode in the request namespace.
@@ -69,7 +72,7 @@ impl InterfaceReader for ExtWorkspaceGroupHandleV1CreateWorkspaceRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let workspace = reader.next_string().await?;
+        let workspace = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

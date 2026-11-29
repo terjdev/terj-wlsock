@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::{XDG_SESSION_MANAGER_V1_NAME, XDG_SESSION_V1_MAX_VERSION};
 
 use super::XdgSessionManagerV1Reason;
@@ -58,7 +60,8 @@ pub struct XdgSessionManagerV1GetSessionRequest {
     /// reason for session.
     pub reason: XdgSessionManagerV1Reason,
     /// the session to restore.
-    pub session_id: Option<String>,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub session_id: Option<Cow<'static, str>>,
 }
 impl XdgSessionManagerV1GetSessionRequest {
     /// Opcode in the request namespace.
@@ -99,7 +102,7 @@ impl InterfaceReader for XdgSessionManagerV1GetSessionRequest {
         }
         let id = reader.next_u32().await?;
         let reason = XdgSessionManagerV1Reason(reader.next_u32().await?);
-        let session_id = reader.next_nullable_string().await?;
+        let session_id = reader.next_nullable_string().await?.map(Cow::Owned);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

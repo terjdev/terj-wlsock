@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::ZWP_INPUT_METHOD_CONTEXT_V1_NAME;
 
 use super::ObjectInteface as InputMethodObjectInteface;
@@ -27,7 +29,8 @@ pub struct ZwpInputMethodContextV1LanguageRequest {
     /// serial of the latest known text input state.
     pub serial: u32,
     /// Wire argument `language`.
-    pub language: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub language: Cow<'static, str>,
 }
 impl ZwpInputMethodContextV1LanguageRequest {
     /// Opcode in the request namespace.
@@ -65,7 +68,7 @@ impl InterfaceReader for ZwpInputMethodContextV1LanguageRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         let serial = reader.next_u32().await?;
-        let language = reader.next_string().await?;
+        let language = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

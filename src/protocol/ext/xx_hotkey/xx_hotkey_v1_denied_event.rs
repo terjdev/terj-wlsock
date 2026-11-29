@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::XX_HOTKEY_V1_NAME;
 
 use super::ObjectInteface as XxHotkeyObjectInteface;
@@ -36,7 +38,8 @@ pub struct XxHotkeyV1DeniedEvent {
     /// why it was rejected.
     pub reason: XxHotkeyV1DenyReason,
     /// optional human-readable detail for display (may be empty).
-    pub message: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub message: Cow<'static, str>,
 }
 impl XxHotkeyV1DeniedEvent {
     /// Opcode in the event namespace.
@@ -74,7 +77,7 @@ impl InterfaceReader for XxHotkeyV1DeniedEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         let reason = XxHotkeyV1DenyReason(reader.next_u32().await?);
-        let message = reader.next_string().await?;
+        let message = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::WL_REGISTRY_NAME;
 
 use crate::protocol::ClientState;
@@ -37,7 +39,8 @@ pub struct WlRegistryGlobalEvent {
     /// Argument `name`: numeric name of the global object.
     pub name: u32,
     /// Argument `interface`: interface implemented by the object.
-    pub interface: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub interface: Cow<'static, str>,
     /// Argument `version`: interface version.
     pub version: u32,
 }
@@ -111,7 +114,7 @@ impl InterfaceReader for WlRegistryGlobalEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         let name = reader.next_u32().await?;
-        let interface = reader.next_string().await?;
+        let interface = Cow::Owned(reader.next_string().await?);
         let version = reader.next_u32().await?;
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);

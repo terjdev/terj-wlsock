@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::WP_IMAGE_DESCRIPTION_V1_NAME;
 
 use super::WpImageDescriptionV1Cause;
@@ -42,7 +44,8 @@ pub struct WpImageDescriptionV1FailedEvent {
     /// generic reason.
     pub cause: WpImageDescriptionV1Cause,
     /// ad hoc human-readable explanation.
-    pub msg: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub msg: Cow<'static, str>,
 }
 impl WpImageDescriptionV1FailedEvent {
     /// Opcode in the event namespace.
@@ -80,7 +83,7 @@ impl InterfaceReader for WpImageDescriptionV1FailedEvent {
             return Err(FdReaderError::InvalidProtocol);
         }
         let cause = WpImageDescriptionV1Cause(reader.next_u32().await?);
-        let msg = reader.next_string().await?;
+        let msg = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

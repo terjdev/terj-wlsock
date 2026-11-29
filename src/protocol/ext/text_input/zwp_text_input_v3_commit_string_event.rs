@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::ZWP_TEXT_INPUT_V3_NAME;
 
 use super::ObjectInteface as TextInputObjectInteface;
@@ -34,7 +36,8 @@ pub struct ZwpTextInputV3CommitStringEvent {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// Wire argument `text`.
-    pub text: Option<String>,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub text: Option<Cow<'static, str>>,
 }
 impl ZwpTextInputV3CommitStringEvent {
     /// Opcode in the event namespace.
@@ -71,7 +74,7 @@ impl InterfaceReader for ZwpTextInputV3CommitStringEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let text = reader.next_nullable_string().await?;
+        let text = reader.next_nullable_string().await?.map(Cow::Owned);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

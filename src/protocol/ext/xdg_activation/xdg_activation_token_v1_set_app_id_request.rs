@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::XDG_ACTIVATION_TOKEN_V1_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -31,7 +33,8 @@ pub struct XdgActivationTokenV1SetAppIdRequest {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// the application id of the client being activated.
-    pub app_id: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub app_id: Cow<'static, str>,
 }
 impl XdgActivationTokenV1SetAppIdRequest {
     /// Opcode in the request namespace.
@@ -68,7 +71,7 @@ impl InterfaceReader for XdgActivationTokenV1SetAppIdRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let app_id = reader.next_string().await?;
+        let app_id = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

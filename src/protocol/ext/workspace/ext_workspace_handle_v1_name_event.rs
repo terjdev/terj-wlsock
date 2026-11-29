@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::EXT_WORKSPACE_HANDLE_V1_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -32,7 +34,8 @@ pub struct ExtWorkspaceHandleV1NameEvent {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// Wire argument `name`.
-    pub name: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub name: Cow<'static, str>,
 }
 impl ExtWorkspaceHandleV1NameEvent {
     /// Opcode in the event namespace.
@@ -69,7 +72,7 @@ impl InterfaceReader for ExtWorkspaceHandleV1NameEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let name = reader.next_string().await?;
+        let name = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::ZWLR_LAYER_SHELL_V1_NAME;
 
 use super::ZwlrLayerShellV1Layer;
@@ -62,7 +64,8 @@ pub struct ZwlrLayerShellV1GetLayerSurfaceRequest {
     /// layer to add this surface to.
     pub layer: ZwlrLayerShellV1Layer,
     /// namespace for the layer surface.
-    pub namespace: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub namespace: Cow<'static, str>,
 }
 impl ZwlrLayerShellV1GetLayerSurfaceRequest {
     /// Opcode in the request namespace.
@@ -106,7 +109,7 @@ impl InterfaceReader for ZwlrLayerShellV1GetLayerSurfaceRequest {
             (id != 0).then_some(id)
         };
         let layer = ZwlrLayerShellV1Layer(reader.next_u32().await?);
-        let namespace = reader.next_string().await?;
+        let namespace = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

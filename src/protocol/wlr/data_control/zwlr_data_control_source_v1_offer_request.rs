@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::ZWLR_DATA_CONTROL_SOURCE_V1_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -32,7 +34,8 @@ pub struct ZwlrDataControlSourceV1OfferRequest {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// MIME type offered by the data source.
-    pub mime_type: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub mime_type: Cow<'static, str>,
 }
 impl ZwlrDataControlSourceV1OfferRequest {
     /// Opcode in the request namespace.
@@ -69,7 +72,7 @@ impl InterfaceReader for ZwlrDataControlSourceV1OfferRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let mime_type = reader.next_string().await?;
+        let mime_type = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

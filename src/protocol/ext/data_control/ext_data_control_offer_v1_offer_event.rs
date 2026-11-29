@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::EXT_DATA_CONTROL_OFFER_V1_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -29,7 +31,8 @@ pub struct ExtDataControlOfferV1OfferEvent {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// offered MIME type.
-    pub mime_type: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub mime_type: Cow<'static, str>,
 }
 impl ExtDataControlOfferV1OfferEvent {
     /// Opcode in the event namespace.
@@ -66,7 +69,7 @@ impl InterfaceReader for ExtDataControlOfferV1OfferEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let mime_type = reader.next_string().await?;
+        let mime_type = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

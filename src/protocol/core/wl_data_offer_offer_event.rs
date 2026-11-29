@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::WL_DATA_OFFER_NAME;
 
 use crate::protocol::ClientState;
@@ -30,7 +32,8 @@ pub struct WlDataOfferOfferEvent {
     /// Wire identifier of the object receiving the message.
     pub object_id: u32,
     /// Argument `mime_type`: offered mime type.
-    pub mime_type: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub mime_type: Cow<'static, str>,
 }
 impl WlDataOfferOfferEvent {
     /// Opcode in the event namespace of interface wl_data_offer.
@@ -95,7 +98,7 @@ impl InterfaceReader for WlDataOfferOfferEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let mime_type = reader.next_string().await?;
+        let mime_type = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

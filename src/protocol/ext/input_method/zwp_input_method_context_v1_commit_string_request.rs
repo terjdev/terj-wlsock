@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::ZWP_INPUT_METHOD_CONTEXT_V1_NAME;
 
 use super::ObjectInteface as InputMethodObjectInteface;
@@ -38,7 +40,8 @@ pub struct ZwpInputMethodContextV1CommitStringRequest {
     /// serial of the latest known text input state.
     pub serial: u32,
     /// Wire argument `text`.
-    pub text: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub text: Cow<'static, str>,
 }
 impl ZwpInputMethodContextV1CommitStringRequest {
     /// Opcode in the request namespace.
@@ -76,7 +79,7 @@ impl InterfaceReader for ZwpInputMethodContextV1CommitStringRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         let serial = reader.next_u32().await?;
-        let text = reader.next_string().await?;
+        let text = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

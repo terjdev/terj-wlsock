@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::WP_DRM_LEASE_CONNECTOR_V1_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -35,7 +37,8 @@ pub struct WpDrmLeaseConnectorV1NameEvent {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// connector name.
-    pub name: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub name: Cow<'static, str>,
 }
 impl WpDrmLeaseConnectorV1NameEvent {
     /// Opcode in the event namespace.
@@ -72,7 +75,7 @@ impl InterfaceReader for WpDrmLeaseConnectorV1NameEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let name = reader.next_string().await?;
+        let name = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

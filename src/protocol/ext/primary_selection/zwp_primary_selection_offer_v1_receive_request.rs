@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::ZWP_PRIMARY_SELECTION_OFFER_V1_NAME;
 
 use super::ObjectInteface as PrimarySelectionObjectInteface;
@@ -36,7 +38,8 @@ pub struct ZwpPrimarySelectionOfferV1ReceiveRequest {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// Wire argument `mime_type`.
-    pub mime_type: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub mime_type: Cow<'static, str>,
     /// Wire argument `fd`.
     pub fd: std::os::fd::OwnedFd,
 }
@@ -77,7 +80,7 @@ impl InterfaceReader for ZwpPrimarySelectionOfferV1ReceiveRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let mime_type = reader.next_string().await?;
+        let mime_type = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

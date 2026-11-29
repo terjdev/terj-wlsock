@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::XX_INPUT_METHOD_V1_NAME;
 
 use super::ObjectInteface as XxInputMethodObjectInteface;
@@ -40,7 +42,8 @@ pub struct XxInputMethodV1CommitStringRequest {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// Wire argument `text`.
-    pub text: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub text: Cow<'static, str>,
 }
 impl XxInputMethodV1CommitStringRequest {
     /// Opcode in the request namespace.
@@ -77,7 +80,7 @@ impl InterfaceReader for XxInputMethodV1CommitStringRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let text = reader.next_string().await?;
+        let text = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

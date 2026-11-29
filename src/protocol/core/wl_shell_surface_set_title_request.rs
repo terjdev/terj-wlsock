@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::WL_SHELL_SURFACE_NAME;
 
 use crate::protocol::ClientState;
@@ -37,7 +39,8 @@ pub struct WlShellSurfaceSetTitleRequest {
     /// Wire identifier of the object receiving the message.
     pub object_id: u32,
     /// Argument `title`: surface title.
-    pub title: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub title: Cow<'static, str>,
 }
 impl WlShellSurfaceSetTitleRequest {
     /// Opcode in the request namespace of interface wl_shell_surface.
@@ -75,7 +78,7 @@ impl InterfaceReader for WlShellSurfaceSetTitleRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let title = reader.next_string().await?;
+        let title = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

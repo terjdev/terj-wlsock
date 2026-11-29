@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::XDG_TOPLEVEL_ICON_V1_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -42,7 +44,8 @@ pub struct XdgToplevelIconV1SetNameRequest {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// Wire argument `icon_name`.
-    pub icon_name: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub icon_name: Cow<'static, str>,
 }
 impl XdgToplevelIconV1SetNameRequest {
     /// Opcode in the request namespace.
@@ -79,7 +82,7 @@ impl InterfaceReader for XdgToplevelIconV1SetNameRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let icon_name = reader.next_string().await?;
+        let icon_name = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

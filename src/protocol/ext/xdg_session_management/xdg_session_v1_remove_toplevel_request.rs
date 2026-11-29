@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::XDG_SESSION_V1_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -35,7 +37,8 @@ pub struct XdgSessionV1RemoveToplevelRequest {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// name identifying the toplevel.
-    pub name: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub name: Cow<'static, str>,
 }
 impl XdgSessionV1RemoveToplevelRequest {
     /// Opcode in the request namespace.
@@ -74,7 +77,7 @@ impl InterfaceReader for XdgSessionV1RemoveToplevelRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let name = reader.next_string().await?;
+        let name = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

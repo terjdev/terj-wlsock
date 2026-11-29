@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::ZWP_TABLET_PAD_DIAL_V2_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -47,7 +49,8 @@ pub struct ZwpTabletPadDialV2SetFeedbackRequest {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// dial description.
-    pub description: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub description: Cow<'static, str>,
     /// serial of the mode switch event.
     pub serial: u32,
 }
@@ -86,7 +89,7 @@ impl InterfaceReader for ZwpTabletPadDialV2SetFeedbackRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let description = reader.next_string().await?;
+        let description = Cow::Owned(reader.next_string().await?);
         let serial = reader.next_u32().await?;
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);

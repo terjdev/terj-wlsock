@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use crate::protocol::ObjectIntefaceData;
 use crate::protocol::{ClientState, CommandWriter, CommandWriterExt};
 use crate::utils::writer::{FdPayloadWriter, FdWriter, FdWriterError};
@@ -15,7 +17,8 @@ use std::sync::{Arc, Mutex};
 #[derive(Debug)]
 pub struct WlRegistryBindId {
     /// Interface name encoded as a Wayland string.
-    pub interface: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub interface: Cow<'static, str>,
     /// Requested version of the advertised interface.
     pub version: u32,
     /// New object identifier in the client-allocated range.

@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::{XX_SESSION_V1_NAME, XX_TOPLEVEL_SESSION_V1_MAX_VERSION};
 
 use super::ObjectInteface as XxSessionManagementObjectInteface;
@@ -46,7 +48,8 @@ pub struct XxSessionV1RestoreToplevelRequest {
     /// Wire argument `toplevel`.
     pub toplevel: u32,
     /// Wire argument `name`.
-    pub name: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub name: Cow<'static, str>,
 }
 impl XxSessionV1RestoreToplevelRequest {
     /// Opcode in the request namespace.
@@ -85,7 +88,7 @@ impl InterfaceReader for XxSessionV1RestoreToplevelRequest {
         }
         let id = reader.next_u32().await?;
         let toplevel = reader.next_u32().await?;
-        let name = reader.next_string().await?;
+        let name = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

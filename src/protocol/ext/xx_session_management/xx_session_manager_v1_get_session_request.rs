@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::{XX_SESSION_MANAGER_V1_NAME, XX_SESSION_V1_MAX_VERSION};
 
 use super::ObjectInteface as XxSessionManagementObjectInteface;
@@ -50,7 +52,8 @@ pub struct XxSessionManagerV1GetSessionRequest {
     /// reason for session.
     pub reason: XxSessionManagerV1Reason,
     /// the session to restore.
-    pub session: Option<String>,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub session: Option<Cow<'static, str>>,
 }
 impl XxSessionManagerV1GetSessionRequest {
     /// Opcode in the request namespace.
@@ -91,7 +94,7 @@ impl InterfaceReader for XxSessionManagerV1GetSessionRequest {
         }
         let id = reader.next_u32().await?;
         let reason = XxSessionManagerV1Reason(reader.next_u32().await?);
-        let session = reader.next_nullable_string().await?;
+        let session = reader.next_nullable_string().await?.map(Cow::Owned);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

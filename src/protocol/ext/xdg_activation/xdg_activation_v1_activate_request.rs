@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::XDG_ACTIVATION_V1_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -38,7 +40,8 @@ pub struct XdgActivationV1ActivateRequest {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// the activation token of the initiating client.
-    pub token: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub token: Cow<'static, str>,
     /// the wl_surface to activate.
     pub surface: u32,
 }
@@ -77,7 +80,7 @@ impl InterfaceReader for XdgActivationV1ActivateRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let token = reader.next_string().await?;
+        let token = Cow::Owned(reader.next_string().await?);
         let surface = reader.next_u32().await?;
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);

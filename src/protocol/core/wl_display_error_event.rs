@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::WL_DISPLAY_NAME;
 
 use crate::protocol::ClientState;
@@ -41,7 +43,8 @@ pub struct WlDisplayErrorEvent {
     /// Argument `code`: error code.
     pub code: u32,
     /// Argument `message`: error description.
-    pub message: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub message: Cow<'static, str>,
 }
 impl WlDisplayErrorEvent {
     /// Opcode in the event namespace of interface wl_display.
@@ -114,7 +117,7 @@ impl InterfaceReader for WlDisplayErrorEvent {
         }
         let error_object_id = reader.next_u32().await?;
         let code = reader.next_u32().await?;
-        let message = reader.next_string().await?;
+        let message = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

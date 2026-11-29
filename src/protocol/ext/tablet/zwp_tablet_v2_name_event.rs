@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::ZWP_TABLET_V2_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -33,7 +35,8 @@ pub struct ZwpTabletV2NameEvent {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// the device name.
-    pub name: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub name: Cow<'static, str>,
 }
 impl ZwpTabletV2NameEvent {
     /// Opcode in the event namespace.
@@ -70,7 +73,7 @@ impl InterfaceReader for ZwpTabletV2NameEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let name = reader.next_string().await?;
+        let name = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

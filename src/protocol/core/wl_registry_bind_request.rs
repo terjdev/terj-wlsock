@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::WL_REGISTRY_NAME;
 
 use super::WlRegistryBindId;
@@ -76,7 +78,7 @@ impl InterfaceReader for WlRegistryBindRequest {
         }
         let name = reader.next_u32().await?;
         let id = WlRegistryBindId {
-            interface: reader.next_string().await?,
+            interface: Cow::Owned(reader.next_string().await?),
             version: reader.next_u32().await?,
             id: reader.next_u32().await?,
         };

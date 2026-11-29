@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::XDG_TOPLEVEL_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -50,7 +52,8 @@ pub struct XdgToplevelSetAppIdRequest {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// application identifier surface belongs to.
-    pub app_id: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub app_id: Cow<'static, str>,
 }
 impl XdgToplevelSetAppIdRequest {
     /// Opcode in the request namespace.
@@ -87,7 +90,7 @@ impl InterfaceReader for XdgToplevelSetAppIdRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let app_id = reader.next_string().await?;
+        let app_id = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

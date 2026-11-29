@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::XX_ZONE_V1_NAME;
 
 use super::ObjectInteface as XxZonesObjectInteface;
@@ -33,7 +35,8 @@ pub struct XxZoneV1HandleEvent {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// the exported zone handle.
-    pub handle: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub handle: Cow<'static, str>,
 }
 impl XxZoneV1HandleEvent {
     /// Opcode in the event namespace.
@@ -70,7 +73,7 @@ impl InterfaceReader for XxZoneV1HandleEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let handle = reader.next_string().await?;
+        let handle = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

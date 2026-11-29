@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::EXT_FOREIGN_TOPLEVEL_HANDLE_V1_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -47,7 +49,8 @@ pub struct ExtForeignToplevelHandleV1IdentifierEvent {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// Wire argument `identifier`.
-    pub identifier: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub identifier: Cow<'static, str>,
 }
 impl ExtForeignToplevelHandleV1IdentifierEvent {
     /// Opcode in the event namespace.
@@ -86,7 +89,7 @@ impl InterfaceReader for ExtForeignToplevelHandleV1IdentifierEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let identifier = reader.next_string().await?;
+        let identifier = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::WL_DATA_OFFER_NAME;
 
 use crate::protocol::ClientState;
@@ -48,7 +50,8 @@ pub struct WlDataOfferAcceptRequest {
     pub serial: u32,
     /// Argument `mime_type`: mime type accepted by the client.
     /// The protocol permits NULL.
-    pub mime_type: Option<String>,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub mime_type: Option<Cow<'static, str>>,
 }
 impl WlDataOfferAcceptRequest {
     /// Opcode in the request namespace of interface wl_data_offer.
@@ -87,7 +90,7 @@ impl InterfaceReader for WlDataOfferAcceptRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         let serial = reader.next_u32().await?;
-        let mime_type = reader.next_nullable_string().await?;
+        let mime_type = reader.next_nullable_string().await?.map(Cow::Owned);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

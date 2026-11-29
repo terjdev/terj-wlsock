@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::ZWLR_OUTPUT_HEAD_V1_NAME;
 
 use super::ObjectInteface as WlrOutputManagementObjectInteface;
@@ -45,7 +47,8 @@ pub struct ZwlrOutputHeadV1MakeEvent {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// Wire argument `make`.
-    pub make: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub make: Cow<'static, str>,
 }
 impl ZwlrOutputHeadV1MakeEvent {
     /// Opcode in the event namespace.
@@ -84,7 +87,7 @@ impl InterfaceReader for ZwlrOutputHeadV1MakeEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let make = reader.next_string().await?;
+        let make = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::ZWP_TEXT_INPUT_V3_NAME;
 
 use super::ObjectInteface as TextInputObjectInteface;
@@ -32,7 +34,8 @@ pub struct ZwpTextInputV3LanguageEvent {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// new language set by IME.
-    pub language: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub language: Cow<'static, str>,
 }
 impl ZwpTextInputV3LanguageEvent {
     /// Opcode in the event namespace.
@@ -69,7 +72,7 @@ impl InterfaceReader for ZwpTextInputV3LanguageEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let language = reader.next_string().await?;
+        let language = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

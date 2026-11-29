@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::WP_SECURITY_CONTEXT_V1_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -38,7 +40,8 @@ pub struct WpSecurityContextV1SetInstanceIdRequest {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// the instance ID.
-    pub instance_id: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub instance_id: Cow<'static, str>,
 }
 impl WpSecurityContextV1SetInstanceIdRequest {
     /// Opcode in the request namespace.
@@ -75,7 +78,7 @@ impl InterfaceReader for WpSecurityContextV1SetInstanceIdRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let instance_id = reader.next_string().await?;
+        let instance_id = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

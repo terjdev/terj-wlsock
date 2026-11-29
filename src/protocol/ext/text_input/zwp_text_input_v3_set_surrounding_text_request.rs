@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::ZWP_TEXT_INPUT_V3_NAME;
 
 use super::ObjectInteface as TextInputObjectInteface;
@@ -59,7 +61,8 @@ pub struct ZwpTextInputV3SetSurroundingTextRequest {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// Wire argument `text`.
-    pub text: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub text: Cow<'static, str>,
     /// Wire argument `cursor`.
     pub cursor: i32,
     /// Wire argument `anchor`.
@@ -100,7 +103,7 @@ impl InterfaceReader for ZwpTextInputV3SetSurroundingTextRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let text = reader.next_string().await?;
+        let text = Cow::Owned(reader.next_string().await?);
         let cursor = reader.next_i32().await?;
         let anchor = reader.next_i32().await?;
         if reader.remaining_quota() != 0 {

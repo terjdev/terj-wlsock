@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::WL_OUTPUT_NAME;
 
 use super::{WlOutputSubpixel, WlOutputTransform};
@@ -66,9 +68,11 @@ pub struct WlOutputGeometryEvent {
     /// Argument `subpixel`: subpixel orientation of the output.
     pub subpixel: WlOutputSubpixel,
     /// Argument `make`: textual description of the manufacturer.
-    pub make: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub make: Cow<'static, str>,
     /// Argument `model`: textual description of the model.
-    pub model: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub model: Cow<'static, str>,
     /// Argument `transform`: additional transformation applied to buffer contents during presentation.
     pub transform: WlOutputTransform,
 }
@@ -159,8 +163,8 @@ impl InterfaceReader for WlOutputGeometryEvent {
         let physical_width = reader.next_i32().await?;
         let physical_height = reader.next_i32().await?;
         let subpixel = WlOutputSubpixel::read(object_id, opcode, reader, state).await?;
-        let make = reader.next_string().await?;
-        let model = reader.next_string().await?;
+        let make = Cow::Owned(reader.next_string().await?);
+        let model = Cow::Owned(reader.next_string().await?);
         let transform = WlOutputTransform::read(object_id, opcode, reader, state).await?;
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);

@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::{ZXDG_IMPORTED_V2_MAX_VERSION, ZXDG_IMPORTER_V2_NAME};
 
 use super::ObjectInteface as XdgForeignObjectInteface;
@@ -35,7 +37,8 @@ pub struct ZxdgImporterV2ImportToplevelRequest {
     /// the new xdg_imported object.
     pub id: u32,
     /// the exported surface handle.
-    pub handle: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub handle: Cow<'static, str>,
 }
 impl ZxdgImporterV2ImportToplevelRequest {
     /// Opcode in the request namespace.
@@ -73,7 +76,7 @@ impl InterfaceReader for ZxdgImporterV2ImportToplevelRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         let id = reader.next_u32().await?;
-        let handle = reader.next_string().await?;
+        let handle = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

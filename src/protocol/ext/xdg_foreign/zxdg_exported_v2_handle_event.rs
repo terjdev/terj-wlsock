@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::ZXDG_EXPORTED_V2_NAME;
 
 use super::ObjectInteface as XdgForeignObjectInteface;
@@ -30,7 +32,8 @@ pub struct ZxdgExportedV2HandleEvent {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// the exported surface handle.
-    pub handle: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub handle: Cow<'static, str>,
 }
 impl ZxdgExportedV2HandleEvent {
     /// Opcode in the event namespace.
@@ -67,7 +70,7 @@ impl InterfaceReader for ZxdgExportedV2HandleEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let handle = reader.next_string().await?;
+        let handle = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

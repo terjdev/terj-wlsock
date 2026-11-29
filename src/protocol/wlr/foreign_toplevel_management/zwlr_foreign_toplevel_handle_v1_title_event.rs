@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::ZWLR_FOREIGN_TOPLEVEL_HANDLE_V1_NAME;
 
 use super::ObjectInteface as WlrForeignToplevelManagementObjectInteface;
@@ -27,7 +29,8 @@ pub struct ZwlrForeignToplevelHandleV1TitleEvent {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// Wire argument `title`.
-    pub title: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub title: Cow<'static, str>,
 }
 impl ZwlrForeignToplevelHandleV1TitleEvent {
     /// Opcode in the event namespace.
@@ -66,7 +69,7 @@ impl InterfaceReader for ZwlrForeignToplevelHandleV1TitleEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let title = reader.next_string().await?;
+        let title = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

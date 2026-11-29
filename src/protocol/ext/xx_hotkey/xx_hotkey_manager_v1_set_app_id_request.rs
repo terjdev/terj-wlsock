@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::XX_HOTKEY_MANAGER_V1_NAME;
 
 use super::ObjectInteface as XxHotkeyObjectInteface;
@@ -39,7 +41,8 @@ pub struct XxHotkeyManagerV1SetAppIdRequest {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// advisory application identifier (should be the desktop file ID).
-    pub app_id: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub app_id: Cow<'static, str>,
 }
 impl XxHotkeyManagerV1SetAppIdRequest {
     /// Opcode in the request namespace.
@@ -76,7 +79,7 @@ impl InterfaceReader for XxHotkeyManagerV1SetAppIdRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let app_id = reader.next_string().await?;
+        let app_id = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

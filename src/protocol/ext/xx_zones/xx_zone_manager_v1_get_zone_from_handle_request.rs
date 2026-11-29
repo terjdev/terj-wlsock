@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::{XX_ZONE_MANAGER_V1_NAME, XX_ZONE_V1_MAX_VERSION};
 
 use super::ObjectInteface as XxZonesObjectInteface;
@@ -48,7 +50,8 @@ pub struct XxZoneManagerV1GetZoneFromHandleRequest {
     /// Wire argument `id`.
     pub id: u32,
     /// the handle of a zone.
-    pub handle: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub handle: Cow<'static, str>,
 }
 impl XxZoneManagerV1GetZoneFromHandleRequest {
     /// Opcode in the request namespace.
@@ -86,7 +89,7 @@ impl InterfaceReader for XxZoneManagerV1GetZoneFromHandleRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         let id = reader.next_u32().await?;
-        let handle = reader.next_string().await?;
+        let handle = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

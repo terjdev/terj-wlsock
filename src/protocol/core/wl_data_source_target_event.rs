@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::WL_DATA_SOURCE_NAME;
 
 use crate::protocol::ClientState;
@@ -33,7 +35,8 @@ pub struct WlDataSourceTargetEvent {
     pub object_id: u32,
     /// Argument `mime_type`: mime type accepted by the target.
     /// The protocol permits NULL.
-    pub mime_type: Option<String>,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub mime_type: Option<Cow<'static, str>>,
 }
 impl WlDataSourceTargetEvent {
     /// Opcode in the event namespace of interface wl_data_source.
@@ -104,7 +107,7 @@ impl InterfaceReader for WlDataSourceTargetEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let mime_type = reader.next_nullable_string().await?;
+        let mime_type = reader.next_nullable_string().await?.map(Cow::Owned);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

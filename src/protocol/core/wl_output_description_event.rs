@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::WL_OUTPUT_NAME;
 
 use crate::protocol::ClientState;
@@ -42,7 +44,8 @@ pub struct WlOutputDescriptionEvent {
     /// Wire identifier of the object receiving the message.
     pub object_id: u32,
     /// Argument `description`: output description.
-    pub description: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub description: Cow<'static, str>,
 }
 impl WlOutputDescriptionEvent {
     /// Opcode in the event namespace of interface wl_output.
@@ -107,7 +110,7 @@ impl InterfaceReader for WlOutputDescriptionEvent {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let description = reader.next_string().await?;
+        let description = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::XDG_TOPLEVEL_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -34,7 +36,8 @@ pub struct XdgToplevelSetTitleRequest {
     /// Wire identifier of the receiver.
     pub object_id: u32,
     /// title of the surface.
-    pub title: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub title: Cow<'static, str>,
 }
 impl XdgToplevelSetTitleRequest {
     /// Opcode in the request namespace.
@@ -71,7 +74,7 @@ impl InterfaceReader for XdgToplevelSetTitleRequest {
         {
             return Err(FdReaderError::InvalidProtocol);
         }
-        let title = reader.next_string().await?;
+        let title = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }

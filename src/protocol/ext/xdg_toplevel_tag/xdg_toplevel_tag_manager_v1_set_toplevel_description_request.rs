@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use super::constants::XDG_TOPLEVEL_TAG_MANAGER_V1_NAME;
 
 use crate::protocol::ObjectIntefaceData;
@@ -38,7 +40,8 @@ pub struct XdgToplevelTagManagerV1SetToplevelDescriptionRequest {
     /// Wire argument `toplevel`.
     pub toplevel: u32,
     /// translated description.
-    pub description: String,
+    /// Use `Cow::Borrowed` for static text or `String::into()` for owned text.
+    pub description: Cow<'static, str>,
 }
 impl XdgToplevelTagManagerV1SetToplevelDescriptionRequest {
     /// Opcode in the request namespace.
@@ -76,7 +79,7 @@ impl InterfaceReader for XdgToplevelTagManagerV1SetToplevelDescriptionRequest {
             return Err(FdReaderError::InvalidProtocol);
         }
         let toplevel = reader.next_u32().await?;
-        let description = reader.next_string().await?;
+        let description = Cow::Owned(reader.next_string().await?);
         if reader.remaining_quota() != 0 {
             return Err(FdReaderError::InvalidProtocol);
         }
