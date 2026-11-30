@@ -130,25 +130,25 @@ async fn handle_client(
     cancelation_token: CancellationToken,
 ) {
     let state = Arc::new(Mutex::new(ClientState::default()));
+    // Keep ownership of both tasks so dropping this worker also aborts socket I/O.
+    let mut workers = tokio::task::JoinSet::new();
+    workers.spawn(read_events(fd_read, state.clone(), recv_tx.clone()));
+    workers.spawn(write_requests(fd_write, state, send_rx));
 
-    let reason = {
-        // Prioritize cancellation without giving either I/O direction a fixed priority.
-        tokio::select! {
-            biased;
-            _ = cancelation_token.cancelled() => {
-                DisconnectReason::Client
-            },
-            reason = async {
-                // A busy reader can exhaust the shared Tokio task budget before
-                // writes are polled. Randomize the I/O polling order to avoid this.
-                // Keep both futures alive so partial I/O is never restarted.
-                tokio::select! {
-                    reason = read_events(fd_read, state.clone(), recv_tx.clone()) => reason,
-                    reason = write_requests(fd_write, state, send_rx) => reason,
-                }
-            } => reason,
-        }
+    let reason = tokio::select! {
+        biased;
+        _ = cancelation_token.cancelled() => DisconnectReason::Client,
+        result = workers.join_next() => match result {
+            Some(Ok(reason)) => reason,
+            Some(Err(error)) => {
+                DisconnectReason::Error(ClientError::UnhandledTaskError(error))
+            }
+            None => DisconnectReason::Client,
+        },
     };
+
+    // Stop the other direction and release its socket before reporting disconnection.
+    workers.shutdown().await;
 
     // Ignore send failure: the application has closed the notification receiver.
     let _ = recv_tx.send(CommandRecv::Disconnect { reason }).await;

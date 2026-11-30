@@ -197,14 +197,18 @@ async fn handle_server(
 
     drop(listener);
     drop(send_rx);
-    clients_registry.join_set.abort_all();
+
+    // Let each client worker stop and await its own socket I/O tasks.
+    for client in clients_registry.clients_rx.values_mut() {
+        if let Some(disconnect_tx) = client.disconnect_tx.take() {
+            let _ = disconnect_tx.send(protocol::DisconnectReason::Server);
+        }
+    }
+    
     while let Some(completed) = clients_registry.join_set.join_next_with_id().await {
-        if let Some(cmd) = handle_client_disconnect(&mut clients_registry, completed).await
-            && recv_tx.send(cmd).await.is_err()
-        {
-            // recv_tx already closed, wait for shutdown without explicit cleanup
-            clients_registry.join_set.shutdown().await;
-            break;
+        if let Some(cmd) = handle_client_disconnect(&mut clients_registry, completed).await {
+            // A closed notification receiver must not interrupt client cleanup.
+            let _ = recv_tx.send(cmd).await;
         }
     }
 }
@@ -244,8 +248,12 @@ async fn handle_client(
     disconnect_rx: oneshot::Receiver<protocol::DisconnectReason>,
 ) -> protocol::DisconnectReason {
     let state = Arc::new(Mutex::new(ClientState::default()));
-    // Prioritize disconnection without giving either I/O direction a fixed priority.
-    tokio::select! {
+    // Keep ownership of both tasks so dropping this worker also aborts socket I/O.
+    let mut workers = JoinSet::new();
+    workers.spawn(read_requests(id, fd_read, state.clone(), recv_tx));
+    workers.spawn(write_events(fd_write, state, send_rx));
+
+    let reason = tokio::select! {
         biased;
         result = disconnect_rx => {
             match result {
@@ -253,16 +261,18 @@ async fn handle_client(
                 Err(_) => protocol::DisconnectReason::Server,
             }
         },
-        result = async {
-            // A busy reader can exhaust the shared Tokio task budget before
-            // writes are polled. Randomize the I/O polling order to avoid this.
-            // Keep both futures alive so partial I/O is never restarted.
-            tokio::select! {
-                result = read_requests(id, fd_read, state.clone(), recv_tx) => result,
-                result = write_events(fd_write, state, send_rx) => result,
+        result = workers.join_next() => match result {
+            Some(Ok(reason)) => reason,
+            Some(Err(error)) => {
+                protocol::DisconnectReason::Error(protocol::ClientError::UnhandledTaskError(error))
             }
-        } => result,
-    }
+            None => protocol::DisconnectReason::Server,
+        },
+    };
+
+    // Stop the other direction and release its socket before returning the reason.
+    workers.shutdown().await;
+    reason
 }
 
 async fn send_command(
