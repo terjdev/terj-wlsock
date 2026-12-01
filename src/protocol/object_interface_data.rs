@@ -11,7 +11,7 @@ pub struct ObjectIntefaceData {
 
 impl ObjectIntefaceData {
     /// Initial metadata for the display object on every connection.
-    pub(crate) const DISPLAY: Self = Self {
+    pub const DISPLAY: Self = Self {
         version: 1,
         interface_type: ObjectInteface::Core(core::ObjectInteface::WlDisplay),
     };
