@@ -1,4 +1,4 @@
-use super::constants::{WL_BUFFER_MAX_VERSION, WL_SHM_POOL_NAME};
+use super::constants::{WL_BUFFER_FIXED_VERSION, WL_SHM_POOL_NAME};
 
 use super::WlShmFormat;
 use crate::protocol::ClientState;
@@ -111,7 +111,7 @@ impl InterfaceReader for WlShmPoolCreateBufferRequest {
             let interface_type = CoreObjectInteface::WlBuffer;
             let new_interface = ObjectIntefaceData::new(
                 ObjectInteface::Core(interface_type),
-                receiver_interface.version().min(WL_BUFFER_MAX_VERSION),
+                receiver_interface.version().min(WL_BUFFER_FIXED_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             state
@@ -155,7 +155,7 @@ impl CommandWriter for WlShmPoolCreateBufferRequest {
             let interface_type = CoreObjectInteface::WlBuffer;
             let new_interface = ObjectIntefaceData::new(
                 ObjectInteface::Core(interface_type),
-                receiver_interface.version().min(WL_BUFFER_MAX_VERSION),
+                receiver_interface.version().min(WL_BUFFER_FIXED_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             state

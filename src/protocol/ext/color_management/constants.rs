@@ -53,5 +53,5 @@ pub const WP_IMAGE_DESCRIPTION_INFO_V1_MAX_VERSION: u32 = 3;
 /// Wire name of the `wp_image_description_reference_v1` interface.
 pub const WP_IMAGE_DESCRIPTION_REFERENCE_V1_NAME: &str = "wp_image_description_reference_v1";
 
-/// Maximum supported version of the `wp_image_description_reference_v1` interface.
-pub const WP_IMAGE_DESCRIPTION_REFERENCE_V1_MAX_VERSION: u32 = 1;
+/// Fixed version of the frozen `wp_image_description_reference_v1` interface.
+pub const WP_IMAGE_DESCRIPTION_REFERENCE_V1_FIXED_VERSION: u32 = 1;

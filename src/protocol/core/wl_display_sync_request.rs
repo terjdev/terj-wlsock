@@ -1,4 +1,4 @@
-use super::constants::{WL_CALLBACK_MAX_VERSION, WL_DISPLAY_NAME};
+use super::constants::{WL_CALLBACK_FIXED_VERSION, WL_DISPLAY_NAME};
 
 use crate::protocol::ClientState;
 use crate::protocol::InterfaceReader;
@@ -90,7 +90,7 @@ impl InterfaceReader for WlDisplaySyncRequest {
             let interface_type = CoreObjectInteface::WlCallback;
             let new_interface = ObjectIntefaceData::new(
                 ObjectInteface::Core(interface_type),
-                receiver_interface.version().min(WL_CALLBACK_MAX_VERSION),
+                receiver_interface.version().min(WL_CALLBACK_FIXED_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             state
@@ -129,7 +129,7 @@ impl CommandWriter for WlDisplaySyncRequest {
             let interface_type = CoreObjectInteface::WlCallback;
             let new_interface = ObjectIntefaceData::new(
                 ObjectInteface::Core(interface_type),
-                receiver_interface.version().min(WL_CALLBACK_MAX_VERSION),
+                receiver_interface.version().min(WL_CALLBACK_FIXED_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             state

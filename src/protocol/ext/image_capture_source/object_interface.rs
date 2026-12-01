@@ -25,7 +25,7 @@ impl ObjectInteface {
     /// Returns the highest interface version supported by this library.
     pub fn max_version(self) -> u32 {
         match self {
-            Self::ExtImageCaptureSourceV1 => EXT_IMAGE_CAPTURE_SOURCE_V1_MAX_VERSION,
+            Self::ExtImageCaptureSourceV1 => EXT_IMAGE_CAPTURE_SOURCE_V1_FIXED_VERSION,
             Self::ExtOutputImageCaptureSourceManagerV1 => {
                 EXT_OUTPUT_IMAGE_CAPTURE_SOURCE_MANAGER_V1_MAX_VERSION
             }

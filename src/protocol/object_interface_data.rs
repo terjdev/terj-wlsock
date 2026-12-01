@@ -12,8 +12,20 @@ pub struct ObjectIntefaceData {
 impl ObjectIntefaceData {
     /// Initial metadata for the display object on every connection.
     pub const DISPLAY: Self = Self {
-        version: 1,
+        version: core::constants::WL_DISPLAY_FIXED_VERSION,
         interface_type: ObjectInteface::Core(core::ObjectInteface::WlDisplay),
+    };
+
+    /// Metadata for the frozen `wl_callback` interface at its fixed version 1.
+    pub const CALLBACK: Self = Self {
+        version: core::constants::WL_CALLBACK_FIXED_VERSION,
+        interface_type: ObjectInteface::Core(core::ObjectInteface::WlCallback),
+    };
+
+    /// Metadata for the frozen `wl_buffer` interface at its fixed version 1.
+    pub const BUFFER: Self = Self {
+        version: core::constants::WL_BUFFER_FIXED_VERSION,
+        interface_type: ObjectInteface::Core(core::ObjectInteface::WlBuffer),
     };
 
     /// Creates metadata, rejecting zero or unsupported interface versions.

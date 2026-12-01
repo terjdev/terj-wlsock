@@ -1,6 +1,6 @@
 use super::constants::{
     EXT_FOREIGN_TOPLEVEL_IMAGE_CAPTURE_SOURCE_MANAGER_V1_NAME,
-    EXT_IMAGE_CAPTURE_SOURCE_V1_MAX_VERSION,
+    EXT_IMAGE_CAPTURE_SOURCE_V1_FIXED_VERSION,
 };
 
 use crate::protocol::ObjectIntefaceData;
@@ -85,7 +85,7 @@ impl InterfaceReader for ExtForeignToplevelImageCaptureSourceManagerV1CreateSour
                 ObjectInteface::ImageCaptureSource(interface_type),
                 interface
                     .version()
-                    .min(EXT_IMAGE_CAPTURE_SOURCE_V1_MAX_VERSION),
+                    .min(EXT_IMAGE_CAPTURE_SOURCE_V1_FIXED_VERSION),
             )
             .ok_or(FdReaderError::InvalidProtocol)?;
             Self::reader_state(state)?
@@ -129,7 +129,7 @@ impl CommandWriter for ExtForeignToplevelImageCaptureSourceManagerV1CreateSource
                 ObjectInteface::ImageCaptureSource(interface_type),
                 interface
                     .version()
-                    .min(EXT_IMAGE_CAPTURE_SOURCE_V1_MAX_VERSION),
+                    .min(EXT_IMAGE_CAPTURE_SOURCE_V1_FIXED_VERSION),
             )
             .ok_or(FdWriterError::InvalidProtocol)?;
             Self::writer_state(state)?

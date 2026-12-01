@@ -47,7 +47,7 @@ impl ObjectInteface {
             }
             Self::WpImageDescriptionV1 => WP_IMAGE_DESCRIPTION_V1_MAX_VERSION,
             Self::WpImageDescriptionInfoV1 => WP_IMAGE_DESCRIPTION_INFO_V1_MAX_VERSION,
-            Self::WpImageDescriptionReferenceV1 => WP_IMAGE_DESCRIPTION_REFERENCE_V1_MAX_VERSION,
+            Self::WpImageDescriptionReferenceV1 => WP_IMAGE_DESCRIPTION_REFERENCE_V1_FIXED_VERSION,
         }
     }
     /// Resolves a known interface by its wire name.

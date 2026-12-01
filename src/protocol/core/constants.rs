@@ -3,8 +3,8 @@
 /// Wire name of the `wl_display` interface.
 pub const WL_DISPLAY_NAME: &str = "wl_display";
 
-/// Maximum supported version of the `wl_display` interface.
-pub const WL_DISPLAY_MAX_VERSION: u32 = 1;
+/// Fixed version of the `wl_display` interface.
+pub const WL_DISPLAY_FIXED_VERSION: u32 = 1;
 
 /// Wire name of the `wl_registry` interface.
 pub const WL_REGISTRY_NAME: &str = "wl_registry";
@@ -15,8 +15,8 @@ pub const WL_REGISTRY_MAX_VERSION: u32 = 1;
 /// Wire name of the `wl_callback` interface.
 pub const WL_CALLBACK_NAME: &str = "wl_callback";
 
-/// Maximum supported version of the `wl_callback` interface.
-pub const WL_CALLBACK_MAX_VERSION: u32 = 1;
+/// Fixed version of the frozen `wl_callback` interface.
+pub const WL_CALLBACK_FIXED_VERSION: u32 = 1;
 
 /// Wire name of the `wl_compositor` interface.
 pub const WL_COMPOSITOR_NAME: &str = "wl_compositor";
@@ -39,8 +39,8 @@ pub const WL_SHM_MAX_VERSION: u32 = 3;
 /// Wire name of the `wl_buffer` interface.
 pub const WL_BUFFER_NAME: &str = "wl_buffer";
 
-/// Maximum supported version of the `wl_buffer` interface.
-pub const WL_BUFFER_MAX_VERSION: u32 = 1;
+/// Fixed version of the frozen `wl_buffer` interface.
+pub const WL_BUFFER_FIXED_VERSION: u32 = 1;
 
 /// Wire name of the `wl_data_offer` interface.
 pub const WL_DATA_OFFER_NAME: &str = "wl_data_offer";

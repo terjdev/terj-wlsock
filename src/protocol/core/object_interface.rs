@@ -155,13 +155,13 @@ impl ObjectInteface {
     /// Returns the highest supported version of this interface.
     pub fn max_version(self) -> u32 {
         match self {
-            Self::WlDisplay => WL_DISPLAY_MAX_VERSION,
+            Self::WlDisplay => WL_DISPLAY_FIXED_VERSION,
             Self::WlRegistry => WL_REGISTRY_MAX_VERSION,
-            Self::WlCallback => WL_CALLBACK_MAX_VERSION,
+            Self::WlCallback => WL_CALLBACK_FIXED_VERSION,
             Self::WlCompositor => WL_COMPOSITOR_MAX_VERSION,
             Self::WlShmPool => WL_SHM_POOL_MAX_VERSION,
             Self::WlShm => WL_SHM_MAX_VERSION,
-            Self::WlBuffer => WL_BUFFER_MAX_VERSION,
+            Self::WlBuffer => WL_BUFFER_FIXED_VERSION,
             Self::WlDataOffer => WL_DATA_OFFER_MAX_VERSION,
             Self::WlDataSource => WL_DATA_SOURCE_MAX_VERSION,
             Self::WlDataDevice => WL_DATA_DEVICE_MAX_VERSION,
